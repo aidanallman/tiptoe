@@ -40,7 +40,7 @@ export const css = () => `
 .tb :lang(ja){font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
 .tcap{position:absolute;left:16px;right:16px;bottom:max(13%,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:clamp(28px,6.2vmin,52px);line-height:1.1;text-wrap:balance;opacity:0;pointer-events:none}
 .tcap b{font-weight:400;display:inline-block;padding:.12em .5em .2em;background:var(--deep);color:var(--cream);transform:rotate(-1.4deg);clip-path:polygon(1% 9%,34% 3%,68% 7%,99% 1%,100% 52%,98.6% 94%,61% 98%,30% 93%,.8% 99%,0 50%)}
-.tcap.on{animation:tcap 1.85s .95s both}
+.tcap.on{animation:tcap 1.8s 1.75s both}
 @keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
 
 .ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(47vw,106vh);translate:0 -58%;visibility:hidden}
@@ -59,6 +59,7 @@ export const css = () => `
 @media (min-aspect-ratio:1/1){.tteach{left:auto;margin:0;right:max(15%,150px)}}
 @media (max-height:480px){.tteach{transform:scale(.8);transform-origin:50% 100%}}
 .tteach.on{opacity:1}
+.tteach.aside{left:0;right:auto;top:0;bottom:auto;margin:0;transform-origin:0 0;transform:translate(var(--hx,0),var(--hy,0)) scale(.62)}
 .tteach .word{position:absolute;left:-40px;right:-40px;top:-22px;text-align:center;font-size:30px;line-height:1;text-shadow:0 2px 0 var(--deep),2px 0 0 var(--deep),-2px 0 0 var(--deep),0 -2px 0 var(--deep);transition:opacity .2s}
 .tteach .kit{position:absolute;inset:14px 0 0}
 .tteach .ring{fill:none;stroke:var(--cream);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:15 9}
@@ -97,6 +98,6 @@ export const css = () => `
 
 @media (prefers-reduced-motion:reduce){
 .ttitle.on .tt-l{animation:tfade .8s calc(var(--i)*.12s) both}.ttitle.out .tt-l{animation:tfade .4s reverse both}.ttitle .tt-toe{animation:none}
-.tb .pop,.tnote .paper{animation:tfade .3s both}.tcap.on{animation:tcapf 1.9s .5s both}
+.tb .pop,.tnote .paper{animation:tfade .3s both}.tcap.on{animation:tcapf 1.8s 1.75s both}
 @keyframes tfade{from{opacity:0}to{opacity:1}}@keyframes tcapf{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}}
 `;

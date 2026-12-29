@@ -47,19 +47,23 @@ export function createHud(ctx) {
   // ---- the night so far
   let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
   const fresh = () => ({ seconds: 0, pose: null }); tally = fresh();
-  const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
+  const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again() });
   function again() { note.hide(); veil.style.opacity = 0; if (sim.restart) sim.restart(); rig?.snap?.(); }
   function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v && title.dataset.was === '1'); title.dataset.was = v ? '1' : ''; if (v) say('Tiptoe'); }
 
-  function teach(dt, s) {
-    if (s.sneeze > 0) { idle = s.pinch ? 0 : idle + dt; if (idle > 0.5) hand.show('press', 'hold'); else hand.hide(); return; }
-    if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; learned.drop = true; } if (idle > (learned.hold ? 9 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
-    idle = 0; learned.hold = true; if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
-    if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 4) learned.drag = true;
-    if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && learned.drop && tries < 3 && fallT > 0.22 && f.y > 5) { hand.show('tap'); } else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
-    if (wasFalling) { wasFalling = false; learned.catch = true; }
-    if (!learned.drag && s.airT > 0.9 && s.airT < 3.1) hand.show('drag'); else if (!learned.drop && s.airT > (learned.drag ? 1.6 : 3.1)) hand.show('lift', 'let go'); else hand.hide();
+  // Each lesson goes away for good once it has been obeyed twice. It never stands on the landing spot.
+  const obeyed = { hold: 0, drag: 0, drop: 0, catch: 0 }, obey = (k) => { if (!heeded[k]) { heeded[k] = true; if (++obeyed[k] >= 2) learned[k] = true; } }; let heeded = {}, pinched = false;
+  function teach(dt, s, events, camera) {
+    for (const e of events || []) { if (e.type === 'lift') heeded = {}; else if (e.type === 'twitch') { idle = 1.2; learned.hold = false; } }      // a quick click only twitches the toes: show the long press
+    spot.set(s.drop.x, 0, s.drop.z).project(camera); const W = root.clientWidth, H = root.clientHeight; hand.aside(true, (spot.x + 1) / 2 * W, (1 - spot.y) / 2 * H, W, H);
+    if (s.sneeze > 0) { if (s.pinch) pinched = true; idle = s.pinch ? 0 : idle + dt; if (idle > (pinched ? 1.4 : 0.5)) hand.show('press', 'hold'); else hand.hide(); return; }
+    if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; obey('drop'); } if (idle > (learned.hold ? 12 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
+    if (s.twitch) { hand.hide(); return; } idle = 0; if (s.airT > 0.5) obey('hold'); if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
+    if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 4) obey('drag');
+    if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && obeyed.drop && tries < 3 && fallT > 0.22 && f.y > 5 && !s.slipping) hand.show('tap'); else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
+    if (wasFalling) { wasFalling = false; obey('catch'); }
+    if (!learned.drag && !heeded.drag && s.airT > 0.9 && s.airT < 3.1) hand.show('drag'); else if (!learned.drop && s.airT > (heeded.drag || learned.drag ? 1.6 : 3.1)) hand.show('lift', 'let go'); else hand.hide();
   }
 
   const api = {
@@ -73,16 +77,18 @@ export function createHud(ctx) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
         if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); }
-        if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') hand.hide(); if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
+        if (phase === 'caught') cap.classList.remove('on'); if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') hand.hide(); if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
       if (titleOn) titleT += dt;
       if (!lifted && ++frames > 2) { lifted = true; document.documentElement.classList.add('awake'); setTimeout(() => document.getElementById('hush')?.remove(), 1600); }
       if (phase === 'title' && !cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
-      if (phase === 'title') { if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
-      if (phase === 'play') { tally.seconds += dt; teach(dt, s); }
+      if (phase === 'title') { hand.aside(false); if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
+      if (phase === 'play') { tally.seconds += dt; teach(dt, s, events, camera); }
       for (const e of events || []) {
         if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
+        else if (e.type === 'dog' && phase === 'play') bubbles.pop(e.x, 7, e.z, ['en', e.level > 1 ? 'Woof!' : 'Grrr']);      // whoever wakes the street is seen doing it
+        else if (e.type === 'tramBell' && phase === 'play') bubbles.pop(e.x, 9, e.z, ['en', 'Ding ding!']);
         else if (e.type === 'land' && phase === 'play') { if (!learned.catch && learned.drop && fallT > 0) tries++; }
         else if (e.type === 'caught') { idle = -1.2; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = 3.4;

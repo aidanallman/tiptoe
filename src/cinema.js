@@ -18,8 +18,8 @@ const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.4, 1.8, 57.
 
 // ---- coming home, in seconds since the last step
 export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.0, back: 8.35 };
-const YARD = track([[0, 22, 27, 1128, 1, 11, 1190, 46, 1], [1.05, 18, 25, 1131, 1, 12, 1190, 44], [2.6, -30, 11, 1052, 0, 92, 1210, 58], [5, -36, 9, 1022, 0, 96, 1210, 57, 1]]);
-const YARD_T = track([[0, 34, 32, 1130, 1, 14, 1190, 60, 1], [1.05, 30, 29, 1134, 1, 15, 1190, 58], [2.6, -14, 11, 1030, 0, 92, 1210, 70], [5, -16, 9, 1000, 0, 96, 1210, 69, 1]]);
+const YARD = track([[0, -52, 30, 1132, 1, 13, 1184, 50, 1], [1.05, -48, 27, 1128, 1, 14, 1186, 48], [2.6, -30, 11, 1052, 0, 92, 1210, 58], [5, -36, 9, 1022, 0, 96, 1210, 57, 1]]);
+const YARD_T = track([[0, -58, 36, 1124, 1, 16, 1184, 64, 1], [1.05, -52, 32, 1120, 1, 17, 1186, 62], [2.6, -14, 11, 1030, 0, 92, 1210, 70], [5, -16, 9, 1000, 0, 96, 1210, 69, 1]]);
 
 function cloudBank() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -76,19 +76,21 @@ export function createCinema(ctx, hud) {
   }
   function shootHome(dt, s, o) {
     const h = s.phaseT, k = tallness(), put = (p, l, f, at) => { o.pos.set(...p).add(at); o.look.set(...l).add(at); o.fov = f; };
-    if (h < H.black) { YARD(h, A); YARD_T(h, B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k); return; }
+    if (h < H.black) { YARD(h, A); YARD_T(h, B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k); if (h < H.walk) clearOf(s, o.pos); return; }
     const drift = Math.sin(s.t * .5) * .8;
     if (h < H.oops) { const u = ss(H.click, H.oops, h); put([lerp(-4, 6, k) + drift, 86, lerp(lerp(182, 150, u), lerp(200, 172, u), k)], [lerp(5, 13, k), lerp(77, 74, k), 0], lerp(40, 58, k), AT); }
     else if (h < H.back) { const u = (h - H.oops) / (H.back - H.oops); put([-14 + drift, 74, 158 - 10 * u], [0, lerp(66, 62, k), 0], lerp(47, 62, k), DOOR); }
     else { const u = ss(H.back, H.back + 2.5, h); put([lerp(lerp(2, 30, u), 0, k) + drift, 88, lerp(142, 176, k)], [lerp(lerp(4, 37, u), 2, k), lerp(84, lerp(76, 58, u), k), 0], lerp(40, 58, k), AT); }
   }
-  // Caught: the ring races away first, then the camera whips down to admire the landmark.
+  // Caught: the ring races away first, then the camera whips in close on the frozen giant and creeps nearer while nothing moves.
   const spot = new THREE.Vector3();
   function shootCaught(dt, s, o) {
-    const k = tallness(), on = s.phase === 'caught', w = on ? ss(.98, 1.2, s.phaseT) : 1, u = on ? clamp((s.phaseT - 1.2) / 1.3) : 1; if (w <= 0) return; if (on) spot.set((s.feet[0].x + s.feet[1].x) / 2, 0, (s.feet[0].z + s.feet[1].z) / 2);
-    A.pos.set(lerp(-34, -14, k) + u * 3, lerp(26, 34, k), lerp(128, 152, k) - u * 8).add(spot); A.look.set(lerp(-6, 0, k), lerp(70, 62, k), 0).add(spot); o.pos.lerp(A.pos, w); o.look.lerp(A.look, w); o.fov = lerp(o.fov, lerp(56, 62, k), w);
+    const k = tallness(), on = s.phase === 'caught', w = on ? ss(.62, .84, s.phaseT) : 1, u = on ? clamp((s.phaseT - .84) / 2.3) : 1; if (w <= 0) return; if (on) spot.set((s.feet[0].x + s.feet[1].x) / 2, 0, (s.feet[0].z + s.feet[1].z) / 2);
+    A.pos.set(lerp(-26, -10, k) + u * 4, lerp(40, 46, k) + u * 4, lerp(104, 132, k) - u * 12).add(spot); A.look.set(lerp(-4, 0, k), lerp(78, 72, k), 0).add(spot); o.pos.lerp(A.pos, w); o.look.lerp(A.look, w); o.fov = lerp(o.fov, lerp(54, 60, k), w);
   }
-  function startHome() { mode = 'home'; rig.setOverride(shootHome, .3); layered = false; }
+  // Nobody films from inside a trouser leg: whatever the path, the lens keeps its distance from both legs and the body.
+  function clearOf(s, p) { const mx = (s.feet[0].x + s.feet[1].x) / 2, mz = (s.feet[0].z + s.feet[1].z) / 2; for (const [x, z, r] of [[s.feet[0].x, s.feet[0].z, 30], [s.feet[1].x, s.feet[1].z, 30], [mx, mz, 36]]) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < r) { const q = d > .1 ? r / d : 0; p.x = x + (q ? dx * q : -r); p.z = z + (q ? dz * q : 0); } } }
+  function startHome() { mode = 'home'; rig.setOverride(shootHome, .7); layered = false; }
   let room = null, layered = false, keep = null;
   function layers(on) { if (on === layered) return; layered = on; ctx.camera.layers.set(on ? LAYER : 0); const g = G().views?.giant?.group; g?.traverse(m => on ? m.layers.enable(LAYER) : m.layers.disable(LAYER)); if (room) room.group.visible = on;
     const v = G().views?.giant, x = v?.group?.getObjectByName('giant-extras'); x?.children.slice(0, -1).forEach(m => { m.visible = !on; });          // no clouds in the hall

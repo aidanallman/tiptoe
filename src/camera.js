@@ -14,10 +14,10 @@ export const SHOTS = {
 const KEYS = ['d', 'x', 'y', 'ly', 'lz', 'fov'], mix = (a, b, t) => { const o = {}; for (const k of KEYS) o[k] = lerp(a[k], b[k], t); return o; };
 class Spring3 { constructor() { this.v = new THREE.Vector3(); this.p = new THREE.Vector3(); } go(to, w, dt) { const e = Math.exp(-w * dt), d = this.p.clone().sub(to), t = this.v.clone().addScaledVector(d, w).multiplyScalar(dt); this.v.addScaledVector(t, -w).multiplyScalar(e); this.p.copy(to).add(d.add(t).multiplyScalar(e)); return this.p; } set(p) { this.p.copy(p); this.v.set(0, 0, 0); } }
 
-const REACT = 0.55;
+const REACT = 0.55, calmEyes = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function createRig(camera, map) {
   const pos = new Spring3(), look = new Spring3(), want = new THREE.Vector3(), wantL = new THREE.Vector3(), pose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 45 };
-  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0; const beatAt = { x: 0, z: 0 };
+  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0, wob = 0, proud = 0; const beatAt = { x: 0, z: 0 };
   const rig = {
     shots: SHOTS, get beat() { return beat; },
     get hold() { return hold; }, get azimuth() { return az; },
@@ -30,10 +30,10 @@ export function createRig(camera, map) {
       if (s.phase !== phase) { if (s.phase === 'play') glide = phase === 'title' ? 2.6 : phase === 'caught' ? 0.9 : 0; phase = s.phase; }
       glide = Math.max(0, glide - dt);
       const toHold = s.up && s.phase === 'play' ? 1 : 0; hold += (toHold - hold) * (1 - Math.exp(-(toHold ? 3.0 : 1.5) * dt));
-      for (const e of events) if (e.type === 'land' && s.phase === 'play') { beat = REACT; beatAt.x = e.x; beatAt.z = e.z; }
+      for (const e of events) if (e.type === 'land' && s.phase === 'play') { beat = REACT; proud = e.unheard ? Math.min(1, 0.45 + (e.streak || 0) * 0.08) : 0; beatAt.x = e.x; beatAt.z = e.z; }
       if (s.up || s.phase !== 'play') beat = Math.min(beat, 0.001); beat = Math.max(0, beat - dt);
       const nearK = s.falling ? smooth(1 - s.landIn / 1.15) : 0; fallK += (nearK - fallK) * (1 - Math.exp(-(nearK > fallK ? 9 : 4) * dt));
-      const h = smooth(hold), shotOf = (S) => mix(mix(mix(S.rest, S.held, h), S.fall, fallK), S.react, smooth(beat / REACT * 1.6)), shot = mix(shotOf(W), shotOf(L), tall);
+      const h = smooth(hold), shotOf = (S) => mix(mix(mix(S.rest, S.held, h), S.fall, fallK), S.react, smooth(beat / REACT * 1.6)), shot = mix(shotOf(W), shotOf(L), tall); if (beat > 0) { shot.d -= 9 * proud; shot.fov -= 2 * proud; }      // a silent one earns a closer look at the grin
       const st = s.feet[1 - s.active], r = reachFrom(st, s.active), near = s.up ? 0.22 + fallK * 0.4 : 0; let fx = lerp(lerp((st.x + r.x) / 2, r.x, h * 0.6), s.drop.x, near), fz = s.phase === 'home' ? st.z + 12 : lerp(r.z, s.drop.z, near);
       if (beat > 0) { fx = beatAt.x; fz = beatAt.z + 4; }
       // On the way home the camera swings round to the side, and the cottage comes into view.
@@ -56,7 +56,10 @@ export function createRig(camera, map) {
       pose.pos.copy(pos.p); pose.pos.y += kick; pose.look.copy(look.p); pose.look.y += kick * 0.75; pose.fov = fov;
       overW += clamp(overTo - overW, -overRate * dt, overRate * dt); if (overW <= 0 && overTo === 0) over = null;
       if (over) { const o = { pos: pose.pos.clone(), look: pose.look.clone(), fov: pose.fov }; over(dt, s, o); const k = smooth(overW); pose.pos.lerp(o.pos, k); pose.look.lerp(o.look, k); pose.fov = lerp(pose.fov, o.fov, k); }
-      camera.position.copy(pose.pos); camera.lookAt(pose.look);
+      // Losing his balance: the whole picture starts to sway with him, long before he goes over.
+      wob += ((s.phase === 'play' && s.up ? s.wobble : 0) - wob) * (1 - Math.exp(-5 * dt)); const sway = calmEyes ? 0 : wob * (1 - overW);
+      pose.pos.x += Math.sin(t * 2.1) * 5.5 * sway; pose.pos.y += Math.sin(t * 2.9 + 1) * 2.2 * sway;
+      camera.position.copy(pose.pos); camera.lookAt(pose.look); if (sway > 0.001) camera.rotateZ(Math.sin(t * 2.1 + 0.6) * 0.05 * sway);
       if (Math.abs(camera.fov - pose.fov) > 0.001 || camera.aspect !== aspect) { camera.fov = pose.fov; camera.aspect = aspect; camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld();
     },

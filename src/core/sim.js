@@ -13,7 +13,7 @@ export const TUNE = {
   hear: 1.95, sleepersPerHouse: 3,          // how far a noise carries past the sock, times the square root of the noise
   quietDelay: 0.7, quiet: 2, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
-  caughtTime: 3.6, caughtSkip: 1.5, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
+  caughtTime: 3.2, caughtSkip: 1.15, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
   edge: { oldtown: 0.85, canals: 2.6, tramtown: 5.2, hills: 5.4, home: 3.2 },     // the city sleeps more lightly as the night goes on (meter only, and mostly for real mistakes)
   help: [{ fall: 1, magnet: 1, pull: 0, noise: 1 }, { fall: 0.72, magnet: 1.45, pull: 5, noise: 0.8 }, { fall: 0.55, magnet: 1.8, pull: 9, noise: 0.65 }],   // quiet kindness after two and three catches in one district
   hitStop: 0.055, hitStopLoud: 0.09,
@@ -296,6 +296,7 @@ export function createSim(map, opts = {}) {
     // Steering. aimTo takes a ground point for the foot, aimBy nudges it. Both respect the reach of the leg.
     aimTo(x, z) { if (state.up && !state.slipping && state.phase === 'play') { clampReach(state.feet[1 - state.active], state.active, x, z, aim); if (door && aim.z > door.z - 14) { aim.z = Math.min(aim.z, door.z + 3); aim.x = clamp(aim.x, door.x - 21, door.x + 21); } } },
     skipCaught() { if (state.phase === 'caught' && state.phaseT > T.caughtSkip) state.phaseT = Math.max(state.phaseT, T.caughtTime - 0.25); },
+    canReach(x, z, slack = 9) { if (!state.up) return false; const o = clampReach(state.feet[1 - state.active], state.active, x, z, { x: 0, z: 0 }); return Math.hypot(o.x - x, o.z - z) <= slack; },
     aimBy(dx, dz) { api.aimTo(aim.x + dx, aim.z + dz); },
     get aim() { return aim; },
     tick,

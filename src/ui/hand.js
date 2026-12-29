@@ -17,6 +17,12 @@ export function createHand(root, still) {
     get mode() { return mode; },
     setKind(k) { k = k === 'keys' ? 'keys' : k === 'mouse' ? 'mouse' : 'touch'; if (k === kind) return; kind = k; what.innerHTML = { keys: KEYS, mouse: MOUSE, touch: HAND }[k]; ring.style.display = k === 'touch' ? '' : 'none'; },
     show(m, w = '') { if (mode !== m) { mode = m; t = 0; } if (word.textContent !== w) word.textContent = w; box.classList.toggle('on', !!m); },
+    /** Stand well clear of the spot (sx, sy) where the foot will land. Picks a corner when it appears and stays there. */
+    aside(on, sx = 0, sy = 0, W = 0, H = 0) {
+      box.classList.toggle('aside', on); if (!on || (box.classList.contains('on') && t > .1)) return; const w = 82, h = 110; let best = -1e9, bx = 0, by = 0;
+      for (const [x, y, like] of [[22, H - h - 34, 40], [W - w - 22, H - h - 34, 40], [22, H * .52, 0], [W - w - 22, H * .52, 0]]) { const d = Math.min(420, Math.hypot(x + w / 2 - sx, y + h / 2 - sy)) + like; if (d > best) { best = d; bx = x; by = y; } }
+      box.style.setProperty('--hx', bx.toFixed(0) + 'px'); box.style.setProperty('--hy', by.toFixed(0) + 'px');
+    },
     hide() { mode = null; box.classList.remove('on'); },
     update(dt) {
       if (!mode && t > 1) return; t += dt; let down = 0, x = 0, y = 0, ringK = 0;
