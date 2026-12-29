@@ -22,7 +22,7 @@ export const css = () => `
 .tglow{position:absolute;left:0;top:0;width:150px;height:92px;margin:-46px 0 0 -75px;opacity:0;transition:opacity .6s;pointer-events:none}.tglow.on{opacity:1}.tglow i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,rgba(214,240,255,.55),rgba(190,228,255,.2) 55%,transparent);animation:tglow 1.5s ease-in-out infinite alternate}@keyframes tglow{from{transform:scale(.72);opacity:.55}to{transform:scale(1.04);opacity:1}}@media (prefers-reduced-motion:reduce){.tglow i{animation:none}}
 .tz .crumb{fill:#e8eef0}
 .tz .baby{fill:#e8eef0;stroke:var(--deep);stroke-width:5;paint-order:stroke fill;stroke-linejoin:round}
-.tshh{position:absolute;left:0;top:0;font-size:clamp(34px,5.4vmin,50px);line-height:1;will-change:transform;opacity:0;white-space:nowrap}
+.tshh{position:absolute;left:0;top:0;font-size:clamp(34px,5.4vmin,50px);line-height:1;will-change:transform;transform-origin:0 0;opacity:0;transition:opacity .16s;white-space:nowrap}
 .tshh span{display:inline-block;-webkit-text-stroke:.2em var(--deep);paint-order:stroke fill}
 .tshh.on{opacity:1}.tshh.on span{animation:tshh var(--life,1.4s) both}
 @keyframes tshh{0%{opacity:0;transform:translateY(10px) rotate(-7deg) scale(.6)}14%{opacity:1;transform:rotate(-3deg) scale(1.08)}24%{transform:rotate(-3deg)}72%{opacity:1;transform:translateY(-7px) rotate(-1deg)}100%{opacity:0;transform:translateY(-16px) rotate(1deg)}}

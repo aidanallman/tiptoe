@@ -152,7 +152,7 @@ export function createHud(ctx) {
       if (s.phase === 'home' && !photoOf && s.phaseT > H.photo && s.phaseT < H.back) { photoOf = 'home'; photo = snap(s); }
       if (noteT > 0 && ((noteT -= dt) <= 0 || (s.phase === 'home' && s.phaseT >= H.letter))) { noteT = -1; ending(s); }
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
-      stretch(s, camera); glow(s, camera); culprit.update(dt, s, camera, phase === 'play'); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
+      stretch(s, camera); glow(s, camera); culprit.update(dt, s, camera, phase === 'play'); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera, s); if (phase === 'play') posts(dt);
     },
     dispose() { cinema?.dispose(); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };

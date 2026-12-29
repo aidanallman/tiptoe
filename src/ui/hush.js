@@ -10,13 +10,32 @@ export function whisperer(random = Math.random) {
 
 export function createHush(root, THREE) {
   const el = document.createElement('div'); el.className = 'tshh'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<span></span>'; root.append(el);
-  const span = el.firstChild, v = new THREE.Vector3(); const next = whisperer(); let t = 9, life = 1.5, at = null, w = 0, side = 1;
+  const span = el.firstChild, v = new THREE.Vector3(), next = whisperer(), M = 20, GAP = 10; let t = 9, life = 1.5, at = null, w = 0, h = 0, words = '', spot = null, least = 1, W = 1, H = 1;
+  // The rectangle a sock (or the print of the next one, when flat) takes up on the glass.
+  function sock(f, camera, flat = false, z0 = -11, z1 = 23) { const b = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 }; for (const x of [-8, 8]) for (const y of flat ? [0] : [1, 15]) for (const z of [z0, z1]) { v.set(f.x + x, (flat ? 0 : f.y || 0) + y, f.z + z).project(camera); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H; b.l = Math.min(b.l, X); b.r = Math.max(b.r, X); b.t = Math.min(b.t, Y); b.b = Math.max(b.b, Y); } return b; }
+  const halves = s => { let best = 0, d = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const q = Math.abs(i - (s.length - 1) / 2); if (q < d) { d = q; best = i; } } return best ? [s.slice(0, best), s.slice(best + 1)] : [s]; };
+  const set = l => { span.replaceChildren(...l.flatMap((q, i) => i ? [document.createElement('br'), q] : [q])); w = span.offsetWidth; h = span.offsetHeight; }, meet = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  // Toes and heel apart: he stands at an angle, and one box around both would be mostly street. bite: how many pixels wide the words lie on him.
+  const parts = (f, c) => [sock(f, c, false, 6, 23), sock(f, c, false, -11, 6)], bite = (a, b) => Math.min(a.b, b.b) - Math.max(a.t, b.t) > 8 ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) : 0;
+  // Three places around the sock: beside it on either side, and under his toes.
+  const PLACES = { out: 0, in: 0, toes: 0 }, room = (k, b, side) => k === 'toes' ? W - 2 * M : (k[0] === 'o') === side > 0 ? W - M - GAP - b.r : b.l - GAP - M;
+  const LEAST = 22;                                                   // smaller than this nobody reads it
+  function put(k, b, side, w, h) { const right = (k[0] === 'o') === side > 0, x = k === 'toes' ? (b.l + b.r - w) / 2 : right ? b.r + GAP : b.l - GAP - w, y = k === 'toes' ? b.b + 6 : b.b - h, X = Math.max(M, Math.min(W - w - M, x)), Y = Math.max(H * .3, Math.min(H - h - 22, y)); return { l: X, r: X + w, t: Y, b: Y + h }; }
+  // One line if it fits, else two. Level with his toes, because the other sock stands further back and higher up. The place with the least in its way wins.
+  function choose(s, cams) {
+    const side = at.side, o = s?.feet?.[side > 0 ? 1 : 0], views = cams.map(c => { const b = sock(at, c), busy = parts(at, c).map(q => [q, 9]); if (o) busy.push(...parts({ ...o, y: 0 }, c).map(q => [q, 9]), [sock(s.up ? s.drop : { x: o.x, z: at.z + 36 }, c, true), 4]); return { b, busy }; });
+    let best = null; el.style.fontSize = ''; const px = parseFloat(getComputedStyle(el).fontSize), sizes = [[words], halves(words)].map(l => { set(l); return { l, w, h }; });
+    for (const k in PLACES) { const R = views.map(c => room(k, c.b, side)), z = sizes[0].w <= Math.min(...R) ? sizes[0] : sizes[1]; let cost = k === 'out' ? 0 : 200, top = 0; views.forEach(({ b, busy }, i) => { const q = Math.max(LEAST / px, Math.min(1, R[i] / z.w)), a = put(k, b, side, z.w * q, z.h * q); top = Math.max(top, q); cost += (1 - q) * 5000; for (const [r, n] of busy) cost += n * meet(a, r); }); if (!best || cost < best.cost) best = { k, q: top, l: z.l, cost }; }
+    el.style.fontSize = (px * best.q).toFixed(1) + 'px'; el.style.textAlign = best.k === 'toes' ? 'center' : (best.k[0] === 'o') === side > 0 ? 'left' : 'right'; set(best.l); least = Math.min(1, LEAST / (px * best.q)); return best.k;
+  }
   return {
-    land(e) { const n = Math.max(1, e.streak || 1), text = next(n); span.textContent = text; el.style.fontSize = ''; at = { x: e.x, z: e.z }; side = e.foot === 0 ? 1 : -1; t = 0; life = 2 + Math.min(1.5, text.length * .055); el.classList.remove('on'); w = span.offsetWidth; const room = root.clientWidth - 32; if (w > room) { el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w).toFixed(1) + 'px'; w = span.offsetWidth; } el.classList.add('on'); el.style.setProperty('--life', life + 's'); },
+    land(e) { words = next(Math.max(1, e.streak || 1)); at = { x: e.x, z: e.z, y: 0, side: e.foot === 0 ? 1 : -1 }; t = 0; spot = null; life = 2 + Math.min(1.5, words.length * .055); el.classList.remove('on'); el.style.setProperty('--life', life + 's'); },
     clear() { t = 9; el.classList.remove('on'); },
-    update(dt, camera) {
-      if (t > life) { if (at) { at = null; el.classList.remove('on'); } return; } t += dt; const W = root.clientWidth, H = root.clientHeight; v.set(at.x + side * 15, 3, at.z + 6).project(camera); let x = (v.x + 1) / 2 * W - (side > 0 ? 0 : w), y = (1 - v.y) / 2 * H - 18;
-      el.style.transform = `translate(${Math.max(14, Math.min(W - w - 14, x)).toFixed(1)}px,${Math.max(H * .3, Math.min(H - 64, y)).toFixed(1)}px)`;
+    update(dt, camera, s = null) {
+      // The place is judged twice, in the close look at the landing and in the picture the camera moves on to.
+      if (t > life) { if (at) { at = null; el.classList.remove('on'); } return; } t += dt; W = root.clientWidth; H = root.clientHeight; if (!spot) { if (t < .3) return; spot = choose(s, [camera, s && globalThis.__tiptoe?.rig?.aimCamera?.(s)].filter(Boolean)); void el.offsetWidth; el.classList.add('on'); }
+      const b = sock(at, camera), k = Math.max(least, Math.min(1, room(spot, b, at.side) / w)), a = put(spot, b, at.side, w * k, h * k); el.style.transform = `translate(${a.l.toFixed(1)}px,${a.t.toFixed(1)}px) scale(${k.toFixed(3)})`;
+      const under = s?.feet && s.feet.some(f => parts(f, camera).some(q => bite(a, q) > 12)) || s?.up && meet(a, sock(s.drop, camera, true)) > 40; if (under && t < life - .2) { t = 9; at = null; el.classList.remove('on'); }      // the next step needs the room
     },
   };
 }
