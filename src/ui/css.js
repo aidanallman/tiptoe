@@ -87,6 +87,7 @@ export const css = () => `
 .tnote .acts .go svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .tnote .acts .go{z-index:0;transition:transform .15s}.tnote .acts .go:hover{transform:rotate(-1.5deg) scale(1.03)}.tnote .acts .go:active{transform:scale(.96)}
 .tnote .acts .sh span{--u:#22324a;background-size:100% 2px}
+@media (min-aspect-ratio:5/4) and (min-height:481px){.tnote{justify-items:end;padding-right:7vw}}
 @keyframes tslide{from{transform:translateY(70vh) rotate(9deg)}to{transform:none}}
 @media (max-width:380px){.tnote .paper{padding:26px 20px 14px 26px;font-size:22px}.tnote h2{font-size:38px}.tnote .me{font-size:30px}.tnote .rank{font-size:27px}}
 @media (max-height:480px) and (min-width:560px){.tnote .paper{width:min(100%,690px);padding:20px 30px 12px 38px;font-size:21px;line-height:1.24}.tnote .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}.tnote h2{font-size:38px}.tnote .me{font-size:29px;margin-bottom:6px}.tnote .rank{margin:8px 0 0;font-size:26px}.tnote .bye{margin-top:4px}.tnote .acts{margin-top:6px}}

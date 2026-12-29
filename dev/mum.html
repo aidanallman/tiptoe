@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Mum bench</title><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { createRoom, AT, LAYER } from '../src/render/mum-room.js'; import { createPost } from '../src/render/post.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 1600), room = createRoom({}); c.layers.set(LAYER); s.add(room.group); const post = createPost({ renderer: r, scene: s, camera: c, quality: 'high' });
+window.shot = (t, p, l, f) => { room.update(.016, t); c.fov = f; c.updateProjectionMatrix(); c.position.set(...p).add(AT); c.lookAt(new THREE.Vector3(...l).add(AT)); c.updateMatrixWorld(); post.focusOn?.(room.headPos, 80); for (let i = 0; i < 4; i++) post.render(.3, null); return r.info.render; };
+const q = JSON.parse(decodeURIComponent(location.hash.slice(1) || '[2,[-4,84,170],[6,74,0],40]')); shot(...q); setTimeout(() => shot(...q), 300);
+</script>

@@ -1,6 +1,7 @@
 // The film parts: the opening, the title frame, getting caught, coming home. Owns the camera only while it tells a story,
 // and dresses a pretend state for the views meanwhile, so the rules of the game never hear about it.
 import * as THREE from 'three';
+import { createRoom, LAYER, AT, DOOR } from './render/mum-room.js';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /** Keys: [time, px,py,pz, lx,ly,lz, fov, hold?]. Smooth through every key, still at the ones marked hold. */
@@ -14,6 +15,11 @@ export function track(keys) {
 export const T = { dim: 2.2, down: 2.45, hover: 4.65, land: 5.0, toe: 5.55, pot: 5.3, rise: 6.35, face: 9.0, title: 9.0, end: 11 };
 const WIDE = track([[0, -6.2, 2.1, 61.5, 7.0, 6.0, 12, 48], [4.4, -2.6, 1.75, 56.4, 8.6, 7.6, 18, 55], [6.35, -0.9, 1.6, 54.6, 9.8, 7.0, 26, 54], [7.3, 7, 30, 74, 9.5, 34, 20, 52], [8.2, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
 const TALL = track([[0, -3.6, 2.0, 63.8, 4.8, 8.6, 20, 64], [4.4, -2.3, 1.8, 56.2, 7.6, 9.6, 30, 66], [6.35, -2.5, 1.75, 54.0, 7.7, 9.2, 36, 64], [7.3, 5, 32, 84, 7, 33, 16, 60], [8.2, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
+
+// ---- coming home, in seconds since the last step
+export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.0, back: 8.35 };
+const YARD = track([[0, 22, 27, 1128, 1, 11, 1190, 46, 1], [1.05, 18, 25, 1131, 1, 12, 1190, 44], [2.6, -30, 11, 1052, 0, 92, 1210, 58], [5, -36, 9, 1022, 0, 96, 1210, 57, 1]]);
+const YARD_T = track([[0, 34, 32, 1130, 1, 14, 1190, 60, 1], [1.05, 30, 29, 1134, 1, 15, 1190, 58], [2.6, -14, 11, 1030, 0, 92, 1210, 70], [5, -16, 9, 1000, 0, 96, 1210, 69, 1]]);
 
 function cloudBank() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -46,6 +52,7 @@ export function createCinema(ctx, hud) {
     import('./render/giant-rig.js').then(r => { const B = v.giant.body?.bones; if (B) { v.giant.body.toeA = B[r.BI.toe]; v.giant.body.toeB = B[r.BI.toeTip]; } }).catch(() => {});
     const g = v.giant.update.bind(v.giant), w = v.world.update.bind(v.world), a = v.audio?.update?.bind(v.audio);
     v.giant.update = (dt, s, e, c) => {
+      if (mode === 'home') return g(dt, fakeHome(s), e, c);
       if (!staged() || !v.giant.body) { if (v.giant.group) v.giant.group.position.y = 0; return g(dt, s, e, c); }
       const Y = t < T.down ? 200 : lift(); g(dt, fakeGiant(s), e, c); const pk = poke(); for (const b of v.giant.body.bones) { const m = b.matrixWorld.elements; if (pk && (b === v.giant.body.toeA || b === v.giant.body.toeB)) { for (let i = 0; i < 11; i++) if (i % 4 < 3) m[i] *= 1 - .34 * pk; m[14] -= 6.5 * pk; m[13] -= .5 * pk; } m[13] += Y; } v.giant.headPos.y += Y; v.giant.toePos.y += Y; v.giant.group.position.y = Y; v.giant.group.visible = t >= T.down - .05;
     };
@@ -65,6 +72,32 @@ export function createCinema(ctx, hud) {
       const j = t - T.land; if (j > 0 && j < .8) o.pos.y -= Math.sin(j / .8 * Math.PI) * .10 * Math.exp(-j * 2);
     }
   }
+  function shootHome(dt, s, o) {
+    const h = s.phaseT, k = tallness(), put = (p, l, f, at) => { o.pos.set(...p).add(at); o.look.set(...l).add(at); o.fov = f; };
+    if (h < H.black) { YARD(h, A); YARD_T(h, B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k); return; }
+    const drift = Math.sin(s.t * .5) * .8;
+    if (h < H.oops) { const u = ss(H.click, H.oops, h); put([lerp(-4, 6, k) + drift, 86, lerp(lerp(182, 150, u), lerp(200, 172, u), k)], [lerp(5, 13, k), lerp(77, 74, k), 0], lerp(40, 58, k), AT); }
+    else if (h < H.back) { const u = (h - H.oops) / (H.back - H.oops); put([-14 + drift, 74, 158 - 10 * u], [0, lerp(66, 62, k), 0], lerp(47, 62, k), DOOR); }
+    else { const u = ss(H.back, H.back + 2.5, h); put([lerp(lerp(2, 30, u), 0, k) + drift, 88, lerp(142, 176, k)], [lerp(lerp(4, 37, u), 2, k), lerp(84, lerp(76, 58, u), k), 0], lerp(40, 58, k), AT); }
+  }
+  function startHome() { mode = 'home'; rig.setOverride(shootHome, .3); layered = false; }
+  let room = null, layered = false, keep = null;
+  function layers(on) { if (on === layered) return; layered = on; ctx.camera.layers.set(on ? LAYER : 0); const g = G().views?.giant?.group; g?.traverse(m => on ? m.layers.enable(LAYER) : m.layers.disable(LAYER)); if (room) room.group.visible = on;
+    const v = G().views?.giant, x = v?.group?.getObjectByName('giant-extras'); x?.children.slice(0, -1).forEach(m => { m.visible = !on; });          // no clouds in the hall
+    if (v?.uniforms) { if (on) { keep = [v.uniforms.uRim.value, v.uniforms.uCity.value.clone()]; v.uniforms.uRim.value = .22; } else if (keep) v.uniforms.uRim.value = keep[0]; } }
+  function home(dt, s) {
+    const h = s.phaseT, W = G().views?.world, post = G().post; room ||= makeRoom(); W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
+    if (h < H.click) hud.veil(ss(H.dark, H.black - .05, h), 0); else if (!layered || !lit) { lit = true; hud.veil(0, 0); }
+    layers(h >= H.black); if (layered) room.update(dt, h - H.click);
+    post?.focusOn?.(h < 1.4 ? focus.set(s.feet[0].x, 4, s.feet[0].z + 8) : h < H.black ? focus.set(0, 60, 1190) : h >= H.oops && h < H.back ? focus.copy(DOOR).setY(80) : focus.copy(room.headPos), h < H.black ? 60 : 70);
+  }
+  let lit = false; function makeRoom() { const r = createRoom({ quality: ctx.quality }); r.group.visible = false; scene.add(r.group); return r; }
+  function endHome() { layers(false); lit = false; mode = null; hud.veil(0, .3); G().post?.focusOn?.(null); G().views?.world?.home?.setDoor?.(0); rig.snap(); rig.clearOverride(.01); if (room) { scene.remove(room.group); room.dispose(); room = null; } }
+  function fakeHome(s) {                                            // two last tiptoe steps, through the door
+    const h = s.phaseT; if (h >= H.black) return Object.assign(Object.create(s), { up: false, feet: [{ ...s.feet[0], x: 10, y: 0, z: DOOR.z + 4, yaw: .12, planted: true }, { ...s.feet[1], x: -10, y: 0, z: DOOR.z + 2, yaw: -.12, planted: true }] });
+    if (h < H.walk) return s; const go = (f, a, d) => { const u = clamp((h - H.walk - a) / .6); return { ...f, z: f.z + d * ss(0, 1, u), y: Math.sin(u * Math.PI) * 9, planted: u <= 0 || u >= 1 }; }, a = go(s.feet[0], 0, 30), b = go(s.feet[1], .55, 34); return Object.assign(Object.create(s), { up: !a.planted || !b.planted, active: a.planted ? 1 : 0, held: true, feet: [a, b] });
+  }
+
   function begin(from = 0) { mode = 'opening'; t = from; landed = false; rig.setOverride(shoot, 0); dress(from < T.title); hud.showTitle(false); try { G().views?.audio?.setCinema?.('opening'); } catch {} }
   function toTitle() { t = T.end; hud.veil(1, 0); requestAnimationFrame(() => hud.veil(0, .5)); }
 
@@ -79,9 +112,11 @@ export function createCinema(ctx, hud) {
     get mode() { return mode; }, get t() { return t; }, T, begin, seek(v) { t = v; }, toTitle,
     update(dt, s, events) {
       install(); const post = G().post;
+      if (mode === 'home' && s.phase !== 'home') endHome();
+      if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
+      if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s); return; }
       if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches ? T.end : 0);
       if (mode === 'opening') {
-        if (s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) g.group.visible = true; try { G().views?.audio?.setCinema?.(null); } catch {} return; }
         if (t < T.title) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
         if (t >= T.title && !hud.titleShown) { hud.showTitle(true); hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
         if (t > T.end + 1 && props) dress(false);
@@ -89,7 +124,7 @@ export function createCinema(ctx, hud) {
         const g = G().views?.giant; if (post?.focusOn && g) { if (t < T.down + .6) post.focusOn(focus.set(4, 2, 40), 30); else if (t < 7.4) post.focusOn(focus.copy(g.toePos), 0); else post.focusOn(focus.copy(g.headPos), 26); }
       }
     },
-    dispose() { removeEventListener('pointerdown', jump, true); removeEventListener('keydown', jump, true); dress(false); },
+    dispose() { removeEventListener('pointerdown', jump, true); removeEventListener('keydown', jump, true); dress(false); if (mode === 'home') endHome(); },
   };
   if (S0.phase === 'title' && !new URLSearchParams(location.search).has('district')) begin(still.matches ? T.end : 0);
   return api;

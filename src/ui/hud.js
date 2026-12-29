@@ -87,7 +87,7 @@ export function createHud(ctx) {
         else if (e.type === 'caught') { tally.caughts++; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = 3.4;
       }
-      if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.45; note.show({ woken: s.woken, steps: s.steps, silent: s.silent, keys: kind === 'keys', ...tally }); }
+      if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; note.show({ woken: s.woken, steps: s.steps, silent: s.silent, keys: kind === 'keys', ...tally }); }
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
       if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera);
     },
