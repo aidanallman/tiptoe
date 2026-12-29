@@ -63,5 +63,5 @@ export function createHome(U, scene, map, matTex) {
   const attic = new THREE.Mesh(new THREE.BoxGeometry(dw + 6, 60, 30), new THREE.MeshBasicMaterial({ color: 0x030507, side: THREE.BackSide })); attic.material.userData.noAir = true; attic.position.set(0, 122, -18); root.add(attic);
   const dark = new THREE.Mesh(new THREE.BoxGeometry(W - 12, 108, D - 26), new THREE.MeshBasicMaterial({ color: 0x030507, side: THREE.BackSide })); dark.material.userData.noAir = true; dark.position.set(0, 54, -D / 2 - 2); root.add(dark);
   root.updateMatrixWorld(true); let door = 0;
-  return { root, setDoor(v) { door = v; hinge.rotation.y = -v * 1.75; }, get door() { return door; }, setLamp(v) { lamp.value = v; }, setPorch(v) { porch.value = v; }, tris: k.tris + d.tris, lamps: [{ x: X - lx, z: Z - 16, h: 4, r: 78, k: 1.5 }] };
+  return { root, body, setDoor(v) { door = v; hinge.rotation.y = -v * 1.75; }, get door() { return door; }, setLamp(v) { lamp.value = v; }, setPorch(v) { porch.value = v; }, tris: k.tris + d.tris, lamps: [{ x: X - lx, z: Z - 16, h: 4, r: 78, k: 1.5 }] };
 }

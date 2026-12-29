@@ -119,7 +119,12 @@ export function createCinema(ctx, hud) {
   }
 
   function begin(from = 0) { mode = 'opening'; t = from; landed = false; rig.setOverride(shoot, 0); dress(from < T.title); hud.showTitle(false); try { G().views?.audio?.setCinema?.('opening'); } catch {} }
-  function toTitle() { t = T.end; hud.veil(1, 0); requestAnimationFrame(() => hud.veil(0, .5)); }
+  // Skipping the film is a blink: eyes shut first, the heavy frame happens in the dark, and they open once the picture runs smoothly again.
+  let blink = false;
+  function toTitle() {
+    if (blink) return; blink = true; hud.veil(1, .09);
+    setTimeout(() => { t = T.end; let was = performance.now(), calm = 0; const late = was + 1200; requestAnimationFrame(function open() { const now = performance.now(); calm = now - was < 45 ? calm + 1 : 0; was = now; if (calm < 3 && now < late) return requestAnimationFrame(open); blink = false; hud.veil(0, .45); }); }, 100);
+  }
 
   // Any press while the film runs jumps to the title. The next press plays.
   const jump = e => {
@@ -140,8 +145,8 @@ export function createCinema(ctx, hud) {
       if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s, events); return; }
       if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches || S0.night > 1 ? T.end : START);
       if (mode === 'opening') {
-        if (t < T.title) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
-        if (t >= T.title && !hud.titleShown) { hud.showTitle(true); hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
+        if (t < T.title && !blink) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
+        if (t >= T.title && !hud.titleShown) { hud.showTitle(true); if (!blink) hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
         if (t > T.end + 1 && props) dress(false);
         if (props) { const a = ss(6.6, 7.2, t) * (1 - ss(9.4, T.end, t)); props.clouds.children.forEach((m, i) => { m.material.opacity = a * m.userData.o; m.position.x = m.userData.x + (t - 7) * (i % 2 ? 2.4 : -2); m.quaternion.copy(ctx.camera.quaternion); }); const j = t - T.pot; props.pot.rotation.z = j > 0 && j < 3 ? .42 * Math.exp(-j * 2.1) * Math.sin(j * 8.5) * Math.min(1, j * 5) : 0; props.pot.position.y = .99 + Math.abs(props.pot.rotation.z) * .2; }
         const g = G().views?.giant; if (post?.focusOn && g) { if (t < T.down + .6) post.focusOn(focus.set(4, 2, 40), 30); else if (t < 7.4) post.focusOn(focus.copy(g.toePos), 0); else post.focusOn(focus.copy(g.headPos), 26); }
