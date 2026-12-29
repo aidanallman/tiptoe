@@ -4,10 +4,18 @@
 //     --stills .5    no film: one picture every .5 s, laid out in a contact sheet
 //     --url http://127.0.0.1:5220/   which build     --dir name   subfolder of the big disk (default film)
 //     --hold 110     keep the shared browser that many seconds (default 0: give it up after every shot, so nobody waits for us)
-import { chromium } from 'playwright-core'; import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import os from 'node:os'; import { lock, unlock } from '../browser-lock.mjs';
+import { chromium } from 'playwright-core'; import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import os from 'node:os'; import net from 'node:net'; import { lock, unlock } from '../browser-lock.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; };
 export const workdir = sub => { const d = path.join(execFileSync('sh', [path.join(root, 'tools/workdir.sh')], { encoding: 'utf8' }).trim(), sub); fs.mkdirSync(d, { recursive: true }); return d; };
 const MAXHOLD = +opt('hold', 0) * 1000, src = fs.readFileSync(path.join(here, 'shots.mjs'), 'utf8'), page_ = fs.readFileSync(path.join(here, 'page.js'), 'utf8');
+
+/** Serves a built copy of the game on 5226 until this program ends, however it ends. The project keeps to ports 5220 to 5229. */
+export async function serveBuilt(folder, port = 5226) {
+  if (!fs.existsSync(path.join(folder, 'code/v/tiptoe.js'))) { console.error('no built game there'); process.exit(5); }
+  await new Promise((ok, no) => { const t = net.createServer().once('error', no).listen(port, '127.0.0.1', () => t.close(ok)); }).catch(() => { console.error(`port ${port} is taken by somebody else`); process.exit(7); });
+  const srv = spawn(process.execPath, [path.join(root, 'tools/serve.mjs')], { env: { ...process.env, ROOT: folder, PORT: String(port) }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  const url = `http://127.0.0.1:${port}/`; for (let i = 0; i < 50; i++) { if (await fetch(url).then(r => r.ok, () => false)) return url; await new Promise(r => setTimeout(r, 100)); } console.error('the little server did not start'); process.exit(7);
+}
 
 /** Film a list of shots. Returns { name: { file, frames, log } }. */
 export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url = 'http://127.0.0.1:5220/', dir = 'film', quality = .95, photos = '' } = {}) {

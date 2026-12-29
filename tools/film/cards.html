@@ -5,7 +5,9 @@
 .end{position:absolute;inset:0;background:linear-gradient(#07141f00 34%,#07141fd9 62%,#07141f 100%)}
 .end .ttitle{top:344px!important;left:204px!important;width:362px!important;translate:-50% 0!important}
 .end .go{position:absolute;left:204px;top:482px;translate:-50% 0;font:400 29px/1.2 "Tiptoe Hand";color:#f3e7cd;white-space:nowrap}.end .url{position:absolute;left:204px;top:526px}
-.kit2{position:absolute}</style>
+.kit2{position:absolute}
+/* on the end card the letters hop down into their own places, so no letter ever crosses its neighbour */
+.end .ttitle.on .tt-l{animation-name:hop!important}@keyframes hop{0%{opacity:0;transform:translate(-8px,-58px) rotate(5deg)}18%{opacity:1}62%{transform:none}76%{transform:translate(0,-9px) rotate(-1.5deg)}100%{opacity:1;transform:none}}</style>
 <div id="s" class="tui film" style="z-index:1"></div>
 <script type="module">
 import { css } from '../../src/ui/css.js'; import { wordmark } from '../../src/ui/wordmark.js'; import { curfew } from '../../src/ui/curfew.js'; import { edge } from '../../src/ui/paper.js'; import { createHand } from '../../src/ui/hand.js';

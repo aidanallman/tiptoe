@@ -12,7 +12,7 @@ export function walk(name) {
   const tick = () => { sim.advance(1 / 60); for (const e of sim.drain()) if (R.t >= 0) R.log.push({ t: +R.t.toFixed(3), ...e }); };
   sim.start(); if (shot.at?.district !== undefined) sim.teleport(shot.at.district); sim.drain(); let n = 0;
   if (shot.before) for (const _ of shot.before(R)) { tick(); if (++n > 60000) throw new Error(name + ': the walk up to it never ends'); }
-  R.t = 0; R.start = { woken: S.woken, noise: S.noise, feet: S.feet.map(f => [Math.round(f.x), Math.round(f.z)]) }; const g = shot.play?.(R); let go = !!g, was = null;
+  R.t = 0; R.start = { look: S.cats.some(c => c.mode === 'look') || undefined, woken: S.woken, noise: S.noise, feet: S.feet.map(f => [Math.round(f.x), Math.round(f.z)]) }; const g = shot.play?.(R); let go = !!g, was = null;
   while (R.t < shot.secs) { if (go && g.next().done) go = false; tick(); R.t += 1 / 60; const q = S.up ? (S.quiet ? 'white' : 'amber') : 'down'; if (q !== was) R.hush.push([+R.t.toFixed(2), was = q, S.wakes || 0]); }
   return R;
 }
@@ -21,7 +21,7 @@ export function promise() {
   const bad = [], d = walk('demo'), l = d.log.find(e => e.type === 'land'), white = d.hush.filter(h => h[1] === 'white' && l && h[0] < l.t).at(-1), after = l && d.hush.some(h => h[1] === 'amber' && white && h[0] > white[0] && h[0] < l.t);
   if (!l || !l.silent || !l.unheard) bad.push('demo: the step under "Shhh." is not silent'); if (!white || after) bad.push('demo: the print does not stay white');
   if (walk('city').hush.some(h => h[1] === 'amber' && h[0] < 2.2)) bad.push('city: an amber print under "Wake nobody."');
-  const has = (n, type) => walk(n).log.filter(e => e.type === type); if (has('stomp', 'squash').length < 2) bad.push('stomp: no houses under the sock'); if (!has('cat', 'catLook').length || has('cat', 'cat').length) bad.push('cat: it does not look up, or it is trodden on');
+  const has = (n, type) => walk(n).log.filter(e => e.type === type); if (has('stomp', 'squash').length < 2) bad.push('stomp: no houses under the sock'); if (!walk('cat').start.look || has('cat', 'cat').length || walk('cat').hush.some(h => h[1] === 'amber' && h[0] > .2 && h[0] < 2.2)) bad.push('cat: it does not look up, or it is trodden on');
   const c = has('caught', 'caught')[0]; if (!c || c.t > 2.7) bad.push('caught: the city does not wake on the first step'); if (!has('storm', 'flash').length) bad.push('storm: no lightning'); const h = walk('home'); if (!h.log.some(e => e.type === 'mum') || h.start.woken <= 130 || h.start.woken > 420) bad.push('home: Mum is not cross'); return bad;
 }
 if (process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href === import.meta.url) {

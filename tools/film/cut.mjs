@@ -3,8 +3,8 @@
 export const CUT = [
   { shot: 'sock', from: 0, secs: 5.6, words: [{ kind: 'patch', text: 'You are very big.', at: ['film land', -.75], secs: 1.75, where: 'low', y: 588 }, { kind: 'curfew', at: ['film face', -.2], secs: 1.47 }] },
   { shot: 'city', from: .3, secs: 1.8, words: [{ kind: 'patch', text: 'Get home.\nWake nobody.', at: .1, secs: 1.7, where: 'top' }] },
-  { shot: 'demo', from: .25, secs: 4, words: [{ kind: 'hand', at: .03, secs: 2.8, says: [['press', 'hold', 0], ['drag', 'slide', .7], ['lift', 'let go', 1.7]] }, { kind: 'patch', text: 'Shhh.', at: ['land', .1], secs: .65, where: 'left' }] },
-  { shot: 'cat', from: .35, secs: 1.95, words: [{ kind: 'patch', text: 'Mind the cat.', at: .1, secs: 1.75, where: 'top' }] },
+  { shot: 'demo', from: .25, secs: 4, words: [{ kind: 'hand', at: .03, secs: 2.8, says: [['press', 'hold', 0], ['drag', 'slide', .7], ['lift', 'let go', 1.7]] }, { kind: 'patch', text: 'Shhh.', at: ['land', -.2], secs: 1.1, where: 'left' }] },
+  { shot: 'cat', from: .25, secs: 1.95, words: [{ kind: 'patch', text: 'Mind the cat.', at: .1, secs: 1.75, where: 'top' }] },
   { shot: 'tram', from: ['land', -.85], secs: 1.8, words: [{ kind: 'patch', text: 'Mind the tram.', at: .1, secs: 1.65, where: 'top' }] },
   { shot: 'stomp', from: ['land', -.55], secs: 1.3, words: [] },
   { shot: 'boing', from: .12, secs: 1.2, words: [{ kind: 'patch', text: 'Oops.', at: .3, secs: .9, where: 'top' }] },
@@ -14,7 +14,7 @@ export const CUT = [
   { shot: 'snow', from: 1.3, secs: 1.1, words: [{ kind: 'patch', text: 'Snow.', at: .1, secs: 1, where: 'low' }] },
   { shot: 'storm', from: ['flash', -.4], secs: 1.15, words: [{ kind: 'patch', text: 'Storm.', at: .1, secs: 1.05, where: 'low' }] },
   { shot: 'home', from: ['mum', -3.45], secs: 2.1, words: [{ kind: 'patch', text: 'Home.', at: .35, secs: 1.6, where: 'top' }] },
-  { shot: 'home', from: ['mum', -.6], secs: 2.5, id: 'mum', words: [{ kind: 'mum', text: 'I said ten.', at: 1.1, secs: 1.4 }] },
+  { shot: 'home', from: ['mum', -.6], secs: 2.5, id: 'mum', words: [{ kind: 'mum', text: 'I said ten.', at: 1.1, secs: 1.55 }] },
   { shot: 'home', from: ['oops', .1], secs: .85, id: 'oops', words: [] },
   { shot: 'face', from: 1, secs: 4.05, id: 'end', words: [{ kind: 'end', at: 0, secs: 4.05 }] },
 ];

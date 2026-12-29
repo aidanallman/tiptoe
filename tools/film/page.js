@@ -6,7 +6,7 @@
   // ---- the lens: the game's camera moves first, then the shot may take over, before anything is dressed for it
   const own = T.rig.update.bind(T.rig), o = { pos: new V(), look: new V(), fov: 50, roll: 0 };
   T.rig.update = (dt, s, e) => {
-    own(dt, s, e); if (!R.cam) return; const c = T.camera; o.pos.copy(c.position); c.getWorldDirection(o.look).multiplyScalar(100).add(c.position); o.fov = c.fov; o.roll = 0;
+    own(dt, s, e); for (const n of R.shot?.hide || []) { const m = T.scene.getObjectByName(n); if (m) m.visible = false; } if (!R.cam) return; const c = T.camera; o.pos.copy(c.position); c.getWorldDirection(o.look).multiplyScalar(100).add(c.position); o.fov = c.fov; o.roll = 0;
     R.cam(o, R.t, S, R); c.position.copy(o.pos); c.lookAt(o.look); if (o.roll) c.rotateZ(o.roll); c.fov = o.fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
   };
   R.release = () => { R.cam = null; R.focus = null; T.post?.focusOn?.(null); };
