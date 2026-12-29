@@ -1,0 +1,45 @@
+{
+ "round": "round2",
+ "judges": 20,
+ "panels": 4,
+ "game": {
+  "stop_scrolling": 8.2,
+  "beauty": 8.85,
+  "fun": 6.65,
+  "clear_without_help": 6.3,
+  "original": 8.75,
+  "finished": 7.85,
+  "would_share": 7.65,
+  "overall": 7.4
+ },
+ "median_overall": 8,
+ "lowest": [
+  "Rosa 71 (phone) 6: Hold, slide and let go in one movement is hard for my hand, and nothing shows me the slide in words. The handwriting at the end is English and hard to read.",
+  "Kwame 19 (phone) 6: The Zs feel unfair. 15 people woke at 5:00 and the bar hardly moved; 14 woke at 3:41 and it went from nearly full to empty. He cannot learn from that.",
+  "Fatima 58 (laptop) 6: She holds the button, he yawns, and nothing happens. She thinks she has broken it.",
+  "Chidi 41 (phone) 7: I could not tell what the three Zs were counting. I woke nine more people and they filled up.",
+  "Ji-woo 16 (phone) 7: You cannot lose. The alarm goes off and the meter is full again, so why be careful? Every step has the same slow rhythm.",
+  "Marcus 38 (laptop) 7: Aiming fights me. The camera moves when the foot lifts, so the spot I pressed is no longer under the foot, and at full reach the print sits up to 100 pixels from the pointer. Depth is thin: patience beats most of it."
+ ],
+ "phone": 7.3,
+ "laptop": 7.5,
+ "would_quit": [
+  "Chidi: 0:12, close to it: I tapped, he only stood there, and the word 'hold' is tiny",
+  "Rosa: 0:25, after the first house lights up and I do not know what I did wrong",
+  "Ji-woo: about 4:40, after the second alarm put me back on the same spot with a full meter",
+  "Marcus: 1:10, tired of correcting the aim, if the statue had not made me laugh right after",
+  "Greta: 0:50, unsure what I was being punished for, though the voices kept me",
+  "Leo: about 3:26, when he holds his finger down and the giant yawns and then just stands there",
+  "Kwame: 3:41, when one step into a field empties an almost full bar",
+  "Dmitri: about 6:00, after a second night, once he decides the foot cannot be placed exactly",
+  "Fatima: 2:11, caught in the car park with half her Zs left and no idea what she did",
+  "Noah: about 3:05, when a print that was almost white costs nearly everything"
+ ],
+ "live_view": {
+  "judges": 20,
+  "fun_to_watch": 6.25,
+  "understood": 6.8,
+  "charm": 8.2,
+  "overall": 6.65
+ }
+}

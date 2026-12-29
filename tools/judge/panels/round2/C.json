@@ -1,0 +1,57 @@
+{
+ "panel": "C",
+ "device": "phone",
+ "runs": [
+  {"ending": "Reached home at 4:01 of page time (about 3:50 of play). You woke 261 people. 38 steps, 15 silent, caught twice.", "notes": "Played first as Leo: tapped before holding, let go wherever the foot was, stomped a row of houses, waded in the canal. Caught at 1:14 ('Just a statue') and at 2:33 ('Just a lighthouse'), both restarted close by with the Zs full. Later part played carefully, short steps, waited over the tram line. Mum's letter closed it."},
+  {"ending": "Second night, stopped on purpose at the pause screen in The Canals, 30 awake, about 45 s in.", "notes": "Snow night as the letter promised. Waited out a cat standing in the footprint (it walked off in about 1.5 s and the print turned calmer), took two long steps, tried three quick taps (nothing lost, the 'hold' hand came back)."}
+ ],
+ "people": [
+  {"name": "Leo", "age": 7, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 9, "would_share": 7, "overall": 7,
+   "best": "The toe popping out of the sock, and the giant pretending to be a statue and a lighthouse. Getting caught is the best bit.",
+   "worst": "He cannot read the letter at the end, and it is nearly all words. He never learned why one step was fine and the next one woke everybody.",
+   "would_quit_at": "about 3:26, when he holds his finger down and the giant yawns and then just stands there",
+   "says": "He has a hole in his sock! Do the lighthouse again!"},
+  {"name": "Beatriz", "age": 36, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+   "best": "One idea carried all the way: the knitting, the paper title with a sock for a T, the sky warming from blue to dawn, the giant front door at the end.",
+   "worst": "The footprint is asked to say too much with spikes, rings, orange chips and glow. At the letter the photo caption 'As a lighthouse' runs off the photo and the sound icon sits on top of the picture.",
+   "would_quit_at": "never",
+   "says": "Somebody cared about every stitch of this, and then let a caption fall off the edge of the photo."},
+  {"name": "Kwame", "age": 19, "stop_scrolling": 7, "beauty": 8, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 7, "would_share": 6, "overall": 6,
+   "best": "Threading the foot between wires, a tram and houses in Tram Town. That is when it becomes a real game.",
+   "worst": "The Zs feel unfair. 15 people woke at 5:00 and the bar hardly moved; 14 woke at 3:41 and it went from nearly full to empty. He cannot learn from that.",
+   "would_quit_at": "3:41, when one step into a field empties an almost full bar",
+   "says": "It looks mad good, but tell me what I did wrong, because that step looked the same as the last one."},
+  {"name": "Ingrid", "age": 64, "stop_scrolling": 7, "beauty": 8, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 9, "would_share": 8, "overall": 8,
+   "best": "Mum in her curlers, and the letter: 'Dinner is in the oven. It was hot at ten.' Also a sleeper who said 'hva var det?' to her.",
+   "worst": "Mum herself is on screen for barely two seconds before the letter covers her. The best face in the game and you hardly meet her.",
+   "would_quit_at": "never, it is over in four minutes, which is good manners",
+   "says": "I have raised that boy, only mine was slightly shorter."},
+  {"name": "Hana", "age": 23, "stop_scrolling": 9, "beauty": 9, "fun": 8, "clear_without_help": 8, "original": 9, "finished": 8, "would_share": 9, "overall": 8,
+   "best": "His face. One eye shut on landing, cheeks full while he aims, the birds' nest in his hair, and on the second night snow on his head and little breaths.",
+   "worst": "The thing she wants to post is the lighthouse photo, and it is a tiny picture in the corner with its caption cut off. 'Tell someone' only changed to 'Whisper it...' and showed nothing.",
+   "would_quit_at": "never",
+   "says": "I need a sticker set of him holding his shoes, today."}
+ ],
+ "live_view": [
+  {"name": "Leo", "fun_to_watch": 6, "understood": 5, "charm": 8, "overall": 6, "worst": "All the news is in sentences he cannot read. He would watch the sheep and the balloon and then leave."},
+  {"name": "Beatriz", "fun_to_watch": 7, "understood": 7, "charm": 9, "overall": 7, "worst": "Too many signs at once. In the close shots name boards are cut at the screen edge ('nakes the giant', 'ells the story') and captions sit on top of other boards."},
+  {"name": "Kwame", "fun_to_watch": 5, "understood": 7, "charm": 7, "overall": 5, "worst": "Three or four of the animals are asleep and one room is 'Still empty'. He wants to see work being made, and the pictures on the walls are too small to see."},
+  {"name": "Ingrid", "fun_to_watch": 6, "understood": 7, "charm": 8, "overall": 7, "worst": "'Pip's finished piece floats up to the roof' and it turns out to be a jumper, though the sign says Pip makes the music. She would like that explained."},
+  {"name": "Hana", "fun_to_watch": 8, "understood": 7, "charm": 9, "overall": 8, "worst": "The camera moves on before the small rooms can be enjoyed, and the big caption covers the animals below it."}
+ ],
+ "top_fixes": [
+  {"what": "Make the Zs drop in proportion to what the player sees, and show the cause when it is something else (a dog, a wire, a long stride). Point at the culprit as the Zs fall.", "where": "3:41 (14 more awake, nearly full to empty), 5:00 (15 more awake, almost no loss), 5:03 (11 more awake, about half the bar), 1:37 (nobody woke, about a third lost)", "why": "The number and the bar disagree, so a loss feels random and nobody can get better at it.", "severity": 3},
+  {"what": "If the finger is already down when the yawn ends, lift the foot. Better still, let a press cut the yawn short.", "where": "3:24 to 3:30, The Hills, after a silent step", "why": "The only control stops working for almost five seconds and stays dead until you let go and press again.", "severity": 3},
+  {"what": "Make the danger levels of the footprint clearly different. Keep the plain white foot for silent, and give 'somebody will wake' and 'you will be caught' looks of their own.", "where": "every aim; compare 4:55 (spiky yellow, silent) with 2:21 and 3:39 (spiky yellow with a ring, disaster)", "why": "Most prints are spiky and yellow. Some of those are silent and some end the night, so players stop reading them.", "severity": 2},
+  {"what": "Hold on Mum for longer, and let the giant and Mum look at each other before the letter comes up.", "where": "4:08 to 4:11", "why": "It is the punchline of the whole story, gone in a blink. It is also the only part of the ending a child who cannot read can enjoy.", "severity": 2},
+  {"what": "Fit the caption inside the photo, move the sound icon off it, and make the photo bigger, since it is what people will want to send.", "where": "the letter, top right", "why": "'As a lighthouse' runs past the photo and off its edge on a 390 wide phone. It looks like a mistake on the most shareable screen.", "severity": 2},
+  {"what": "Show plainly what 'Tell someone' did.", "where": "the letter, bottom right", "why": "It turned into 'Whisper it...' and two seconds later nothing else had appeared.", "severity": 2},
+  {"what": "Move or fade the sleepers' speech bubbles once the next foot is lifted.", "where": "0:54, 3:21, 5:02", "why": "The jokes are lovely but they sit on the foot and shin just as you are aiming.", "severity": 1},
+  {"what": "Introduce the wires once, gently, before they cost a lot.", "where": "Tram Town, 2:14 to 2:23", "why": "The glowing line is striking but it is not clear that it is a wire or that touching it is what hurts. It led straight to being caught.", "severity": 1}
+ ],
+ "bugs": [
+  "Press ignored during and after a yawn. Finger went down at about 204.8 s as he started to yawn and stayed down until about 209.6 s. The yawn was over by about 208.3 s and he stood looking around, foot never lifted. Letting go and pressing again worked at once. Pictures .tmp/judge/judge-c2/0219.jpg, 0221.jpg, 0223.jpg, then 0228.jpg.",
+  "Letter: photo caption 'As a lighthouse' overflows the right edge of the photo, and the sound icon is drawn over the photo. Pictures 0269.jpg and 0270.jpg.",
+  "'Tell someone' changed to 'Whisper it...' and nothing more was visible 2 s later. This may be the test browser having no share sheet. Picture 0272.jpg."
+ ]
+}
