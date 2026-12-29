@@ -24,3 +24,5 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - For the release: og:image needs the full live address; check fonts load from the bundled docs/
 - 23:08 Moss done (world, caught wave, wet square, canals). Wren second shift: live view art pass, judges queue, docs/studio build. Juno: release bundle into docs/
 - 23:12 tools/release.mjs builds the site into docs/; checked served from a plain static folder
+- 23:25 Bramble second shift done (face in frame, two forks per district, fair scores, quiet help). Moss third shift: load time, hills, cat
+- 23:43 what broke: my walk script held the one browser for 16 minutes (the opening film changed what the first press does). Fixed the script, and the lock now gives up after 10 minutes
