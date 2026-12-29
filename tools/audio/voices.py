@@ -152,11 +152,11 @@ def snore(i):
     r = rng(400 + i); d = 4.1; t = T(d)
     f0, tract, rat, whistle, purr = [(74, .95, 24, 0, 1), (112, 1.1, 0, 880, .35), (62, .9, 19, 0, 1.1), (150, 1.25, 27, 1175, .45), (88, 1.0, 22, 660, .8), (190, 1.35, 0, 1320, .25)][i]
     env_in = [(0, 0), (.25, .12), (.9, .55), (1.45, 1), (1.72, .5), (1.85, 0), (d, 0)]
-    a = voice(d, [(0, f0 * .85), (1.0, f0), (1.55, f0 * 1.3), (1.8, f0 * 1.1), (d, f0)], [(0, 'x'), (.9, 'o'), (1.5, 'r'), (d, 'x')], env_in, .30, tract, seed=410 + i, jitter=25, rough=.75 if rat else .1, rough_hz=rat or 20, wide=1.4, tilt=1.1) * purr
+    a = voice(d, [(0, f0 * .85), (1.0, f0), (1.55, f0 * 1.3), (1.8, f0 * 1.1), (d, f0)], [(0, 'x'), (.9, 'o'), (1.5, 'r'), (d, 'x')], env_in, .10, tract, seed=410 + i, jitter=25, rough=.75 if rat else .1, rough_hz=rat or 20, wide=1.4, tilt=1.1) * purr
     air_in = sweepnoise(d, 420 + i, [(0, 420), (1.6, 950), (d, 950)], .4) * curve(t, env_in)
     env_out = [(0, 0), (2.12, 0), (2.2, .8), (2.5, .6), (3.4, .2), (3.95, 0), (d, 0)]
     air_out = sweepnoise(d, 430 + i, [(0, 1000), (2.1, 1050), (2.5, 720), (3.9, 420)], .34) * curve(t, env_out)
-    x = a * 1.1 + air_in / np.std(air_in) * .13 + air_out / np.std(air_out) * .30
+    x = a * 1.5 + air_in / np.std(air_in) * .06 + air_out / np.std(air_out) * .17
     if whistle:                                   # some people whistle on the way out
         f = whistle * curve(t, [(0, 1), (2.2, 1.12), (2.6, 1.0), (3.8, .82), (d, .8)]); w = np.sin(TAU * np.cumsum(f) / SR + .4 * np.sin(TAU * 5.5 * t))
         x += w * curve(t, [(0, 0), (2.25, 0), (2.5, .34), (3.0, .26), (3.8, 0), (d, 0)])

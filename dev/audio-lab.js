@@ -40,4 +40,7 @@ export async function printRun(brain = 'normal', seconds = 60, district = null, 
   const r = await offline(seconds, (a, i, t) => { for (let k = 0; k < 2; k++) { if (q++ % 4 === 0) B(sim); sim.tick(); } const ev = sim.drain(); for (const e of ev) marks.push({ t: +t.toFixed(3), type: e.type, loud: e.loud, silent: e.silent, noise: +sim.state.noise.toFixed(1), d: sim.state.district }); camera.follow(sim.state.feet[0].z / 2 + sim.state.feet[1].z / 2); if (stem) for (const b of ['music', 'sfx', 'voice', 'amb']) if (b !== stem) a.engine.level(b, 0, 0.001); a.update(1 / 60, sim.state, ev, camera); }, opts);
   return { wav: b64(r.pcm), over: r.over, marks };
 }
+export async function printBox(seconds = 60, district = 0) {        // the whole tune on the music box, nothing else
+  const s = fakeState({ district }), r = await offline(seconds, (a, i, t) => { for (const b of ['sfx', 'voice', 'amb']) a.engine.level(b, 0, 0.001); s.t = t; a.update(1 / 60, s, [], camera); }, { cinema: 'score' }); return { wav: b64(r.pcm), over: r.over, marks: [{ t: 0, type: 'box' }] };
+}
 export { map, createSim };

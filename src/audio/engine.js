@@ -5,7 +5,7 @@ const SR = 44100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const W = typeof window !== 'undefined' ? window : {};
 const AC = W.AudioContext || W.webkitAudioContext, OAC = W.OfflineAudioContext || W.webkitOfflineAudioContext;
 
-export function createEngine({ ctx: given = null, base = null } = {}) {
+export function createEngine({ ctx: given = null, base = null, small = false } = {}) {
   let ctx = null, muted = false, quietCity = 1, live = new Set(), raw = { a: null, b: null };
   const buf = {}, insts = {}, bus = {}, loops = new Set();
   for (const k in SOUNDS) { const [n, m] = k.split('@'); if (m) (insts[n] ||= []).push(+m); }
@@ -26,7 +26,7 @@ export function createEngine({ ctx: given = null, base = null } = {}) {
   function gain(v, to) { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }
   function makeNoise(sec) { const n = Math.floor(sec * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let a = 0, e = 0, g = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = 0.997 * a + 0.03 * w; e = 0.963 * e + 0.09 * w; g = 0.57 * g + 0.35 * w; d[i] = (a * 2.2 + e + g + w * 0.08) * 0.32; } const x = 2048; for (let i = 0; i < x; i++) { const k = i / x; d[i] = d[i] * k + d[n - x + i] * (1 - k); } } b.loopTo = (n - 2048) / ctx.sampleRate; return b; }
   function makeStreet() {                                       // night street reverb: soft slaps from house fronts, then a dark tail
-    const sr = ctx.sampleRate, n = Math.floor(sr * 2.3), b = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * 0.018);
+    const sr = ctx.sampleRate, n = Math.floor(sr * (small ? 1.4 : 2.3)), b = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * 0.018);
     for (let c = 0; c < 2; c++) {
       const d = b.getChannelData(c); let l1 = 0, l2 = 0, hp = 0;
       for (let i = pre; i < n; i++) { const t = (i - pre) / sr, w = Math.random() * 2 - 1, k = 0.10 + 0.42 * Math.exp(-t * 3.2); l1 += k * (w - l1); l2 += k * (l1 - l2); hp += 0.02 * (l2 - hp); d[i] = (l2 - hp) * Math.exp(-t * 3.1) * Math.min(1, t / 0.05) / Math.sqrt(k); }

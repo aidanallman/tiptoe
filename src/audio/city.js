@@ -2,8 +2,8 @@
 import { BREATH } from './breath.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
-export function createCity(E) {
-  const N = 14, sleepers = Array.from({ length: N }, (_, i) => ({ kind: i % 6, rate: [1, .93, 1.07, .97, 1.12, 1.03][(i * 5) % 6] * (i > 6 ? 0.95 : 1), pan: ((i * 0.618) % 1) * 1.7 - 0.85, off: ((i * 0.37) % 1) * 0.75, far: 0.35 + ((i * 0.71) % 1) * 0.65, up: false, v: null }));
+export function createCity(E, small = false) {
+  const N = small ? 9 : 14, sleepers = Array.from({ length: N }, (_, i) => ({ kind: i % 6, rate: [1, .93, 1.07, .97, 1.12, 1.03][(i * 5) % 6] * (i > 6 ? 0.95 : 1), pan: ((i * 0.618) % 1) * 1.7 - 0.85, off: ((i * 0.37) % 1) * 0.75, far: 0.35 + ((i * 0.71) % 1) * 0.65, up: false, v: null }));
   const wind = [E.loop(null, { band: [340, 0.7], pan: -0.6 }), E.loop(null, { band: [420, 0.8], pan: 0.6, rate: 0.87 })], high = E.loop(null, { band: [760, 2.4], pan: 0.2, rate: 0.7 });
   const water = E.loop('water', { pan: 0.35 }), crick = E.loop('crickets', { pan: -0.5 }), rail = E.loop('rail', { pan: 0.01 }), hum = E.loop(null, { band: [240, 14], pan: -0.2 }), crowd = [E.loop('murmur', { pan: -0.7, bus: 'sfx', send: 0.2 }), E.loop('murmur', { pan: 0.7, rate: 0.93, bus: 'sfx', send: 0.2 })];
   let beat = null, awake = 0, nextFar = 9, calm = 1;
@@ -21,7 +21,7 @@ export function createCity(E) {
       water.set(id === 'canals' ? 0.9 * hush : 0, 0.8); crick.set(id === 'hills' || id === 'home' ? 0.9 * hush : 0, 0.8); hum.set(cinema === 'opening' ? 0.05 : id === 'oldtown' || id === 'tramtown' ? 0.012 * hush : 0, 0.6);
       let best = 1e9, tr = null; for (const q of s.trams || []) { const f = s.feet[1 - s.active], d = Math.hypot(q.x - f.x, q.z - f.z); if (d < best) { best = d; tr = q; } }
       rail.set(tr && !quiet && best < 85 && (tr.v === undefined || tr.v > 0.5) ? 0.9 * (1 - best / 85) ** 1.3 : 0, 0.25); if (tr && rail.on) { rail.pan(where(tr).pan); rail.rate(tr.v ? 0.7 + 0.3 * Math.min(1.3, tr.v / 12) : 1); }
-      if (t > nextFar) { nextFar = t + rnd(16, 38); if (!quiet && s.noise < 45) E.play(id === 'hills' || Math.random() < 0.3 ? 'owl' : 'far', { gain: id === 'hills' ? 0.10 : 0.9, pan: rnd(-0.8, 0.8), bus: 'amb', lp: 1100, send: 0.8 }); }
+      if (t > nextFar) { nextFar = t + rnd(16, 38); if (!quiet && s.noise < 45) { const o = id === 'hills' || Math.random() < 0.3 ? 'owl' : 'far'; E.play(o, { gain: o === 'owl' ? 0.12 : 0.9, pan: rnd(-0.8, 0.8), bus: 'amb', lp: 1100, send: 0.8 }); } }
       if (awake && t > awake) { crowd[0].set(0, 0.5); crowd[1].set(0, 0.5); if (t > awake + 5) awake = 0; } else if (!awake) { crowd[0].set(0); crowd[1].set(0); }
     },
     murmur(sec, g = 1) { awake = E.now() + sec; crowd[0].set(0.85 * g, 0.35); crowd[1].set(0.8 * g, 0.45); },

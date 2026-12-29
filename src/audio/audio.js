@@ -11,7 +11,8 @@ const GREEN = new Set(['park', 'grass', 'hay', 'field']), HARD = new Set(['squar
 const IDS = ['oldtown', 'canals', 'tramtown', 'hills', 'home'];
 
 export function createAudio(opts = {}) {
-  const E = createEngine({ ctx: opts.audioContext || null, base: opts.audioBase || null }), music = createMusic(E), city = createCity(E);
+  const small = opts.quality === 'low';                          // phones get fewer sleepers and a shorter echo
+  const E = createEngine({ ctx: opts.audioContext || null, base: opts.audioBase || null, small }), music = createMusic(E), city = createCity(E, small);
   const fall = E.loop(null, { band: [300, 0.9], bus: 'sfx', pan: 0.0001 }), whistle = E.loop(null, { band: [500, 7], bus: 'sfx', pan: 0.0001, rate: 1.1 }), tickle = E.loop('trem@78', { bus: 'music', send: 0.3 });
   let cinema = null, cam = null, S = null, lastT = -1, phase = '', dist = -1, said = {}, ahs = 0, mumT = 0, lastUpdate = 0, wires = [], talk = [], heart = 0;
 
@@ -31,7 +32,7 @@ export function createAudio(opts = {}) {
     w.pan *= 0.5; w.g = 1; const t = E.now();
     if (e.silent) { fx('cloth' + (e.foot & 1), w, { gain: 0.3, lp: 2000 }); fx('rollout', w, { gain: 0.24 }); fx('thump0', w, { gain: 0.16, rate: 0.9 }); }
     else {
-      fx('thump0', w, { gain: (0.4 + 1.3 * Math.min(L, 0.6)) * k }); fx('cloth' + (e.foot & 1), w, { gain: 0.6 + 0.7 * L }); fx('rollout', w, { gain: 0.45 + 0.9 * L, rate: 1.05 - 0.25 * L, send: 0.3 });
+      fx('thump0', w, { gain: (0.4 + 1.3 * Math.min(L, 0.6)) * k }); fx('cloth' + (e.foot & 1), w, { gain: 0.6 + 0.7 * L }); fx('rollout', w, { gain: 0.3 + 1.0 * L, rate: 1.05 - 0.25 * L, send: 0.3 });
       if (L > 0.34) { fx('thump1', w, { gain: clamp((L - 0.25) / 0.75, 0, 1) * k, send: 0.3 }); E.duck('music', 1 - 0.5 * L, 0.18, 0.25); E.duck('amb', 1 - 0.8 * L, 0.5, 0.8); }
       if (HARD.has(e.surface)) fx('cobbles', w, { gain: 0.25 + 1.2 * L, t: t + 0.03 }); if (L > 0.16 && !soft) for (const p of [-0.55, 0.5]) E.play('panes', { gain: 0.15 + 0.9 * L, pan: p, rate: rnd(0.88, 1.12), t: t + rnd(0.05, 0.13), send: 0.3 });
     }

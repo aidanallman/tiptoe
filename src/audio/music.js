@@ -15,7 +15,7 @@ const COLOUR = {
 const LEVEL = { cello: 1, harp: 1, clarinet: 1.25, celesta: 1.25, bassoon: 0.7, glass: 0.9 };
 
 export function createMusic(E) {
-  let id = 'oldtown', key = KEYS.oldtown, col = COLOUR.oldtown, bar = 0, streak = 0, landT = -9, pulseAt = 0, pulseN = 0, auto = null, off = false;
+  let id = 'oldtown', key = KEYS.oldtown, col = { ...COLOUR.oldtown }, pace = 3, bar = 0, streak = 0, landT = -9, pulseAt = 0, pulseN = 0, auto = null, off = false;
   const air = [0, 1, 2].map(i => E.loop('trem@' + [57, 64, 71][i], { bus: 'music', send: 0.3, pan: [-0.4, 0.05, 0.4][i] })), roots = [57, 64, 71];
   const cell = i => TUNE[key.mode][((i % 16) + 16) % 16], M = m => m + key.shift, lowBass = m => { let b = M(m); while (b > 55) b -= 12; while (b < 35) b += 12; return b; };
   const n = (inst, m, o) => E.note(inst, m, { tag: 'tune', ...o, gain: (o.gain ?? 1) * (LEVEL[inst] || 1) * (0.94 + Math.random() * 0.12) });
@@ -25,7 +25,8 @@ export function createMusic(E) {
     if (c.low) n(c.low, m - 24, { t, gain: g * 0.8, dur: c.e * 0.9, pan: 0.25 });
   };
 
-  function setKey(district, silentReset = true) { id = ORDER[district] || 'oldtown'; key = KEYS[id]; col = COLOUR[id]; if (silentReset) bar = id === 'home' ? 5 : 0; }
+  const tempo = e => e * Math.min(1.35, Math.max(0.85, pace / 2.9));      // the tune walks at your speed
+  function setKey(district, silentReset = true) { id = ORDER[district] || 'oldtown'; key = KEYS[id]; col = { ...COLOUR[id], e: tempo(COLOUR[id].e) }; if (silentReset) bar = id === 'home' ? 5 : 0; }
 
   // One bar. how: 'plain' | 'silent' | 'box'
   function playBar(i, t, how, g = 1, c = col, thin = 0, stretch = 1) {
@@ -53,7 +54,7 @@ export function createMusic(E) {
     key: () => key, chord: () => { const A = cell(bar * 2); return [M(A[2]), ...A[3].map(M), M(A[1])]; },
     lift() { const t = Math.max(E.now(), landT + 5 * col.e), p = cell(bar * 2)[0]; if (off) return; lead(M(p), t, 0.6); E.play('brush', { t, gain: 0.5 * col.brush, bus: 'music', pan: 0.3, tag: 'tune' }); pulseAt = t + 3 * col.e; pulseN = 0; },
     land(e, noise, arriving = false) {
-      const t = E.now(), bad = !e.silent && (e.loud > 0.44 || (e.hits && e.hits.length > 0)); landT = t; pulseAt = 1e9; if (off) return; E.stopTag('pulse', 0.06);
+      const t = E.now(), bad = !e.silent && (e.loud > 0.44 || (e.hits && e.hits.length > 0)); if (t - landT < 9) { pace += (Math.min(5, Math.max(1.6, t - landT)) - pace) * 0.4; col.e = tempo(COLOUR[id].e); } landT = t; pulseAt = 1e9; if (off) return; E.stopTag('pulse', 0.06);
       if (bad) { streak = 0; E.stopTag('tune', 0.08); sour(t, 0.75 + 0.4 * e.loud); landT = t + 0.3; return; }
       streak = e.silent ? streak + 1 : 0; const i = arriving ? 7 : bar; playBar(i, t, e.silent ? 'silent' : 'plain', e.silent ? 0.56 : 0.85, col, noise > 75 ? 2 : noise > 50 ? 1 : 0); bar = arriving ? (id === 'home' ? 5 : 0) : (bar + 1) % 8;
     },
@@ -64,7 +65,7 @@ export function createMusic(E) {
       air.forEach((L, i) => { const g = lv * [0.8, 0.7, 0.55][i]; if (g) L.rate(2 ** ((M(ch[i]) + (i === 2 && s.wobble > 0.4 ? 1 : 0) + 12 * (roots[i] > M(ch[i]) + 6) - roots[i]) / 12) * (1 + s.wobble * 0.01 * Math.sin(t * 9 + i)), 0.03); L.set(g, up ? 0.12 : 0.035); });
       if (!up || s.falling) return; const e = col.e * (s.mask > 0.5 ? 0.85 : 1);
       if (t > pulseAt - 0.05 && t < pulseAt + 1) {
-        const at = Math.max(t, pulseAt), k = Math.max(0.12, 0.34 - pulseN * 0.02) * (s.mask > 0.5 ? 2 : 1), low = lowBass(A[2]);
+        const at = Math.max(t, pulseAt), k = Math.max(0.24, 0.5 - pulseN * 0.03) * (s.mask > 0.5 ? 2 : 1), low = lowBass(A[2]);
         n('bass', pulseN % 2 ? low + 7 > 55 ? low - 5 : low + 7 : low, { t: at, gain: k, tag: 'pulse' }); if (pulseN % 2) n(col.soft, M(ch[pulseN % 3]), { t: at + e, gain: k * 0.6, tag: 'pulse', lp: 2200, pan: 0.3 });
         E.play('brush', { t: at + 1.5 * e, gain: k * 1.4 * col.brush, bus: 'music', tag: 'pulse', pan: 0.3 }); if (s.noise > 45) n('bassoon', low + (pulseN % 4 === 3 ? 13 : 12), { t: at, gain: 0.5 * k * s.noise / 45, dur: 0.12, tag: 'pulse' });
         if (s.mask > 0.5) { E.play('block', { t: at, gain: 1, bus: 'music', tag: 'pulse', pan: -0.3 }); E.play('block', { t: at + 1.5 * e, gain: 0.6, rate: 1.2, bus: 'music', tag: 'pulse', pan: -0.3 }); }

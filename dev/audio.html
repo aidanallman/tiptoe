@@ -14,9 +14,9 @@ button,select{font:inherit;color:inherit;background:#16364a;border:0;border-radi
 <h2>Single events</h2><div class="g" id="ev"></div>
 <canvas id="c" width="1840" height="240"></canvas><p id="say"></p>
 <script type="module">
-import { createAudio } from '../src/audio/audio.js'; import { EVENTS, fakeState, camera, brains, map, createSim, printEvents, printRun } from './audio-lab.js';
+import { createAudio } from '../src/audio/audio.js'; import { EVENTS, fakeState, camera, brains, map, createSim, printEvents, printRun, printBox } from './audio-lab.js';
 const $ = i => document.getElementById(i), audio = createAudio(), s = fakeState(); let q = [], anim = null, sim = null, brain = null, tick = 0, an = null, last = 0, box = false;
-window.lab = { audio, printEvents, printRun, EVENTS };
+window.lab = { audio, printEvents, printRun, printBox, EVENTS };
 const btn = (p, t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { audio.unlock(); f(b); }; $(p).append(b); return b; };
 const stop = () => { sim = null; box = false; for (const b of document.querySelectorAll('.on')) b.classList.remove('on'); };
 btn('steps', 'Silent step', () => { stop(); step(16, 0, true); }); btn('steps', 'Normal step', () => { stop(); step(46, .3); }); btn('steps', 'Heavy step', () => { stop(); step(70, .75); }); btn('steps', 'Long wobble', () => { stop(); step(46, .3, false, 6); });

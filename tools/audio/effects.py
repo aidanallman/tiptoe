@@ -21,7 +21,7 @@ def cloth(i=0):      # wool settling onto cobbles
 
 
 def rollout():       # air pushed out sideways, the mist going with it
-    d = 1.9; return fade(norm(sweepnoise(d, 120, [(0, 900), (.25, 620), (1.9, 230)], [(0, .5), (1.9, .8)]) * curve(T(d), [(0, 0), (.12, 1), (.5, .5), (1.2, .14), (d, 0)])), .02, .4)
+    d = 1.9; return fade(norm(sweepnoise(d, 120, [(0, 640), (.25, 400), (1.9, 190)], [(0, .5), (1.9, .7)]) * curve(T(d), [(0, 0), (.10, 1), (.4, .42), (1.1, .1), (d, 0)])), .02, .4)
 
 
 def cobbles():       # loose stones ticking, a few late ones
