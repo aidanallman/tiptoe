@@ -25,7 +25,7 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
   U.wFoot.value = footTexture(renderer); U.wLampTex.value = lampMap(renderer, map, map.lamps, K.lamp, low ? 8 : 16, groundY);
 
   // ---- light
-  const hemi = new THREE.HemisphereLight('#7fb2cc', '#2a3f48', .62), moon = new THREE.DirectionalLight('#c3dcf0', 2.5); root.add(hemi, moon, moon.target);
+  const hemi = new THREE.HemisphereLight('#7fb2cc', '#22343e', .40), moon = new THREE.DirectionalLight('#c3dcf0', 1.75); root.add(hemi, moon, moon.target);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; moon.castShadow = true; moon.shadow.mapSize.set(K.sh, K.sh); moon.shadow.bias = -.0006; moon.shadow.normalBias = .10; moon.shadow.radius = 2.2; moon.shadow.intensity = .94;
   const SHW = 104; Object.assign(moon.shadow.camera, { left: -SHW, right: SHW, top: SHW * .9, bottom: -SHW * .62, near: 10, far: 520 }); moon.shadow.camera.updateProjectionMatrix();
   const mv = new THREE.Matrix4().lookAt(U.wMoonDir.value, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), mi = mv.clone().invert(), tmp = new THREE.Vector3();
@@ -95,7 +95,7 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
   function adopt() { for (const o of scene.children) { if (o === root) continue; o.traverse(m => { if (m.isMesh && m.material) for (const k of [].concat(m.material)) if (!k.userData.noAir) dressForeign(k, U, { lamp: .55, mist: 1 }); }); } }
 
   const api = {
-    U, root, city, stats: { build: 0, tris: city.tris },
+    U, root, city, stats: { build: 0, cityTris: city.tris },
     update(dt, s, events, camera) {
       const T = U.wT.value += dt; if (s.t < lastT - .5) reset(); lastT = s.t; U.wBreath.value = s.t / BREATH;
       for (const v of U.wImp.value) v.z += dt;

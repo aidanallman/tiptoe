@@ -25,8 +25,8 @@ uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; 
 #endif
 vec3 wSky(vec3 rd) {                       // the sky as light: used for haze, reflections and the dome itself
   float y = max(rd.y, 0.), m = max(dot(normalize(vec3(rd.x, rd.y * .8, rd.z)), normalize(vec3(wMoonVis.x, wMoonVis.y * .8, wMoonVis.z))), 0.);
-  vec3 c = mix(vec3(.034, .092, .128), vec3(.0052, .0195, .0375), 1. - exp(-y * 3.6));
-  c += vec3(.105, .168, .185) * pow(m, 5.) * exp(-y * 1.6) * .75 + vec3(.32, .39, .40) * pow(m, 34.) * .42;
+  vec3 c = mix(vec3(.0165, .0510, .0760), vec3(.0026, .0100, .0205), 1. - exp(-y * 3.4));
+  c += vec3(.060, .104, .118) * pow(m, 5.) * exp(-y * 1.6) * .62 + vec3(.30, .37, .39) * pow(m, 34.) * .26;
   c += vec3(.20, .085, .022) * wWarm * exp(-y * 7.);
   return c;
 }
@@ -43,19 +43,18 @@ vec3 wLocal(vec3 p, vec3 n) {
 vec3 wAir(vec3 col, vec3 P, float mistK) {
   vec3 d = P - cameraPosition; float dist = length(d); vec3 rd = d / max(dist, 1e-3);
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
-  float od = .0043 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 1.7e-6 * wHazeAmt;
+  float od = .0034 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 1.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
   col = mix(hz, col, exp(-od));
-  const float H = 6.5;
-  float gy = wLampG(P.xz).a, py = P.y - gy, cy = max(cameraPosition.y - gy, .5);
-  if (py < H && mistK > 0.) {
-    float seg = cy > H ? (H - py) / max(cy - py, .01) * dist : dist; seg = min(seg, 60.);
-    vec3 A = P - rd * seg * .22, B = P - rd * seg * .62; vec2 w1 = vec2(wT * .30, wT * .11), w2 = vec2(-wT * .17, wT * .22);
-    float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .75 + texture2D(wNoise, (B.xz + w2) * .037).r * .45;
-    float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.36, .98, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .5);
-    float low = 1. - .5 * saturate(py / H), o2 = seg * low * low * dens * .135 * wMistAmt * mistK, t = exp(-o2);
-    vec3 warm = wLamp(A.xz) * .52 + wGlow(A.xz) * .5, cool = wSky(normalize(vec3(rd.x, .10, rd.z))) * .85 + vec3(.012, .022, .028);
-    col = mix(cool + warm * .55, col, max(t, .16));
+  float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
+  if (mistK > 0. && py < 16.) {
+    const float HH = 2.3; float ea = exp(-py / HH), eb = exp(-min(cy, 60.) / HH), dy = cy - py; float seg = abs(dy) < .05 ? ea * dist : HH * (ea - eb) / dy * dist; seg = clamp(seg, 0., 60.);
+    float back = min(dist * .5, 3. + 9. * (1. - saturate(rd.y * -2.))); vec3 A = P - rd * back * .3, B = P - rd * back; vec2 w1 = vec2(wT * .30, wT * .11), w2 = vec2(-wT * .17, wT * .22);
+    float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .70 + texture2D(wNoise, (B.xz + w2) * .037).r * .42;
+    float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.40, 1.02, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .42) + .05 * min(mA, 1.);
+    float t = exp(-seg * dens * .105 * wMistAmt * mistK);
+    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.006, .013, .018);
+    col = mix(cool + warm * .55, col, max(t, .10));
   }
   return col;
 }
