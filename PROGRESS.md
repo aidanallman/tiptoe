@@ -82,3 +82,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 04:15 panel E live view (sheet 3): 6 8 6 8 7 = 7.0. Same complaint as F, passed to Wren
 - Wren fifth shift done (f8afadf): wall story unbroken with a matching before and after, then panel F and its real scores. Final: node tools/studio-record.mjs --out <file> --secs 28.4 --query "cut=wall". Sheet 4 ready. Fact sheet note: the hole stays on screen about 2 s after the repair commit
 - 04:28 Tuck fourth shift done (5e7e174, 2fa46d2): closed forearm and new nose pinch, breath aside, shoes now teal canvas with cream toes (trailer must be refilmed). Moss seventh: shutter flicker, outline on snow
+- 04:35 Fig fifth shift (0d772de, b614315): sock on screen from the first frame, landing at about 2.0 s, hand at 4.7 s phone and 5.8 s laptop; letter goes out as a picture. Still to retake the loading picture after Bramble's map commit. Bramble's new map took 2.5 to 4 s to build: told to bake it
