@@ -1,6 +1,20 @@
 // The night itself: a soft enormous moon, thin cloud, stars, and the far city fading into haze.
 import * as THREE from 'three';
 import { AIR, HASH } from './common.js';
+// The night moves on as he walks. Deep teal in the old town, silver over the canals, violet round the trams, a rose-grey hour in the hills, first gold at the gate.
+// at, horizon, zenith, moonlight colour and strength, sky light colour, ground light colour and strength, moon x and height, dawn, lamps
+const HOURS = [
+  [0,    [.0105, .0350, .0550], [.0020, .0078, .0168], [.546, .716, .871], 1.75, [.21, .45, .60], [.016, .034, .048], .34, -.17, .190, 0,   1],
+  [.30,  [.0130, .0360, .0650], [.0022, .0082, .0215], [.56, .73, .93], 1.80, [.22, .44, .66], [.016, .034, .052], .36, -.20, .165, .02, 1],
+  [.55,  [.0300, .0330, .0730], [.0046, .0080, .0275], [.60, .64, .95], 1.62, [.34, .40, .74], [.026, .030, .056], .42, -.24, .125, .16, 1],
+  [.76,  [.0440, .0370, .0680], [.0070, .0120, .0360], [.78, .66, .80], 1.40, [.56, .48, .74], [.050, .040, .056], .50, -.28, .070, .44, 1],
+  [.93,  [.1100, .0700, .0860], [.0170, .0270, .0600], [.95, .68, .60], 1.18, [.80, .62, .70], [.080, .056, .054], .74, -.30, .020, .82, .86],
+  [1,    [.1800, .1020, .0950], [.0300, .0440, .0780], [1.0, .68, .52], 1.10, [.92, .70, .68], [.095, .062, .054], .84, -.31, -.010, 1,  .80],
+];
+export function nightfall(U, hemi, moon, p) {
+  let i = 0; while (i < HOURS.length - 2 && p > HOURS[i + 1][0]) i++; const a = HOURS[i], b = HOURS[i + 1], k0 = Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0]))), k = k0 * k0 * (3 - 2 * k0), n = j => a[j] + (b[j] - a[j]) * k, v = (j, o) => (o.isColor ? o.setRGB : o.set).call(o, ...a[j].map((x, q) => x + (b[j][q] - x) * k));
+  v(1, U.wSkyH.value); v(2, U.wSkyZ.value); v(3, moon.color); moon.intensity = n(4); v(5, hemi.color); v(6, hemi.groundColor); hemi.intensity = n(7); U.wMoonVis.value.set(n(8), n(9), -1).normalize(); U.wDawn.value = n(10); U.wLampAmt.value = n(11);
+}
 // Torches and searchlights, for when everybody is up.
 export function createBeams(U, scene) {
   const n = 9, g = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const t = -2.75 + 5.5 * i / (n - 1), r = 120 + (i * 53 % 90); a.set([Math.sin(t) * r * 1.15, -Math.cos(t) * r * .8 - 20, i * 1.7, .8 + (i * 37 % 10) / 16], i * 4); }
@@ -17,13 +31,13 @@ export function createSky(U, scene) {
         float roof = abs(f - .5); if (w > .62) y += (hi - lo) * .32 * (1. - roof * 2.); if (w > .94) y += (hi - lo) * 1.35 * pow(1. - roof * 2., 3.); return y; }
       void main(){ vec3 rd = normalize(vD); vec3 col = wSky(rd); float md = dot(rd, wMoonVis), px = fwidth(rd.y) * 1.5 + 1e-5;
         // stars
-        if (rd.y > .02) { vec3 q = rd * 210.; vec3 c = floor(q), f = fract(q) - .5; float h = h21(c.xy + c.z * 17.3); if (h > .984) { vec2 o = (h22(c.yz + c.x) - .5) * .5; float d = length(f - vec3(o, o.x * .5)); float tw = .65 + .35 * sin(wT * (1.5 + h * 9.) + h * 400.); col += mix(vec3(.75, .88, 1.), vec3(1., .86, .7), step(.9965, h)) * smoothstep(.20, .0, d) * tw * (h - .984) * 62. * smoothstep(.02, .32, rd.y) * (1. - smoothstep(.90, .995, md)) * .8; } }
+        if (rd.y > .02) { vec3 q = rd * 210.; vec3 c = floor(q), f = fract(q) - .5; float h = h21(c.xy + c.z * 17.3); if (h > .984) { vec2 o = (h22(c.yz + c.x) - .5) * .5; float d = length(f - vec3(o, o.x * .5)); float tw = .65 + .35 * sin(wT * (1.5 + h * 9.) + h * 400.); col += mix(vec3(.75, .88, 1.), vec3(1., .86, .7), step(.9965, h)) * smoothstep(.20, .0, d) * tw * (h - .984) * 62. * smoothstep(.02, .32, rd.y) * (1. - smoothstep(.90, .995, md)) * .8 * (1. - smoothstep(.1, .8, wDawn)); } }
         // moon
         vec3 X = normalize(cross(wMoonVis, vec3(0., 1., 0.))), Y = cross(X, wMoonVis); vec2 mp = vec2(dot(rd, X), dot(rd, Y)) / .128; float r = length(mp), disc = md > 0. ? smoothstep(1.012, .985, r) : 0.;
-        if (disc > 0.) { float mz = sqrt(max(0., 1. - r * r)); vec2 su = mp * (1. + .25 * r * r); float ma = texture2D(wNoise, su * .23 + vec2(.17, .62)).r, mb = texture2D(wNoise, su * .62 + .4).r, mg = texture2D(wNoise, su * 1.4 + .1).b; float sea = smoothstep(.40, .62, ma * .66 + mb * .34 + (mg - .5) * .10); vec2 tc = su - vec2(.28, -.62); float ray = smoothstep(.55, .0, length(tc)) * (.5 + .5 * texture2D(wNoise, vec2(atan(tc.y, tc.x) * .32, .5)).r); vec3 mc = mix(vec3(1.36, 1.34, 1.20), vec3(.46, .60, .70), sea * .85) + ray * .28 * vec3(1., 1., .94) + (mg - .5) * .12; mc *= mix(.74, 1.05, pow(mz, .45)); mc *= .92 + .12 * dot(normalize(vec3(mp, mz)), vec3(-.4, .6, .5)); col = mix(col, mc * .46, disc); }
-        float gl = max(r - 1., 0.); if (md > 0.) col += vec3(.50, .64, .70) * (exp(-gl * 2.4) * .15 + exp(-gl * .62) * .050) * (1. - disc);
+        if (disc > 0.) { float mz = sqrt(max(0., 1. - r * r)); vec2 su = mp * (1. + .25 * r * r); float ma = texture2D(wNoise, su * .23 + vec2(.17, .62)).r, mb = texture2D(wNoise, su * .62 + .4).r, mg = texture2D(wNoise, su * 1.4 + .1).b; float sea = smoothstep(.40, .62, ma * .66 + mb * .34 + (mg - .5) * .10); vec2 tc = su - vec2(.28, -.62); float ray = smoothstep(.55, .0, length(tc)) * (.5 + .5 * texture2D(wNoise, vec2(atan(tc.y, tc.x) * .32, .5)).r); vec3 mc = mix(vec3(1.36, 1.34, 1.20), vec3(.46, .60, .70), sea * .85) + ray * .28 * vec3(1., 1., .94) + (mg - .5) * .12; mc *= mix(.74, 1.05, pow(mz, .45)); mc *= .92 + .12 * dot(normalize(vec3(mp, mz)), vec3(-.4, .6, .5)); mc *= mix(vec3(1.), vec3(.92, .66, .56), wDawn); col = mix(col, mc * .46, disc * (1. - .35 * wDawn)); }
+        float gl = max(r - 1., 0.); if (md > 0.) col += vec3(.50, .64, .70) * (exp(-gl * 2.4) * .15 + exp(-gl * .62) * .050) * (1. - disc) * (1. - .7 * wDawn);
         // thin cloud, silver near the moon
-        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85) * mix(1.15, .60, smoothstep(.62, .86, d)); cc = cc * (1. - .4 * wWarm) + vec3(.20, .078, .018) * wWarm * exp(-rd.y * 7.); col = mix(col, cc, cl * mix(.55, .50, disc)); }
+        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85 * (1. - .7 * wDawn)) * mix(1.15, .60, smoothstep(.62, .86, d)); { float low_ = exp(-rd.y * 4.), bk = saturate(-rd.z); cc += (wSkyH * .8 + vec3(.62, .20, .11) * wDawn * low_ * pow(bk, 3.)) * wDawn; } cc = cc * (1. - .4 * wWarm) + vec3(.20, .078, .018) * wWarm * exp(-rd.y * 7.); col = mix(col, cc, cl * mix(.55, .50, disc)); }
         // the far city, three sheets of it, and hills behind
         float az = atan(rd.x, -rd.z), e = rd.y + .012; vec3 hz = wSky(normalize(vec3(rd.x, .03, rd.z)));
         float hl = .050 + .034 * texture2D(wNoise, vec2(az * .20, .3)).r + .020 * texture2D(wNoise, vec2(az * .63, .7)).r; col = mix(col, hz * .80 + vec3(.004, .010, .014), smoothstep(px, -px, e - hl));
