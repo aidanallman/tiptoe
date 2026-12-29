@@ -1,7 +1,7 @@
 // A crowd of simulated players walks the night. Parameters live in tools/tests/players.mjs. Not human data.
 import { buildMap } from '../src/map/map.js'; import { rng } from '../src/map/geom.js'; import { createSim } from '../src/core/sim.js'; import { play, person, PEOPLE } from '../tools/tests/players.mjs';
-const N = +(process.argv[2] || 150), tune = JSON.parse(process.argv[3] || "{}"), map = buildMap(7), pc = (a, q) => { a = [...a].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))]; };
-console.log(N + ' simulated players of each kind'); const why = {};
+const N = +(process.argv[2] || 150), tune = JSON.parse(process.argv[3] || "{}"), night = +(process.argv[4] || 1), map = buildMap(7, { night }), pc = (a, q) => { a = [...a].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))]; };
+console.log('night ' + night + ' ' + map.weather + ', ' + N + ' simulated players of each kind'); const why = {};
 for (const kind of Object.keys(PEOPLE)) {
   const R = []; for (let i = 0; i < N; i++) { const s = createSim(map, { tune }); s.start(); const { log, seconds } = play(s, person(kind, rng(1000 + i * 17)), 900); const cp = log.find(e => e.type === 'checkpoint'), c = log.filter(e => e.type === 'caught'); let d = 0; const by = [0, 0, 0, 0, 0]; for (const e of log) { if (e.type === 'checkpoint') d = e.district; if (e.type === 'caught') by[d]++; }
     R.push({ home: s.state.phase === 'home', woken: s.state.woken, caught: c.length, first: cp ? c.filter(e => e.t < cp.t).length : 9, seconds: s.state.stats.seconds, silent: s.state.stats.silent / s.state.stats.steps, best: s.state.stats.bestStreak, houses: s.state.stats.houses, by, steps: s.state.steps, cats: s.state.stats.cats, helped: by.some(n => n >= 2) }); }

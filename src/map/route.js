@@ -3,6 +3,7 @@
 // as the 'at' line above it, reachable from the step before and leading on to the step after. Forks trade one trouble for another.
 // at: where in the pad the intended step falls. Long pads leave room for a greedier stride.
 // lane: how the giant is meant to feel here.
+import { rng } from './geom.js';
 export const DISTRICT_LEN = 260;
 export const DISTRICTS = [
   { // OLD TOWN. Idea: squares are safe, roofs are loud. Big easy squares first, then one with a cat in the middle.
@@ -45,7 +46,7 @@ export const DISTRICTS = [
       { w: 12, pts: [[170, 82], [166, 200]] }, { w: 12, pts: [[-172, 80], [-168, 238]] },
     ],
     bridges: [[8, 126, 28, 4.5, 1.57], [2, 188, 28, 4.5, 1.57]],
-    boats: [[21, 86, 0.05], [-7.5, 146, 0.1], [11.5, 168, -0.1], [-8, 176, 0.05], [140, 82, 1.6], [-120, 79, 1.5], [84, 130, 0], [-80, 170, 0], [50, 79, 1.6], [-40, 82, 1.6], [200, 203, 1.5]],
+    boats: [[21, 86, 0.05], [-7.5, 146, 0.1], [12.8, 168, -0.1], [-8, 176, 0.05], [140, 82, 1.6], [-120, 79, 1.5], [84, 130, 0], [-80, 170, 0], [50, 79, 1.6], [-40, 82, 1.6], [200, 203, 1.5]],
     buildings: [['tower', 46, 118, 9, 9, 24, 0], ['church', -52, 150, 12, 24, 15, 1.57], ['factory', 54, 196, 16, 26, 11, 0]],
   },
   { // TRAMTOWN. Idea: rhythm. Trams, wires, car alarms, and a clock that covers for you.
@@ -103,22 +104,31 @@ export const DISTRICTS = [
   },
 ];
 
-// ---- other nights. Same walk, different town: some forks shut (houses grow over them), others open, the animals have moved.
-// shut: pads by id. open: [route pad it belongs to, type, x, z, w, l, yaw, extras], z local to the district. cats, dogs: pad id to a new place in it, or null for a night off.
+// ---- other nights. Same walk, different town: the streets and houses are dealt again, some forks shut (houses grow over them),
+// others open, a few places change underfoot, and the animals have moved. Night 1 is exactly the map above.
+// shut: pads by id. open: [route pad it belongs to, type, x, z, w, l, yaw], z local to the district. kinds: pad id to another surface.
+// cats, dogs: pad id to a place in it, or null for a night off. strays: dogs who live between the pads.
 export const NIGHTS = {
   1: { weather: 'clear', mirror: false },
-  2: { weather: 'snow', mirror: true, shut: [], open: [], cats: {}, dogs: {} },
-  3: { weather: 'storm', mirror: false, shut: [], open: [], cats: {}, dogs: {} },
+  2: { weather: 'snow', mirror: true, deal: 1, shut: ['oldtown3', 'canals3', 'hills2', 'home4'], open: [['oldtown6', 'park', -35, 223, 18, 38, 0], ['hills7', 'hay', 16, 219, 18, 38, 0]], kinds: { oldtown5: 'park', canals4: 'park', tramtown3: 'square' },
+    cats: { oldtown4: null, oldtown1: [5, 8], canals6: null, canals4: [4, 2], tramtown0: [-6, 6], hills6: [4, 9], hills7: null, home2: [1, 6] }, dogs: { canals8: null, hills3: null, hills0: [-17, 6], home0: [18, 4] }, strays: { tramtown: [[-40, 60]] } },
+  3: { weather: 'storm', mirror: false, deal: 2, shut: ['oldtown7', 'canals8', 'tramtown3', 'hills5', 'home2'], open: [['hills8', 'grass', -31, 250, 18, 38, 0]], kinds: { oldtown1: 'square', canals9: 'square', tramtown9: 'carpark', hills1: 'hay' },
+    cats: { oldtown3: null, oldtown2: [3, 7], canals6: null, canals1: [3, 8], tramtown4: [-4, 8], hills7: null, hills3: [3, -8], home3: [-3, 6] }, dogs: { hills2: [-13, 3], hills3: null, hills6: null, hills4: [17, -6], oldtown8: [19, 2] }, strays: { tramtown: [[14, 130]] } },
 };
-export function planFor(night) { return NIGHTS[night] || NIGHTS[1]; }
+export function planFor(night = 1) {
+  if (NIGHTS[night]) return NIGHTS[night]; const R = rng(night * 7331), weather = ['clear', 'snow', 'storm'][(night - 1) % 3], plan = { weather, mirror: night % 2 === 0, deal: night, hard: Math.min(0.5, (night - 3) * 0.07), shut: [], open: [], kinds: {}, cats: {}, dogs: {} };
+  for (const D of DISTRICTS) D.pads.forEach((p, n) => { const id = D.id + n; if (p[0] === 'opt' && R() < 0.45) plan.shut.push(id); if (p[7]?.cat && R() < 0.5) plan.cats[id] = null; else if (R() < 0.14 && p[1] !== 'water' && p[1] !== 'step') plan.cats[id] = [Math.round(R.range(-5, 5)), Math.round(R.range(5, 10)) * (R() < 0.5 ? 1 : -1)]; if (p[7]?.dog && R() < 0.4) plan.dogs[id] = null; });
+  for (const o of [...NIGHTS[2].open, ...NIGHTS[3].open]) if (R() < 0.5) plan.open.push(o);
+  return plan;
+}
 export function districtsFor(plan) {
   return DISTRICTS.map(D => {
     const pads = []; D.pads.forEach((p, n) => {
-      const id = D.id + n; if (plan.shut?.includes(id) && p[0] === 'opt') return; const ex = { ...(p[7] || {}), id };
-      for (const k of ['cat', 'dog']) if (plan[k + 's'] && id in plan[k + 's']) { if (plan[k + 's'][id]) ex[k] = plan[k + 's'][id]; else delete ex[k]; }
-      pads.push([...p.slice(0, 7), ex]);
+      const id = D.id + n; if (plan.shut?.includes(id) && p[0] === 'opt') return; const ex = { ...(p[7] || {}), id }, q = p.slice(0, 7); if (plan.kinds?.[id]) q[1] = plan.kinds[id];
+      for (const k of ['cat', 'dog']) { const m = plan[k + 's']; if (m && id in m) { if (m[id]) ex[k] = m[id]; else delete ex[k]; } }
+      pads.push([...q, ex]);
     });
-    (plan.open || []).forEach(([after, ...p], k) => { let i = pads.findIndex(q => q[7].id === after); if (i < 0) return; while (pads[i + 1]?.[0] === 'opt') i++; pads.splice(i + 1, 0, ['opt', ...p.slice(0, 6), { ...(p[6] || {}), id: after + 'x' + k }]); });
-    return { ...D, pads };
+    (plan.open || []).forEach(([after, ...p], k) => { let i = pads.findIndex(q => q[7].id === after); if (i < 0) return; while (pads[i + 1]?.[0] === 'opt') i++; pads.splice(i + 1, 0, ['opt', ...p, { id: after + 'x' + k }]); });
+    return { ...D, pads, dogs: plan.strays?.[D.id] || D.dogs };
   });
 }

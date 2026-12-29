@@ -100,11 +100,21 @@ export function createSim(map, opts = {}) {
   function crossesWire(x, z, yaw, q) { const mx = (q.ax + q.bx) / 2, mz = (q.az + q.bz) / 2; if (Math.abs(mz - z) > 28) return false; const l = Math.hypot(q.bx - q.ax, q.bz - q.az); return rectsOverlap(x, z, FOOT.hitHalfW, FOOT.hitHalfL, yaw, mx, mz, 0.1, l / 2, Math.atan2(q.bx - q.ax, q.bz - q.az)); }
 
   // ---- where the foot comes down
-  function fallTime(y, vy, ft) { let t = 0; const h = 1 / 60; y = Math.max(y, 1); while (y > 0 && t < 3) { if (vy > 0) vy *= Math.exp(-14 * h); vy -= (T.fallA + T.fallJ * ft) * H.fall * h; ft += h; y += vy * h; t += h; } endV = -vy; return t; }
+  // Plays the way down in advance, tick for tick the same as air() below, including the rest of the lift if it is not finished yet.
+  function fallTime(y, vy, ft, done) {
+    let t = 0; const h = STEP; y = Math.max(y, 1);
+    while (y > 0 && t < 4) {
+      if (y >= T.hover - 2.5) done = true;
+      if (!done) vy += (clamp((T.hover + Math.sin((state.airT + t) * 2.6) * 0.35 - y) * 5, -20, T.riseSpeed) - vy) * (1 - Math.exp(-(vy < -1 ? T.catchK : T.liftK) * h));
+      else { if (vy > 0) vy *= Math.exp(-14 * h); vy -= (T.fallA + T.fallJ * ft) * H.fall * (state.slipping ? 1.35 : 1) * h; ft += h; }
+      y += vy * h; t += h;
+    }
+    endV = -vy; return t;
+  }
   function swayAt(w, out) { const r = w * w * T.sway, a = state.airT * 2.3; out.x = Math.sin(a) * r; out.z = Math.cos(a * 0.8) * r * 0.8; return out; }
   const sw = { x: 0, z: 0 }, scratch = [], best = [];
   function predict() {
-    const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, held ? Math.min(0, f.vy) : f.vy, held ? 0 : fallT), v = endV;
+    const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, f.vy, state.falling ? fallT : 0, peaked || state.slipping), v = endV;
     state.landIn = eta; swayAt(state.wobble, sw);
     const w = T.follow, e = Math.exp(-w * eta), gx = Math.sin(f.yaw) * skid, gz = Math.cos(f.yaw) * skid, tx = aim.x + sw.x - gx, tz = aim.z + sw.z - gz, pre = state.falling ? mag : { x: 0, z: 0 };
     const dx = f.x - tx - pre.x, dz = f.z - tz - pre.z; let x = tx + gx + (dx + (f.vx + w * dx) * eta) * e, z = tz + gz + (dz + (f.vz + w * dz) * eta) * e;
@@ -153,7 +163,7 @@ export function createSim(map, opts = {}) {
   function makeNoise(n, x, z, cause, sock = null, crushed = null, cap = 1e9) {
     const far = carries(n); if (!far) return 0; const list = sleepers(x, z, sock ? sock.yaw : 0, far, sock ? LEN : 0, sock ? RAD : 1.5, []); if (crushed) for (const b of crushed) if (b.people && !wokeSet.has(b.id) && !list.includes(b)) list.push(b);
     let woke = 0; for (const b of list) { wokeSet.add(b.id); woke += heads(b); }
-    n *= (1 - state.mask) * H.noise * W.meter; let gain = cause === 'step' ? n * lerp(1, T.edge[district().id] * (1 + (map.hard || 0)), clamp(n / 18, 0.3, 1)) * (woke ? 1 : 0.5) : n;
+    n *= (1 - state.mask) * H.noise * W.meter; let gain = cause === 'step' ? n * lerp(1, T.edge[district().id] * (1 + (map.hard || 0)), clamp((n - 4) / 16, 0.2, 1)) * (woke ? 1 : 0.5) : n;
     gain = Math.min(cap < 1e9 ? Math.max(gain, T.stumbleMin) : gain, cap); if (state.noise < T.calm && gain > 0) gain = Math.min(gain, Math.max(0, T.calmCap - state.noise));
     state.noise = Math.min(100, state.noise + gain); if (gain > 0.3) sinceNoise = 0;
     if (woke) { state.woken += woke; state.asleep = Math.max(0, people - state.woken); settled = false; emit('wake', { x, z, radius: far + (sock ? 12 : 3), far, power: clamp(n / 45, 0.05, 1), people: woke, ids: list.map(b => b.id), cause }); }

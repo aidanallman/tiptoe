@@ -10,7 +10,9 @@ performance.mark('code'); const q = new URLSearchParams(location.search), num = 
 const canvas = document.getElementById('game'), coarse = matchMedia('(pointer: coarse)').matches;
 const saved = (() => { try { return localStorage.getItem('tiptoe.tier'); } catch { return null; } })();
 let quality = ['low', 'mid', 'high'].includes(q.get('q')) ? q.get('q') : ['low', 'mid'].includes(saved) ? saved : coarse ? 'low' : (navigator.hardwareConcurrency || 8) < 6 ? 'mid' : 'high';
-const map = buildMap(num('seed') ?? 7), sim = createSim(map), state = sim.state;
+const night = Math.max(1, Math.min(999, num('night') | 0 || 1)), map = buildMap(num('seed') ?? 7, { night }), sim = createSim(map), state = sim.state;
+// Another night is another town: the page opens again and every view builds what it finds.
+sim.nextNight = (n = night + 1) => { const u = new URL(location.href); u.searchParams.set('night', n); u.searchParams.delete('district'); location.href = u.href; };
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: harness });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = quality !== 'low'; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 1, 1600), rig = createRig(camera, map);

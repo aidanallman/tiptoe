@@ -12,7 +12,7 @@ const FREE = 0, STREET = 1, PAD = 2, WATER = 3, BUILT = 4;
 const NEAR = 74;                      // inside this the houses are toy-town small, outside they are bigger blocks
 
 export function buildMap(seed = 7, { night = 1, plan = planFor(night) } = {}) {
-  const DISTRICTS = districtsFor(plan);
+  const DISTRICTS = districtsFor(plan); seed += (plan.deal || 0) * 100;
   let R = rng(seed); const local = (i, j = 0) => { R = rng((seed * 7919 + i * 104729 + j * 1299709) >>> 0); }, grid = new Uint8Array(W * H);
   const length = DISTRICTS[DISTRICTS.length - 1].z1;
   const map = { seed, night, weather: plan.weather, mirror: false, hard: plan.hard || 0, puddles: [], length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };

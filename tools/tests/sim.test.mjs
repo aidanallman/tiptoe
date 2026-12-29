@@ -1,13 +1,14 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { buildMap } from '../../src/map/map.js'; import { rng, rectsOverlap, inPoly } from '../../src/map/geom.js';
-import { createSim } from '../../src/core/sim.js'; import { clampReach, FOOT } from '../../src/core/foot.js';
+import { createSim } from '../../src/core/sim.js'; import { clampReach, underSole } from '../../src/core/foot.js';
+import { createWeather } from '../../src/core/weather.js';
 import { play, careful, careless, noSteer } from './players.mjs';
 const map = buildMap(7); const fresh = () => { const s = createSim(map); s.start(); return s; };
 
 test('the map is the same city every time', () => { assert.equal(JSON.stringify(buildMap(7)), JSON.stringify(map)); assert.ok(map.buildings.length > 1500 && map.buildings.length < 3600); });
 test('every hop on the route is reachable and lands clear of houses', () => {
   const st = [map.spawn[0], map.spawn[1]];
-  for (const r of map.route) { const c = clampReach(st[1 - r.foot], r.foot, r.x, r.z); assert.ok(Math.hypot(c.x - r.x, c.z - r.z) < 0.6, r.pad + ' out of reach'); for (const b of map.buildings) assert.ok(!rectsOverlap(r.x, r.z, FOOT.hitHalfW, FOOT.hitHalfL, 0, b.x, b.z, b.w / 2, b.d / 2, b.yaw), r.pad + ' has a house on it'); st[r.foot] = r; }
+  for (const r of map.route) { const c = clampReach(st[1 - r.foot], r.foot, r.x, r.z); assert.ok(Math.hypot(c.x - r.x, c.z - r.z) < 0.6, r.pad + ' out of reach'); for (const b of map.buildings) assert.ok(!underSole(r.x, r.z, 0, r.foot, b.x, b.z, b.w / 2, b.d / 2, b.yaw), r.pad + ' has a house on it'); st[r.foot] = r; }
 });
 test('every fork can be reached from the step before and leads on to the step after, even when you stood a little off', () => {
   let from = [map.spawn[0]]; const forks = {};
@@ -52,4 +53,21 @@ test('a first stumble costs about one Z, and one mistake never goes from calm to
   const s = fresh(); s.teleport(3); s.setHeld(true); for (let k = 0; k < 60; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x + 14, r.z - 12); let warned = 0, n = 0; while (s.state.up && n++ < 3000) { s.tick(); if (s.drain().some(e => e.type === 'totter')) warned = s.state.airT; }
   assert.ok(warned > 4 && warned < 8, 'warned at ' + warned); assert.ok((s.state.noise > 20 || s.state.stats.loudest === 0) && s.state.noise <= 34, s.state.noise + ' after a stumble');
   for (const [dx, dz] of [[20, 5], [-10, 14], [5, -20], [22, -8]]) { const q = fresh(); q.teleport(2); q.setHeld(true); for (let k = 0; k < 60; k++) q.tick(); const t = q.state.reach; q.aimTo(t.x + dx, t.z + dz); for (let k = 0; k < 60; k++) q.tick(); q.setHeld(false); while (q.state.up) q.tick(); assert.equal(q.state.phase, 'play'); }
+});
+
+// ---- the other nights
+for (const night of [2, 3, 4, 5, 6]) test(`night ${night}: every landing and fork is reachable and clear, and it is the same night every time`, () => {
+  const m = buildMap(7, { night }), s = createSim(m); assert.equal(JSON.stringify(buildMap(7, { night })), JSON.stringify(m)); assert.equal(m.mirror, night % 2 === 0); assert.equal(s.state.night, night); let from = [m.spawn.reduce((a, b) => (a.z > b.z ? a : b))];
+  for (const r of m.route) { const here = [r, ...r.alts]; for (const p of from) for (const h of here) { const c = clampReach(p, r.foot, h.x, h.z), off = Math.hypot(c.x - h.x, c.z - h.z); assert.ok(off < 3, `${p.pad || 'spawn'} to ${h.pad} misses by ${off.toFixed(1)}`); const yaw = Math.max(-0.22, Math.min(0.22, (h.x - p.x) * 0.006)), hit = s.hitsAt(h.x, h.z, yaw, r.foot).filter(q => !['wire', 'cat'].includes(q.type)); assert.equal(hit.length, 0, h.pad + ' stands on ' + JSON.stringify(hit)); } from = here; }
+});
+for (const night of [2, 3]) test(`night ${night} can be walked home, twice the same, and the print keeps its word`, () => {
+  const go = () => { const s = createSim(buildMap(7, { night })); s.start(); const { log } = play(s, careful({ feather: true }), 400); return { s, log }; }, a = go(), b = go(); assert.equal(a.s.state.phase, 'home'); assert.equal(JSON.stringify(a.log), JSON.stringify(b.log)); assert.ok(a.s.state.silent > 25);
+  const s = createSim(buildMap(7, { night })), r = rng(9); s.start(); let n = 0, right = 0, drift = 0;
+  for (let i = 0; i < 70; i++) { if (i % 14 === 0) s.teleport((i / 14) % 4); while (s.state.phase !== 'play') s.tick(); s.setHeld(false); for (let k = 0; k < 90; k++) s.tick(); s.setHeld(true); for (let k = 0; k < 70; k++) s.tick(); const q = s.state.reach; s.aimTo(q.x + r.range(-16, 16), q.z + r.range(-14, 8)); for (let k = 0; k < 110; k++) s.tick(); if (!s.state.up) continue; s.setHeld(false); for (let k = 0; k < 70 && s.state.up; k++) s.tick(); if (!s.state.up) continue;
+    const told = s.state.wakes, x = s.state.drop.x, z = s.state.drop.z; s.drain(); while (s.state.up) s.tick(); const e = s.drain().find(e => e.type === 'land'); if (!e || e.hits.some(h => ['tram', 'cat', 'wire'].includes(h.type))) continue; n++; if (Math.abs(e.woke - told) <= 3) right++; drift = Math.max(drift, Math.hypot(e.x - x, e.z - z)); }
+  assert.ok(n > 30 && right >= n * 0.9, `${right} of ${n}`); assert.ok(drift < 3.5, 'the print moved ' + drift.toFixed(1));
+});
+test('thunder is always announced by lightning, gusts by a warning, and both by the same clock', () => {
+  const m = buildMap(7, { night: 3 }), W = createWeather(m, 7), log = []; for (let i = 0; i < 120 * 300; i++) { W.tick(1 / 120, (type, o) => log.push({ type, t: i / 120, ...o })); assert.ok(Math.abs(W.state.wind) <= 13.01); }
+  const th = log.filter(e => e.type === 'thunder'); assert.ok(th.length > 10); for (const e of th) assert.ok(log.some(f => f.type === 'flash' && Math.abs(f.t + f.in - e.t) < 0.02)); for (const g of log.filter(e => e.type === 'gust')) assert.ok(log.some(f => f.type === 'gustSoon' && Math.abs(f.t + 1.6 - g.t) < 0.02));
 });
