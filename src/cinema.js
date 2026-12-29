@@ -12,9 +12,15 @@ export function track(keys) {
 }
 
 // ---- the opening, second by second
+// The film clock runs quicker than the wall clock: the first press is waited for within seven seconds on a phone, eight on a desk.
+const PACE = [[2.1, 1.7, 1.45], [4.65, 1.34, 1.24], [6.1, 1.2, 1.1], [9.4, 1.62, 1.4], [1e9, 1.3, 1.15]];      // until film time, speed tall, speed wide
+const START = .1;
 export const T = { dim: 2.2, down: 2.45, hover: 4.65, land: 5.0, toe: 5.55, pot: 5.3, rise: 6.35, face: 9.0, title: 9.0, end: 11 };
 const WIDE = track([[0, -6.2, 2.1, 61.5, 7.0, 6.0, 12, 48], [4.4, -3.4, 1.75, 55.4, 4.2, 7.4, 8, 47], [6.35, -2.6, 1.6, 52.0, 4.0, 7.0, 12, 45], [7.3, 7, 30, 74, 9.5, 34, 20, 52], [8.2, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
 const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.4, 1.8, 57.2, 2.6, 10.6, 14, 60], [6.35, -0.9, 1.75, 54.6, 2.7, 10.2, 14, 58], [7.3, 5, 32, 84, 7, 33, 16, 60], [8.2, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
+
+/** Which Mum is waiting. Wake nobody at all and she never knows. */
+export const moodFor = s => s.woken <= 0 ? 'asleep' : s.woken <= 25 ? 'proud' : s.woken <= 130 ? 'raised' : s.woken <= 420 ? 'cross' : 'done';
 
 // ---- coming home, in seconds since the last step
 export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.0, back: 8.35 };
@@ -58,7 +64,7 @@ export function createCinema(ctx, hud) {
       if (!staged() || !v.giant.body) { if (v.giant.group) v.giant.group.position.y = 0; return g(dt, s, e, c); }
       const Y = t < T.down ? 200 : lift(); g(dt, fakeGiant(s), e, c); const pk = poke(); for (const b of v.giant.body.bones) { const m = b.matrixWorld.elements; if (pk && (b === v.giant.body.toeA || b === v.giant.body.toeB)) { for (let i = 0; i < 11; i++) if (i % 4 < 3) m[i] *= 1 - .34 * pk; m[14] -= 6.5 * pk; m[13] -= .5 * pk; } m[13] += Y; } v.giant.headPos.y += Y; v.giant.toePos.y += Y; v.giant.group.position.y = Y; v.giant.group.visible = t >= T.down - .05;
     };
-    let told = [false, false]; const tell = (i, e, s) => { if (!staged()) { told[i] = false; return e; } if (t < T.land || told[i]) return e; told[i] = true; return [...e, { type: 'land', foot: 0, x: off(s.feet[0]).x, z: off(s.feet[0]).z, yaw: 0, surface: 'square', loud: i ? 0 : .12, silent: true, hits: [], speed: 4 }]; };
+    let told = [false, false]; const tell = (i, e, s) => { if (!staged()) { told[i] = false; return i && hush && e.some(x => x.type === 'mum') ? e.filter(x => x.type !== 'mum') : e; } if (t < T.land || told[i]) return e; told[i] = true; return [...e, { type: 'land', foot: 0, x: off(s.feet[0]).x, z: off(s.feet[0]).z, yaw: 0, surface: 'square', loud: i ? 0 : .12, silent: true, hits: [], speed: 4 }]; };
     v.world.update = (dt, s, e, c) => w(dt, staged() ? fakeWorld(s) : s, tell(0, e, s), c); if (a) v.audio.update = (dt, s, e, c) => a(dt, s, tell(1, e, s), c);
   }
   function dress(on) {
@@ -69,7 +75,7 @@ export function createCinema(ctx, hud) {
   // ---- the camera
   function shoot(dt, s, o) {
     if (mode === 'opening') {
-      t += dt; const k = tallness(); WIDE(Math.min(t, T.end), A); TALL(Math.min(t, T.end), B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k);
+      const k = tallness(), pace = PACE.find(p => t < p[0]); t += dt * (t < T.end ? lerp(pace[2], pace[1], k) : 1); WIDE(Math.min(t, T.end), A); TALL(Math.min(t, T.end), B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k);
       const n = still.matches ? 0 : 1, w = G().state?.t ?? t, sway = o.pos.y > 40 ? 1 : .07; o.pos.x += Math.sin(w * .31) * 1.3 * sway * n; o.pos.y += Math.sin(w * .43 + 1) * .9 * sway * n; o.look.y += Math.sin(w * .43 + 1) * .5 * sway * n;
       const j = t - T.land; if (j > 0 && j < .8) o.pos.y -= Math.sin(j / .8 * Math.PI) * .10 * Math.exp(-j * 2);
     }
@@ -95,16 +101,18 @@ export function createCinema(ctx, hud) {
   function layers(on) { if (on === layered) return; layered = on; ctx.camera.layers.set(on ? LAYER : 0); const g = G().views?.giant?.group; g?.traverse(m => on ? m.layers.enable(LAYER) : m.layers.disable(LAYER)); if (room) room.group.visible = on;
     const v = G().views?.giant, x = v?.group?.getObjectByName('giant-extras'); x?.children.slice(0, -1).forEach(m => { m.visible = !on; });          // no clouds in the hall
     if (v?.uniforms) { if (on) { keep = [v.uniforms.uRim.value, v.uniforms.uCity.value.clone()]; v.uniforms.uRim.value = .22; } else if (keep) v.uniforms.uRim.value = keep[0]; } }
-  function home(dt, s) {
-    const h = s.phaseT, W = G().views?.world, post = G().post; room ||= makeRoom(); W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
+  function home(dt, s, events) {
+    const h = s.phaseT, W = G().views?.world, post = G().post; room ||= makeRoom();
+    if (!set) { set = true; const m = moodFor(s); hush = m === 'asleep'; room.setMood({ mood: m, people: s.woken, minutes: 167 + (s.stats?.seconds || 0) / 60 }); }
+    if (hush && events) for (const [i, at, line] of [[0, H.click + .6, 'mm… Gary?'], [1, H.back + 1.1, 'zzzzz']]) if (h >= at && !(murmured & 1 << i)) { murmured |= 1 << i; const b = hud.bubbles?.pop(room.headPos.x + 6, room.headPos.y + 14, room.headPos.z + 14, ['en', line]); if (b) b.life = i ? 9 : 1.1; if (!i) try { G().views?.audio?.update?.(0, s, [{ type: 'settle' }], ctx.camera); } catch {} } W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
     if (h < H.click) hud.veil(ss(H.dark, H.black - .05, h), 0); else if (!layered || !lit) { lit = true; hud.veil(0, 0); }
     layers(h >= H.black); if (layered) room.update(dt, h - H.click);
     post?.focusOn?.(h < 1.4 ? focus.set(s.feet[0].x, 4, s.feet[0].z + 8) : h < H.black ? focus.set(0, 60, 1190) : h >= H.oops && h < H.back ? focus.copy(DOOR).setY(80) : focus.copy(room.headPos), h < H.black ? 60 : 70);
   }
-  let lit = false; function makeRoom() { const r = createRoom({ quality: ctx.quality }); r.group.visible = false; scene.add(r.group); return r; }
+  let lit = false, set = false, hush = false, murmured = 0; function makeRoom() { const r = createRoom({ quality: ctx.quality }); r.group.visible = false; scene.add(r.group); return r; }
   // Mum's room is built while the giant stands still in the last hills, and its shaders wait ready behind the door.
   function prepare() { const post = G().post; room = makeRoom(); if (!post?.warm) return; const eye = ctx.camera.clone(), r = room; eye.layers.set(LAYER); r.group.visible = true; post.warm([r.group, G().views?.giant?.group].filter(Boolean), eye, 5).catch(() => {}).then(() => { if (!layered) r.group.visible = false; }); }
-  function endHome() { layers(false); lit = false; mode = null; hud.veil(0, .3); G().post?.focusOn?.(null); G().views?.world?.home?.setDoor?.(0); rig.snap(); rig.clearOverride(.01); if (room) { scene.remove(room.group); room.dispose(); room = null; } }
+  function endHome() { layers(false); lit = set = hush = false; murmured = 0; mode = null; hud.veil(0, .3); G().post?.focusOn?.(null); G().views?.world?.home?.setDoor?.(0); rig.snap(); rig.clearOverride(.01); if (room) { scene.remove(room.group); room.dispose(); room = null; } }
   function fakeHome(s) {                                            // two last tiptoe steps, through the door
     const h = s.phaseT; if (h >= H.black) return Object.assign(Object.create(s), { up: false, feet: [{ ...s.feet[0], x: 10, y: 0, z: DOOR.z + 4, yaw: .12, planted: true }, { ...s.feet[1], x: -10, y: 0, z: DOOR.z + 2, yaw: -.12, planted: true }] });
     if (h < H.walk) return s; const go = (f, a, d) => { const u = clamp((h - H.walk - a) / .6); return { ...f, z: f.z + d * ss(0, 1, u), y: Math.sin(u * Math.PI) * 9, planted: u <= 0 || u >= 1 }; }, a = go(s.feet[0], 0, 30), b = go(s.feet[1], .55, 34); return Object.assign(Object.create(s), { up: !a.planted || !b.planted, active: a.planted ? 1 : 0, held: true, feet: [a, b] });
@@ -129,8 +137,8 @@ export function createCinema(ctx, hud) {
       if (s.phase === 'caught' && mode !== 'caught' && !still.matches) { mode = 'caught'; rig.setOverride(shootCaught, 0); }
       if (mode === 'caught' && s.phase !== 'caught') { mode = null; rig.clearOverride(.7); }
       if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
-      if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s); return; }
-      if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches ? T.end : -.8);
+      if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s, events); return; }
+      if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches ? T.end : START);
       if (mode === 'opening') {
         if (t < T.title) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
         if (t >= T.title && !hud.titleShown) { hud.showTitle(true); hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
@@ -141,6 +149,6 @@ export function createCinema(ctx, hud) {
     },
     dispose() { removeEventListener('pointerdown', jump, true); removeEventListener('keydown', jump, true); dress(false); if (mode === 'home') endHome(); },
   };
-  if (S0.phase === 'title' && !new URLSearchParams(location.search).has('district')) begin(still.matches ? T.end : -.8);
+  if (S0.phase === 'title' && !new URLSearchParams(location.search).has('district')) begin(still.matches ? T.end : START);
   return api;
 }

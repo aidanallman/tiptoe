@@ -19,6 +19,30 @@ export const css = () => `
 .tz .live{fill:#e8eef0;transition:fill .5s}
 .tz.danger .live{fill:var(--gold)}
 .tz .crumb{fill:#e8eef0}
+.tz .baby{fill:#e8eef0;stroke:var(--deep);stroke-width:5;paint-order:stroke fill;stroke-linejoin:round}
+.tshh{position:absolute;left:0;top:0;font-size:clamp(30px,4.8vmin,40px);line-height:1;will-change:transform;opacity:0;white-space:nowrap}
+.tshh span{display:inline-block;-webkit-text-stroke:.2em var(--deep);paint-order:stroke fill}
+.tshh.on{opacity:1}.tshh.on span{animation:tshh var(--life,1.4s) both}
+@keyframes tshh{0%{opacity:0;transform:translateY(10px) rotate(-7deg) scale(.6)}14%{opacity:1;transform:rotate(-3deg) scale(1.08)}24%{transform:rotate(-3deg)}72%{opacity:1;transform:translateY(-7px) rotate(-1deg)}100%{opacity:0;transform:translateY(-16px) rotate(1deg)}}
+.tplace{position:absolute;left:max(20px,calc(env(safe-area-inset-left) + 6px));bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(23px,3.9vmin,32px);line-height:1;opacity:0;translate:-14px 0;rotate:-1.5deg;transition:opacity .45s,translate .45s;-webkit-text-stroke:.19em var(--deep);paint-order:stroke fill}
+.tplace.on{opacity:1;translate:0 0}
+.tcurf{position:absolute;--m:min(47vw,106vh);font-size:clamp(17px,calc(var(--m)*.043),27px);left:calc(100vw - max(4vw,env(safe-area-inset-right)) - var(--m)*.98);top:calc(50% + var(--m)*.165);visibility:hidden}
+@media (max-aspect-ratio:1/1){.tcurf{--m:min(90vw,66vh);font-size:clamp(14px,calc(var(--m)*.048),30px);left:calc(50vw - var(--m)*.5);top:calc(59% + var(--m)*.37)}.ttitle.on~.tteach:not(.aside),.tui.film .tteach:not(.aside){left:auto;right:calc(50vw - min(46vw,33vh));margin:0}}
+@media (min-aspect-ratio:1/1){.tui.film .tteach:not(.aside){right:max(5vw,env(safe-area-inset-right))}}
+@media (max-width:360px){.tui.film .tteach:not(.aside){transform:scale(.72);transform-origin:100% 100%}}
+.tcurf.on,.tcurf.out{visibility:visible}
+.tcurf .scrap{position:relative;display:flex;align-items:center;gap:.4em;padding:.85em 1em .8em .8em;color:#22324a;font:400 1em/1.02 "Tiptoe Note","Bradley Hand",cursive;transform:rotate(-3.5deg);width:max-content}
+.tcurf p{margin:0;position:relative;font-size:1.28em;white-space:nowrap}
+.tcurf .pap{position:absolute;inset:0;width:100%;height:100%}
+.tcurf .ten{position:relative;width:2.5em;flex:none}
+.tcurf .watch{position:absolute;width:3.1em;right:-2.5em;top:-.55em;transform-origin:50% 50%;transform:rotate(17deg)}
+.tcurf .sec{animation:tsec 60s steps(60) infinite}
+.tcurf.on{animation:tflut 1.1s 1s cubic-bezier(.3,.7,.3,1) both}.tcurf.on .watch{animation:twatch .5s 1.9s cubic-bezier(.2,1.6,.4,1) both,tring 4.2s 3.4s infinite}
+.tcurf.out{animation:tleave .3s both ease-in}
+@keyframes tflut{0%{opacity:0;transform:translate(40px,-46vh) rotate(24deg)}30%{opacity:1;transform:translate(-34px,-26vh) rotate(-17deg)}65%{transform:translate(18px,-8vh) rotate(11deg)}100%{opacity:1;transform:none}}
+@keyframes twatch{from{opacity:0;transform:rotate(60deg) scale(.4)}to{opacity:1;transform:rotate(17deg)}}
+@keyframes tring{0%,16%,100%{transform:rotate(17deg)}2%,6%,10%{transform:rotate(8deg)}4%,8%,12%{transform:rotate(26deg)}}
+@keyframes tsec{to{transform:rotate(360deg)}}
 .tcount{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + clamp(68px,9vmin,96px));left:max(20px,calc(env(safe-area-inset-left) + 4px));font-size:clamp(25px,4.4vmin,36px);line-height:1;opacity:0;transform:translateY(-6px) rotate(-2deg);transition:opacity .7s,transform .7s;color:var(--gold);-webkit-text-stroke:5px var(--deep);paint-order:stroke fill}
 .tcount.on{opacity:1;transform:rotate(-2deg);transition-duration:.15s}
 
@@ -79,6 +103,14 @@ export const css = () => `
 .tnote h2{font:inherit;font-size:46px;line-height:1.02;margin:0;text-wrap:balance}
 .tnote .me{font-size:36px;line-height:1.1;margin:2px 0 14px;color:#a8322c}
 .tnote p{margin:0}
+.tnote .snap{float:right;position:relative;z-index:1;margin:-58px -58px 6px 12px;width:142px;padding:8px 8px 5px;background:#fbf5e6;filter:drop-shadow(3px 5px 0 rgba(3,8,13,.34));rotate:6deg}
+.tnote .snap canvas{display:block;width:100%}.tnote .snap figcaption{font-size:22px;line-height:1.1;text-align:center;padding-top:3px;white-space:nowrap}
+.tnote .snap::before{content:"";position:absolute;left:34%;top:-11px;width:46px;height:20px;background:#d9b96a;opacity:.8;rotate:-5deg;clip-path:polygon(0 8%,4% 0,8% 9%,96% 0,100% 12%,97% 95%,92% 100%,3% 94%)}
+.tnote .him{font-family:"Tiptoe Hand",ui-rounded,system-ui,sans-serif;color:#b8332b;font-size:27px;line-height:1.16;margin:10px 0 0;rotate:-1.6deg}
+.tnote.secret .snap{display:none}
+.tnote .last{margin-top:8px;display:flex;flex-direction:column}.tnote .best{color:#a8322c}
+.tnote.secret h2{font-size:42px}
+.tnote .nod{animation:tnod .4s}@keyframes tnod{30%{transform:translateY(-5px) rotate(-1.5deg)}65%{transform:translateY(2px)}}
 .tnote .rank{margin:13px 0 0;font-size:31px;line-height:1.12;text-wrap:balance}
 .tnote .bye{margin-top:12px}.tnote .bye span{display:block}
 .tnote .bye b{display:block;font-weight:400;font-size:38px;line-height:1;text-align:right;padding-right:12%;white-space:nowrap}
@@ -87,10 +119,12 @@ export const css = () => `
 .tnote .acts .go{color:#f8efdb;padding:10px 24px}
 .tnote .acts .go svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .tnote .acts .go{z-index:0;transition:transform .15s}.tnote .acts .go:hover{transform:rotate(-1.5deg) scale(1.03)}.tnote .acts .go:active{transform:scale(.96)}
-.tnote .acts .sh span{--u:#22324a;background-size:100% 2px}
-@media (min-aspect-ratio:5/4) and (min-height:481px){.tnote{justify-items:end;padding-right:7vw}}
+.tnote .acts .sh span{--u:#22324a;background-size:100% 2px}.tnote .acts .kp span{--u:#22324a;background-size:100% 2px}
+@media (min-aspect-ratio:5/4) and (min-height:481px){.tnote{justify-items:end;padding-right:8vw}.tnote .paper{width:min(100%,520px)}.tnote .acts{gap:0 6px}.tnote .acts button{font-size:20px;padding:10px 9px}.tnote .acts .go{padding:10px 20px}}
+@media (max-aspect-ratio:1/1){.tnote{align-items:end}}
+@media (max-width:480px){.tnote .acts{gap:0 4px}.tnote .acts button{font-size:20px;padding:10px 7px}.tnote .acts .go{padding:10px 15px}.tnote .snap{width:112px;margin:-40px -38px 4px 8px;padding:6px 6px 3px}.tnote .snap figcaption{font-size:17px}}
 @keyframes tslide{from{transform:translateY(70vh) rotate(9deg)}to{transform:none}}
-@media (max-width:380px),(max-width:480px) and (max-height:680px){.tnote .paper{padding:22px 16px 8px 22px;font-size:20px;line-height:1.26}.tnote h2{font-size:33px}.tnote .me{font-size:28px;margin-bottom:8px}.tnote .rank{font-size:25px;margin-top:9px}.tnote .bye{margin-top:7px}.tnote .bye b{font-size:32px}.tnote .acts{margin-top:4px}.tnote .acts button{font-size:22px;padding:10px 8px;min-height:52px}.tnote .acts .go{padding:8px 16px}}
+@media (max-width:380px),(max-width:480px) and (max-height:680px){.tnote .paper{padding:22px 16px 8px 22px;font-size:20px;line-height:1.26}.tnote h2{font-size:33px}.tnote .me{font-size:28px;margin-bottom:8px}.tnote .rank{font-size:25px;margin-top:9px}.tnote .bye{margin-top:7px}.tnote .bye b{font-size:32px}.tnote .acts{margin-top:4px}.tnote .acts button{font-size:19px;padding:10px 6px;min-height:52px}.tnote .acts .go{padding:8px 13px}}
 @media (max-height:480px) and (min-width:560px){.tnote .paper{width:min(100%,690px);padding:20px 30px 12px 38px;font-size:21px;line-height:1.24}.tnote .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}.tnote h2{font-size:38px}.tnote .me{font-size:29px;margin-bottom:6px}.tnote .rank{margin:8px 0 0;font-size:26px}.tnote .bye{margin-top:4px}.tnote .acts{margin-top:6px}}
 
 @media (max-height:345px) and (min-width:480px){.tnote .paper{padding:14px 24px 6px 30px;font-size:18px;line-height:1.18}.tnote h2{font-size:31px}.tnote .me{font-size:25px}.tnote .rank{margin:4px 0 0;font-size:23px}.tnote .bye{display:flex;justify-content:space-between;align-items:baseline;margin:0}.tnote .bye b{font-size:28px}.tnote .acts{margin-top:0}.tnote .acts button{min-height:48px;padding:6px 10px}}
@@ -98,6 +132,6 @@ export const css = () => `
 
 @media (prefers-reduced-motion:reduce){
 .ttitle.on .tt-l{animation:tfade .8s calc(var(--i)*.12s) both}.ttitle.out .tt-l{animation:tfade .4s reverse both}.ttitle .tt-toe{animation:none}
-.tb .pop,.tnote .paper{animation:tfade .3s both}.tcap.on{animation:tcapf 1.8s 1.75s both}
+.tb .pop,.tnote .paper{animation:tfade .3s both}.tcurf.on{animation:tfade .6s .8s both}.tcurf.on .watch{animation:none}.tshh.on span{animation:tcapf var(--life,1.4s) both}.tnote .nod{animation:none}.tcap.on{animation:tcapf 1.8s 1.75s both}
 @keyframes tfade{from{opacity:0}to{opacity:1}}@keyframes tcapf{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}}
 `;
