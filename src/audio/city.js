@@ -12,7 +12,7 @@ export function createCity(E, small = false) {
     update(s, id, where, cinema) {
       const t = E.now(), quiet = s.phase === 'caught' || calm < 0.5, share = s.people ? s.asleep / s.people : 1;
       const want = quiet ? 0 : Math.round(N * Math.pow(clamp(1 - s.noise / 96, 0, 1), 0.8) * (0.4 + 0.6 * share));
-      sleepers.forEach((p, i) => { const up = i < want; if (p.up && !up && p.v) { p.v.stop(0.12); p.v = null; if (Math.random() < 0.3) E.play('mumble' + (i % 8), { t: t + 0.2, gain: 0.45, pan: p.pan, bus: 'amb', lp: 1500, send: 0.4 }); } p.up = up; });
+      sleepers.forEach((p, i) => { const up = i < want; if (p.up && !up && p.v) { p.v.stop(0.12); p.v = null; if (!quiet && Math.random() < 0.3) E.play('mumble' + (i % 8), { t: t + 0.2, gain: 0.45, pan: p.pan, bus: 'amb', lp: 1500, send: 0.4 }); } p.up = up; });
       const b = Math.floor(s.t / BREATH), late = (s.t / BREATH - b) * BREATH;
       if (b !== beat) { beat = b; if (late < 0.6) for (const p of sleepers) if (p.up) { const nearness = clamp(1 - p.far, 0, 0.65); p.v = E.play('snore' + p.kind, { t: t + p.off, rate: p.rate * rnd(0.985, 1.015), gain: (0.35 + nearness) * rnd(0.8, 1.1), pan: p.pan, bus: 'amb', lp: 900 + 2600 * nearness, send: 0.5 * p.far }); } }
       const hush = (quiet ? 0.1 : 1) * (1 - 0.65 * clamp((s.noise - 55) / 40, 0, 1)), g = Math.sin(t * 0.31) * 0.5 + Math.sin(t * 0.83 + 1) * 0.3;

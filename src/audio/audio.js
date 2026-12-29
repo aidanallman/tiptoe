@@ -32,7 +32,7 @@ export function createAudio(opts = {}) {
     w.pan *= 0.5; w.g = 1; const t = E.now();
     if (e.silent) { fx('cloth' + (e.foot & 1), w, { gain: 0.3, lp: 2000 }); fx('rollout', w, { gain: 0.24 }); fx('thump0', w, { gain: 0.16, rate: 0.9 }); }
     else {
-      fx('thump0', w, { gain: (0.4 + 1.3 * Math.min(L, 0.6)) * k }); fx('cloth' + (e.foot & 1), w, { gain: 0.6 + 0.7 * L }); fx('rollout', w, { gain: 0.3 + 1.0 * L, rate: 1.05 - 0.25 * L, send: 0.3 });
+      fx('thump0', w, { gain: (0.4 + 1.3 * Math.min(L, 0.6)) * k }); fx('cloth' + (e.foot & 1), w, { gain: 0.42 + 0.8 * L }); fx('rollout', w, { gain: 0.3 + 1.0 * L, rate: 1.05 - 0.25 * L, send: 0.3 });
       if (L > 0.34) { fx('thump1', w, { gain: clamp((L - 0.25) / 0.75, 0, 1) * k, send: 0.3 }); E.duck('music', 1 - 0.5 * L, 0.18, 0.25); E.duck('amb', 1 - 0.8 * L, 0.5, 0.8); }
       if (HARD.has(e.surface)) fx('cobbles', w, { gain: 0.25 + 1.2 * L, t: t + 0.03 }); if (L > 0.16 && !soft) for (const p of [-0.55, 0.5]) E.play('panes', { gain: 0.15 + 0.9 * L, pan: p, rate: rnd(0.88, 1.12), t: t + rnd(0.05, 0.13), send: 0.3 });
     }
@@ -58,7 +58,7 @@ export function createAudio(opts = {}) {
     },
     squash(e, list) { const w = where(e), i = list.filter(q => q.type === 'squash').indexOf(e); if (i > 2) return; fx('squash' + (i & 1), w, { gain: (0.55 + 0.45 * (e.force ?? 1)) * (1 - 0.28 * i), rate: (e.kind === 'boat' ? 1.25 : e.kind === 'bridge' ? 0.78 : 1) * rnd(0.92, 1.08) * (1 - i * 0.1), t: E.now() + i * 0.09 }); },
     wake: windows,
-    settle() { E.play('mumble5', { bus: 'amb', gain: 0.3, lp: 900, pan: rnd(-0.6, 0.6), send: 0.5 }); },
+    settle() { E.play('mumble5', { bus: 'voice', gain: 0.4, lp: 1100, pan: rnd(-0.6, 0.6), send: 0.5 }); },
     tramBell(e) { const w = where(e); fx('bell', w, { rate: 1 }); fx('brake', w, { gain: 0.8, t: E.now() + 0.02 }); },
     catLook(e) { fx('mrrp', where(e), { gain: 1, rate: rnd(0.94, 1.12) }); }, cat(e) { E.duck('music', 0.35, 0.7); fx('yowl', where(e), { rate: rnd(0.95, 1.06), send: 0.35 }); },
     dog(e) { const w = where(e); if (e.level < 2) return void fx('growl', w); fx('bark0', w, { send: 0.3 }); fx('bark1', w, { t: E.now() + 0.27, gain: 0.9, send: 0.3 }); if (Math.random() < 0.6) fx('bark0', w, { t: E.now() + 0.62, gain: 0.8, send: 0.3 }); },

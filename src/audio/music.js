@@ -12,7 +12,7 @@ const COLOUR = {
   home: { e: 0.25, lead: 'celesta', soft: 'harp', hold: 'clarinet', brush: 0.2 },
   box: { e: 0.27, lead: 'celesta', soft: 'celesta', hold: 'glass', brush: 0 },
 };
-const LEVEL = { cello: 1, harp: 1, clarinet: 1.25, celesta: 1.25, bassoon: 0.7, glass: 0.9 };
+const LEVEL = { cello: 1, harp: 1.2, clarinet: 1.55, celesta: 1.25, bassoon: 0.7, glass: 0.9 };
 
 export function createMusic(E) {
   let id = 'oldtown', key = KEYS.oldtown, col = { ...COLOUR.oldtown }, pace = 3, bar = 0, streak = 0, landT = -9, pulseAt = 0, pulseN = 0, auto = null, off = false;
@@ -31,7 +31,7 @@ export function createMusic(E) {
   // One bar. how: 'plain' | 'silent' | 'box'
   function playBar(i, t, how, g = 1, c = col, thin = 0, stretch = 1) {
     const e = c.e * stretch, A = cell(i * 2), B = cell(i * 2 + 1), sil = how === 'silent', box = how === 'box';
-    lead(M(A[1]), t, g, c); n('bass', lowBass(A[2]), { t, gain: 0.95 * g }); lead(M(B[0]), t + 2 * e, 0.62 * g, c); lead(M(B[1]), t + 3 * e, 0.88 * g, c); n('bass', lowBass(B[2]), { t: t + 3 * e, gain: 0.62 * g });
+    lead(M(A[1]), t, g, c); n('bass', lowBass(A[2]), { t, gain: 0.95 * g }); lead(M(B[0]), t + 2 * e, 0.8 * g, c); lead(M(B[1]), t + 3 * e, 1.0 * g, c); n('bass', lowBass(B[2]), { t: t + 3 * e, gain: 0.62 * g });
     const s = (cel, at, k) => cel[3].forEach((m, j) => { if (j < 3 - thin) n(c.soft, M(m), { t: at + j * 0.013, gain: k * g * (box ? 0.7 : 1), pan: -0.35 + j * 0.3, lp: box ? 0 : 2600 }); });
     s(A, t + 0.012, 0.26); s(A, t + e, 0.2); s(B, t + 4 * e, 0.17); if (thin < 1) s(B, t + 5 * e, 0.12);
     if (c.brush) { E.play('brush', { t: t + e, gain: 0.8 * c.brush * g, bus: 'music', pan: 0.3, tag: 'tune' }); E.play('swish', { t: t + 2.6 * e, gain: 0.9 * c.brush * g, bus: 'music', pan: 0.35, tag: 'tune' }); E.play('brush', { t: t + 4 * e, gain: 0.55 * c.brush * g, bus: 'music', pan: 0.3, tag: 'tune' }); }
@@ -56,7 +56,7 @@ export function createMusic(E) {
     land(e, noise, arriving = false) {
       const t = E.now(), bad = !e.silent && (e.loud > 0.44 || (e.hits && e.hits.length > 0)); if (t - landT < 9) { pace += (Math.min(5, Math.max(1.6, t - landT)) - pace) * 0.4; col.e = tempo(COLOUR[id].e); } landT = t; pulseAt = 1e9; if (off) return; E.stopTag('pulse', 0.06);
       if (bad) { streak = 0; E.stopTag('tune', 0.08); sour(t, 0.75 + 0.4 * e.loud); landT = t + 0.3; return; }
-      streak = e.silent ? streak + 1 : 0; const i = arriving ? 7 : bar; playBar(i, t, e.silent ? 'silent' : 'plain', e.silent ? 0.56 : 0.85, col, noise > 75 ? 2 : noise > 50 ? 1 : 0); bar = arriving ? (id === 'home' ? 5 : 0) : (bar + 1) % 8;
+      streak = e.silent ? streak + 1 : 0; const i = arriving ? 7 : bar; playBar(i, t, e.silent ? 'silent' : 'plain', e.silent ? 0.46 : 0.85, col, noise > 75 ? 2 : noise > 50 ? 1 : 0); bar = arriving ? (id === 'home' ? 5 : 0) : (bar + 1) % 8;
     },
     // Every frame while a foot is up: the held breath, and a tiny sneaking pulse until it starts to fall.
     airborne(s, on) {

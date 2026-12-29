@@ -44,7 +44,7 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
     hp.connect(lim); lim.connect(post); post.connect(clip); clip.connect(out);
     bus.out = out; bus.trim = gain(1.35, hp);
     bus.rev = ctx.createConvolver(); bus.rev.buffer = makeStreet(); bus.revOut = gain(0.9, bus.trim); bus.rev.connect(bus.revOut);
-    for (const [n, v] of [['music', 0.72], ['sfx', 0.85], ['voice', 0.9], ['amb', 1]]) { const duck = gain(1, bus.trim), g = gain(v, duck), send = gain(1, bus.rev); bus[n] = { in: g, duck: duck.gain, send, level: v }; }
+    for (const [n, v] of [['music', 0.8], ['sfx', 0.85], ['voice', 0.9], ['amb', 1]]) { const duck = gain(1, bus.trim), g = gain(v, duck), send = gain(1, bus.rev); bus[n] = { in: g, duck: duck.gain, send, level: v }; }
     bus.noise = makeNoise(4.7);
   }
 
