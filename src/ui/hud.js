@@ -37,7 +37,7 @@ export function createHud(ctx) {
     panel.innerHTML = `${wordmark({ shadow: false })}<button type="button"><span>Keep sneaking</span></button><button type="button"><span>Start the night again</span></button>`; const [a, b] = panel.querySelectorAll('button'); a.onclick = () => setPaused(false); b.onclick = () => { setPaused(false); again(); }; root.insertBefore(panel, $('.tbtns')); a.focus({ preventScroll: true });
   }
   press($('.tpause'), () => setPaused(!panel)); const onKey = e => { if (e.code === 'Escape' || (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey)) setPaused(!panel); else if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey) setMuted(!muted); };
-  addEventListener('keydown', onKey); const onHide = () => { if (document.hidden) setPaused(true); }; document.addEventListener('visibilitychange', onHide);
+  addEventListener('keydown', onKey, true); const onHide = () => { if (document.hidden) setPaused(true); }; document.addEventListener('visibilitychange', onHide);
 
   // ---- which kind of hand is out there
   let kind = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'; hand.setKind(kind);
@@ -46,7 +46,7 @@ export function createHud(ctx) {
 
   // ---- the night so far
   let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
-  const fresh = () => ({ cats: 0, sneezed: false, seconds: 0, caughts: 0, pose: null }); tally = fresh();
+  const fresh = () => ({ seconds: 0, pose: null }); tally = fresh();
   const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again() });
   function again() { note.hide(); veil.style.opacity = 0; if (sim.restart) sim.restart(); rig?.snap?.(); }
@@ -83,16 +83,15 @@ export function createHud(ctx) {
       if (phase === 'play') { tally.seconds += dt; teach(dt, s); }
       for (const e of events || []) {
         if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
-        else if (e.type === 'cat') tally.cats++; else if (e.type === 'sneeze') tally.sneezed = true;
         else if (e.type === 'land' && phase === 'play') { if (!learned.catch && learned.drop && fallT > 0) tries++; }
-        else if (e.type === 'caught') { idle = -1.2; tally.caughts++; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
+        else if (e.type === 'caught') { idle = -1.2; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = 3.4;
       }
-      if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; note.show({ woken: s.woken, steps: s.steps, silent: s.silent, keys: kind === 'keys', ...tally }); }
+      if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; note.show({ woken: s.woken, keys: kind === 'keys', ...(s.stats || {}), steps: s.steps, silent: s.silent, pose: tally.pose, seconds: s.stats?.seconds ?? tally.seconds }); }
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
       if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera);
     },
-    dispose() { cinema?.dispose(); removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
+    dispose() { cinema?.dispose(); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };
   cinema = rig?.setOverride ? createCinema(ctx, api) : null; api.cinema = cinema;
   return api;

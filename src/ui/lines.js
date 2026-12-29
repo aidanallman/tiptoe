@@ -23,10 +23,10 @@ export const CAUGHT = {
   mountain: ['Just a mountain.', 'Lovely views. Go back to bed.', 'It has always been there.'],
 };
 
-// Up to this many people woken, Mum says you sneak like...
+// Up to this many people woken, Mum says you sneak like... (cut points from dev/population.mjs, simulated players)
 export const RANKS = [
-  [0, 'a cloud'], [15, 'a cat in slippers'], [60, 'a very polite ghost'], [160, 'a careful elephant'], [400, 'a wardrobe on the stairs'],
-  [1000, 'a brass band'], [2500, 'a brass band on a trampoline'], [Infinity, 'the weather'],
+  [0, 'a cloud'], [8, 'a cat in slippers'], [25, 'a very polite ghost'], [50, 'a careful elephant'], [90, 'a wardrobe on the stairs'],
+  [160, 'a brass band'], [320, 'a brass band on a trampoline'], [Infinity, 'the weather'],
 ];
 export const rankFor = n => RANKS.find(r => n <= r[0])[1];
 
@@ -36,14 +36,19 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const spell = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min ${String(r).padStart(2, '0')}` : `${r} seconds`; };
 
 /** What Mum writes down. Only things that really happened tonight. */
-export function noteFor({ woken, steps, silent, cats, caughts, seconds, sneezed, pose }) {
-  const out = { head: woken ? `You woke ${plural(woken, 'person', 'people')}.` : 'You woke nobody.', me: woken ? 'And me.' : 'Except me.', lines: [], rank: `You sneak like ${rankFor(woken)}.` };
-  out.lines.push(silent === 0 ? `${cap(word(steps))} ${steps === 1 ? 'step' : 'steps'}. I heard every one.` : silent >= steps ? `${cap(word(steps))} steps, all of them silent.` : `${cap(word(steps))} steps, ${word(silent)} of them silent.`);
-  if (cats) out.lines.push(`${cap(word(cats))} ${cats === 1 ? 'cat is' : 'cats are'} offended.`);
-  if (sneezed) out.lines.push('Bless you, by the way.');
-  else if (caughts) { const as = { statue: 'a statue', lighthouse: 'a lighthouse', tree: 'a tree', mountain: 'a mountain' }[pose] || 'a statue'; out.lines.push(caughts === 1 ? `You made a lovely ${as.slice(2)}.` : `You hid in plain sight ${word(caughts)} times.`); }
-  else if (!cats) out.lines.push('The cats send their thanks.');
-  out.lines.push(`Home in ${spell(seconds)}.`);
-  return out;
+export function noteFor({ woken, steps, silent, seconds, pose, cats = 0, dogs = 0, trams = 0, houses = 0, caught = 0, bestStreak = 0, sneezed = false }) {
+  const as = { statue: 'statue', lighthouse: 'lighthouse', tree: 'tree', mountain: 'mountain' }[pose] || 'statue', news = [];
+  if (sneezed) news.push('Bless you, by the way.');
+  if (cats) news.push(`${cap(word(cats))} ${cats === 1 ? 'cat is' : 'cats are'} offended.`);
+  if (caught) news.push(caught === 1 ? `You made a lovely ${as}.` : caught === 2 ? 'You hid in plain sight twice.' : `You hid in plain sight ${word(caught)} times.`);
+  if (trams) news.push('The tram driver wants a word.');
+  if (houses) news.push(`${cap(word(houses))} ${houses === 1 ? 'roof' : 'roofs'} to straighten in the morning.`);
+  if (bestStreak > 3) news.push(`${cap(word(bestStreak))} silent in a row. I was almost proud.`);
+  if (dogs) news.push('Next door’s dog told everybody.');
+  if (!news.length) news.push('The cats send their thanks.');
+  return {
+    head: woken ? `You woke ${plural(woken, 'person', 'people')}.` : 'You woke nobody.', me: woken ? 'And me.' : 'Except me.', rank: `You sneak like ${rankFor(woken)}.`,
+    lines: [silent === 0 ? `${cap(word(steps))} ${steps === 1 ? 'step' : 'steps'}. I heard them all.` : silent >= steps ? `${cap(word(steps))} steps, all of them silent.` : `${cap(word(steps))} steps, ${word(silent)} of them silent.`, ...news.slice(0, 2), `Home in ${spell(seconds)}.`],
+  };
 }
 export const shareText = ({ woken }) => woken ? `I crossed a sleeping city and woke ${plural(woken, 'person', 'people')}. And Mum.` : 'I crossed a sleeping city and woke nobody. Except Mum.';

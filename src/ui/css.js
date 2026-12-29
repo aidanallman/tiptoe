@@ -22,7 +22,7 @@ export const css = () => `
 .tcount{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + clamp(68px,9vmin,96px));left:max(20px,calc(env(safe-area-inset-left) + 4px));font-size:clamp(25px,4.4vmin,36px);line-height:1;opacity:0;transform:translateY(-6px) rotate(-2deg);transition:opacity .7s,transform .7s;color:var(--gold);-webkit-text-stroke:5px var(--deep);paint-order:stroke fill}
 .tcount.on{opacity:1;transform:rotate(-2deg);transition-duration:.15s}
 
-.tbtns{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;transition:opacity .6s}
+.tbtns{z-index:4;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;transition:opacity .6s}
 .tbtns button{width:48px;height:48px;padding:12px;opacity:.62;transition:opacity .2s,transform .2s}
 .tbtns button:hover{opacity:1}.tbtns button:active{transform:scale(.9)}
 .tbtns path{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -40,7 +40,7 @@ export const css = () => `
 .tb :lang(ja){font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
 .tcap{position:absolute;left:16px;right:16px;bottom:max(13%,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:clamp(28px,6.2vmin,52px);line-height:1.1;text-wrap:balance;opacity:0;pointer-events:none}
 .tcap b{font-weight:400;display:inline-block;padding:.12em .5em .2em;background:var(--deep);color:var(--cream);transform:rotate(-1.4deg);clip-path:polygon(1% 9%,34% 3%,68% 7%,99% 1%,100% 52%,98.6% 94%,61% 98%,30% 93%,.8% 99%,0 50%)}
-.tcap.on{animation:tcap 1.7s .95s both}
+.tcap.on{animation:tcap 1.85s .95s both}
 @keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
 
 .ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(47vw,106vh);translate:0 -58%;visibility:hidden}
@@ -64,7 +64,7 @@ export const css = () => `
 .tteach .ring{fill:none;stroke:var(--cream);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:15 9}
 
 .tveil{position:absolute;inset:0;background:var(--deep);opacity:0}
-.tpanel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(6,16,25,.78);pointer-events:auto;text-align:center}
+.tpanel{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(6,16,25,.78);pointer-events:auto;text-align:center}
 .tpanel .tt{width:min(62vw,340px,70vh);margin-bottom:18px}
 .tpanel button{min-height:52px;padding:8px 22px;font-size:28px}
 .tpanel button span,.tnote button span{background:linear-gradient(var(--u,var(--red)),var(--u,var(--red))) 0 100%/0 3px no-repeat;transition:background-size .25s;padding-bottom:3px}
@@ -89,8 +89,11 @@ export const css = () => `
 .tnote .acts .sh span{--u:#22324a;background-size:100% 2px}
 @media (min-aspect-ratio:5/4) and (min-height:481px){.tnote{justify-items:end;padding-right:7vw}}
 @keyframes tslide{from{transform:translateY(70vh) rotate(9deg)}to{transform:none}}
-@media (max-width:380px){.tnote .paper{padding:26px 20px 14px 26px;font-size:22px}.tnote h2{font-size:38px}.tnote .me{font-size:30px}.tnote .rank{font-size:27px}}
+@media (max-width:380px),(max-width:480px) and (max-height:680px){.tnote .paper{padding:22px 16px 8px 22px;font-size:20px;line-height:1.26}.tnote h2{font-size:33px}.tnote .me{font-size:28px;margin-bottom:8px}.tnote .rank{font-size:25px;margin-top:9px}.tnote .bye{margin-top:7px}.tnote .bye b{font-size:32px}.tnote .acts{margin-top:4px}.tnote .acts button{font-size:22px;padding:10px 8px;min-height:52px}.tnote .acts .go{padding:8px 16px}}
 @media (max-height:480px) and (min-width:560px){.tnote .paper{width:min(100%,690px);padding:20px 30px 12px 38px;font-size:21px;line-height:1.24}.tnote .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}.tnote h2{font-size:38px}.tnote .me{font-size:29px;margin-bottom:6px}.tnote .rank{margin:8px 0 0;font-size:26px}.tnote .bye{margin-top:4px}.tnote .acts{margin-top:6px}}
+
+@media (max-height:345px) and (min-width:480px){.tnote .paper{padding:14px 24px 6px 30px;font-size:18px;line-height:1.18}.tnote h2{font-size:31px}.tnote .me{font-size:25px}.tnote .rank{margin:4px 0 0;font-size:23px}.tnote .bye{display:flex;justify-content:space-between;align-items:baseline;margin:0}.tnote .bye b{font-size:28px}.tnote .acts{margin-top:0}.tnote .acts button{min-height:48px;padding:6px 10px}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.ttitle{translate:0 -78%}.tteach{transform:scale(.66)}}
 
 @media (prefers-reduced-motion:reduce){
 .ttitle.on .tt-l{animation:tfade .8s calc(var(--i)*.12s) both}.ttitle.out .tt-l{animation:tfade .4s reverse both}.ttitle .tt-toe{animation:none}
