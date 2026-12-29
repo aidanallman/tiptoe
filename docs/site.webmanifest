@@ -1,0 +1,2 @@
+{ "name": "Tiptoe", "short_name": "Tiptoe", "description": "A mile-high giant sneaks home through a sleeping city.", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#07141f", "theme_color": "#07141f",
+  "icons": [ { "src": "assets/ui/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "assets/ui/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "assets/ui/icon-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }
