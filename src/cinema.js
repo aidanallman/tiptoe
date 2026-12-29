@@ -138,7 +138,7 @@ export function createCinema(ctx, hud) {
       if (mode === 'caught' && s.phase !== 'caught') { mode = null; rig.clearOverride(.7); }
       if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
       if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s, events); return; }
-      if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches ? T.end : START);
+      if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches || S0.night > 1 ? T.end : START);
       if (mode === 'opening') {
         if (t < T.title) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
         if (t >= T.title && !hud.titleShown) { hud.showTitle(true); hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
@@ -149,6 +149,6 @@ export function createCinema(ctx, hud) {
     },
     dispose() { removeEventListener('pointerdown', jump, true); removeEventListener('keydown', jump, true); dress(false); if (mode === 'home') endHome(); },
   };
-  if (S0.phase === 'title' && !new URLSearchParams(location.search).has('district')) begin(still.matches ? T.end : START);
+  if (S0.phase === 'title' && !new URLSearchParams(location.search).has('district')) begin(still.matches || S0.night > 1 ? T.end : START)      // whoever sneaks out again has seen the sock: straight to the face and tonight's note;
   return api;
 }

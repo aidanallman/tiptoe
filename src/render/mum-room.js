@@ -86,7 +86,7 @@ export function createRoom({ quality = 'high' } = {}) {
     /** mood: asleep, proud, raised, cross or done. people: how many woke. minutes: the time on the wall, counted from midnight. */
     setMood({ mood: m = 'raised', people = 0, minutes = 192 } = {}) { mood = m; mouth.geometry = mouths[m] || mouths.raised; crowd = people < 60 ? 0 : Math.min(N, Math.max(5, Math.round(people / 10))); late = minutes; drawClock(face.image.getContext('2d')); face.needsUpdate = true; }, setMum(m) { real = m; mum.visible = false; group.add(m.group); m.group.traverse(o => o.layers.set(LAYER)); },
     update(dt, t) {                                               // t: seconds since the click
-      const out = mood === 'asleep', lit = out ? .52 * ss(-.3, 1.1, t) : t < 0 ? 0 : clamp(t / .05) * (1 + .22 * Math.exp(-t * 9) * Math.cos(t * 42)); bulb.intensity = lit * 1500; front.intensity = lit * (out ? 170 : 300); hall.intensity = lit * (out ? 700 : 480); if (crowd) gather(t); cool.intensity = lit * 420; shadeM.emissiveIntensity = lit * .8;
+      const out = mood === 'asleep', lit = out ? .52 * ss(-.3, 1.1, t) : t < 0 ? 0 : clamp(t / .05) * (1 + .22 * Math.exp(-t * 9) * Math.cos(t * 42)); bulb.intensity = lit * 1500; front.intensity = lit * (out ? 170 : 300); hall.intensity = lit * (out ? 520 : 480) * (low ? .5 : 1); if (crowd) gather(t); cool.intensity = lit * 420; shadeM.emissiveIntensity = lit * .8;
       if (real) { real.update?.(dt, { t, lit }); } else act(t);
       piv.rotation.z = -Math.floor(t + 41) / 60 * 6.283;
     },

@@ -39,7 +39,7 @@ export const clockAt = seconds => { const m = 167 + Math.floor((seconds || 0) / 
 // ---- one night after another. Everything here copes with a game that has only one night.
 export const NIGHTS = ['A clear night', 'The night it snowed', 'A dark and stormy night'];
 const FORECAST = ['Clear skies tomorrow. No excuses.', 'Snow tomorrow. Wear both socks.', 'Storm tomorrow. Take a hat.'];
-export const nightName = n => NIGHTS[(n - 1) % NIGHTS.length];
+export const nightName = (n, kind) => NIGHTS[Math.max(-1, ['clear', 'snow', 'storm'].indexOf(kind))] || NIGHTS[(n - 1) % NIGHTS.length];
 export const forecastAfter = n => FORECAST[n % FORECAST.length];
 export const PLACES = { oldtown: 'The Old Town', canals: 'The Canals', tramtown: 'Tram Town', hills: 'The Hills', home: 'Nearly home' };
 

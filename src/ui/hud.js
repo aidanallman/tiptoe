@@ -51,7 +51,7 @@ export function createHud(ctx) {
   // ---- the night so far
   let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
   const fresh = () => ({ seconds: 0, pose: null }); tally = fresh();
-  const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
+  const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: false }; if (S0.night > 1) learned.hold = learned.drag = learned.drop = true; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again(true) });
   function again(next) { note.hide(); veil.style.opacity = 0; (next && sim.nextNight ? sim.nextNight : sim.restart)?.call(sim); rig?.snap?.(); }
   // Small lettering in the corner: which night it is, where he has got to, and how late.
@@ -77,7 +77,7 @@ export function createHud(ctx) {
   function ending(s) {
     veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; const key = 'best.' + (s.night || 1), had = store.get(key), was = had === null ? null : +had, best = was === null || !(was >= 0) ? '' : s.woken < was ? `Your quietest yet. It was ${was.toLocaleString('en')}.` : `Quietest so far: ${was.toLocaleString('en')} awake.`; if (was === null || !(was <= s.woken)) store.set(key, s.woken);
     const caption = photoOf === 'home' ? 'Just now.' : `As a ${tally.pose || 'statue'}.`;
-    note.show({ woken: s.woken, keys: kind === 'keys', ...(s.stats || {}), steps: s.steps, silent: s.silent, pose: tally.pose, seconds: s.stats?.seconds ?? tally.seconds }, { photo, caption, best, forecast: s.night ? forecastAfter(s.night) : '' });
+    note.show({ woken: s.woken, keys: kind === 'keys', ...(s.stats || {}), steps: s.steps, silent: s.silent, pose: tally.pose, seconds: s.stats?.seconds ?? tally.seconds }, { photo, caption, best, forecast: sim.nextNight ? forecastAfter(s.night || 1) : '' });
   }
 
   const api = {
@@ -90,7 +90,7 @@ export function createHud(ctx) {
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
-        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; placeQ.length = 0; if (s.night) signpost(nightName(s.night), 2.3); where(s); }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; placeQ.length = 0; if (sim.nextNight || s.night > 1) signpost(nightName(s.night || 1, s.weather?.kind), 2.3); where(s); }
         if (phase === 'caught') cap.classList.remove('on'); if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') { hand.hide(); hush.clear(); place.classList.remove('on'); placeQ.length = 0; } if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
