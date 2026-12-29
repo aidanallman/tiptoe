@@ -1,0 +1,59 @@
+{
+ "panel": "D",
+ "device": "laptop",
+ "runs": [
+  {"ending": "Home: Mum's note, 'You woke 142 people. And me. 40 steps. You sneak like a brass band.' 4 min 20", "notes": "Started as Fatima: click, hold, let go without aiming; the first steps worked and drew only 'mm?'. Caught four times on the way (Just a statue, a lighthouse, a tree, a mountain). The first two were our own bad steps. The last two came in the farmland after white-outline landings, while standing still, with the awake number climbing about three at a time and no visible culprit. Third try through the same stretch, moving on at once, got through. The camera turn to the giant's own cottage and the Mum ending are superb."},
+  {"ending": "Stopped on purpose after two steps, no ending", "notes": "Restarted from the note as Dmitri; back on the street in about a second. Tried the keyboard: Space lifts, arrows steer, letting go of Space lands, all worked. Took a greedy long first step over a roof (16 awake), then a crossing step to the plaza. The opening streets, square and cat were the same as run 1."}
+ ],
+ "people": [
+  {"name": "Dmitri", "age": 31, "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 8, "would_share": 6, "overall": 6.5,
+   "best": "Threading the foot between a roof and a washing line, heel and toes both counting.",
+   "worst": "White outline does not mean safe: the same kind of landing cost nothing, three people, or most of the meter, and the farm drained me to zero while I stood still. I cannot master a rule I cannot see.",
+   "would_quit_at": "4:05, second loss in the farmland with no visible cause; would come back once for a clean run",
+   "says": "The foot is a real instrument, but tell me why eleven people woke up or I can't get better at it."},
+  {"name": "Sofia", "age": 13, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 8, "original": 9, "finished": 9, "would_share": 9, "overall": 8,
+   "best": "Getting caught: he freezes in the searchlights and the sign says 'Just a lighthouse.' And his house is bigger than the whole town.",
+   "worst": "The middle is step, step, step from the same camera, and I wanted to poke the cats and trams and see them do something.",
+   "would_quit_at": "never, but bored for a bit around 1:40",
+   "says": "I'd lose on purpose just to see what he pretends to be next."},
+  {"name": "Wei", "age": 40, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+   "best": "One idea carried all the way through: toe, scale reveal, failure as a joke, home reveal, Mum. Sleepers mumbling in Chinese, Cantonese, Amharic and Welsh is a detail other entries will not have.",
+   "worst": "Cause and effect goes missing in the last third, so the late losses feel arbitrary, and the view barely changes between about 0:20 and 4:30.",
+   "would_quit_at": "never",
+   "says": "Most contest games are a mechanic with a skin; this one has a director, though its rules still leak."},
+  {"name": "Fatima", "age": 58, "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 8, "would_share": 7, "overall": 7,
+   "best": "The mother in curlers with her arms crossed, and 'Dinner is in the oven.'",
+   "worst": "The little mouse said hold, but nothing told me I could move the foot while holding, so my first steps were luck. Later it said hold again for a sneeze and I did not know that was different.",
+   "would_quit_at": "2:05, after being sent back a second time, unless a grandchild was beside me",
+   "says": "I am that mother, and I would send this to my son without a word."},
+  {"name": "Noah", "age": 27, "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 5, "original": 8, "finished": 7, "would_share": 7, "overall": 6.5,
+   "best": "The three Zs are a lovely meter: they empty by shape and brightness, so I can read them without colour.",
+   "worst": "Safe is a white outline and unsafe is a slightly pinker white outline. To me that is one outline. The red roof tint is dark red on dark blue and often hidden behind the leg.",
+   "would_quit_at": "3:32, when it told me to hold and I lost anyway",
+   "says": "Gorgeous, but the one signal the whole game depends on is drawn in the one difference I can't see."}
+ ],
+ "live_view": [
+  {"name": "Dmitri", "fun_to_watch": 6, "understood": 6, "charm": 8, "overall": 6, "worst": "I see who is awake, but little of what changed in the game because of it."},
+  {"name": "Sofia", "fun_to_watch": 8, "understood": 7, "charm": 9, "overall": 8, "worst": "Half the animals are asleep in dark rooms, and the wall pictures are too tiny to see."},
+  {"name": "Wei", "fun_to_watch": 8, "understood": 7, "charm": 9, "overall": 8, "worst": "The speed tags (30x, 12x, 3x) are unexplained, and there is no sense of how far along the build is."},
+  {"name": "Fatima", "fun_to_watch": 7, "understood": 5, "charm": 9, "overall": 7, "worst": "I would think it was a children's cartoon; nothing says these animals are making a game. The giant on the roof has no head and I wondered why."},
+  {"name": "Noah", "fun_to_watch": 7, "understood": 5, "charm": 8, "overall": 6.5, "worst": "Small brown job labels on cream, dim rooms, and in the last two frames the sock covers half the house and its names."}
+ ],
+ "top_fixes": [
+  {"what": "Show what is waking people when the player is standing still. In the farmland the awake number climbs about three at a time after a clean landing until the player loses. Draw the culprit clearly (a bark ring, a shaking barn, an arrow to it) and show how to stop it, or cap the drain so it cannot finish the player on its own.", "where": "3:22 to 3:30 and 3:48 to 4:05, crossroads by the red barn and the grass after it; also 2:45 beside the clock tower", "why": "Two of our four losses came here after white-outline landings. All five called it unfair.", "severity": 3},
+  {"what": "Make safe and unsafe outlines differ by more than white against pale pink: change the line (solid against jagged or broken), thicken it, fill the foot, or put an exclamation mark on the thing being hit.", "where": "Every step; compare 0:32 and 0:37", "why": "Red-green colour-blind players get no warning, and others miss it on the bright pavement.", "severity": 3},
+  {"what": "Make the cost of a landing readable before letting go. A white outline sometimes woke nobody, sometimes three people, and once emptied more than half the meter in the car park. Show quiet ground (hay, grass) as visibly quieter and loud ground as louder.", "where": "Car park at 1:41 (small cost) against 2:12 (large cost), nearly the same spot", "why": "Without it careful play feels like luck and there is nothing to master.", "severity": 3},
+  {"what": "Teach the drag. The prompt shows only a mouse button and the word hold; add a short sideways slide of the mouse with the outline following it during the first step.", "where": "0:17 to 0:28", "why": "A beginner holds and lets go without ever aiming and thinks that is the game.", "severity": 2},
+  {"what": "Keep the whole outline on screen on long steps by tilting or pulling back the camera while the foot is up.", "where": "Long steps, for example 0:49, 0:53, 1:16 and 3:04", "why": "The toes fall below the bottom edge, so obstacles there cannot be seen before landing.", "severity": 2},
+  {"what": "Give the sneeze its own prompt, such as a pinched nose with a filling ring, and pause other waking while it is happening.", "where": "3:24 and 3:48", "why": "It uses the same word and mouse as walking, and it holds the player still exactly where the city is draining the meter.", "severity": 2},
+  {"what": "Break up the middle with one or two changes of view or a set piece using the clock tower, trams or canal, before the cottage.", "where": "About 1:00 to 4:30", "why": "The framing is the same for more than twenty steps, and the best camera work is saved for the last twenty seconds.", "severity": 2},
+  {"what": "Make Tell someone visibly do something, such as 'Copied' or a picture of the note.", "where": "Ending note, 5:09", "why": "The moment people most want to share gives no sign that the click worked.", "severity": 2}
+ ],
+ "bugs": [
+  "Tell someone: clicked once at 1077,593 on the ending note; nothing on screen changed for 2 seconds (0343.jpg, 0344.jpg). It may have copied something silently; the pictures cannot show that.",
+  "The awake total went down after a loss: 130 awake at 243.5 s just before 'Just a mountain' (0263.jpg), then 126 awake at 258 s on the next attempt (0284.jpg, 0285.jpg). After the earlier losses it only went up.",
+  "Outline and roof tint disagree: at about 269 s the outline is white while the house under the heel is tinted red (0308.jpg); similar at about 285 s by the cottage (0330.jpg).",
+  "A pale horizontal streak lies across the giant's jumper and neck in many frames, probably a cloud passing in front; it reads as a drawing fault (0036.jpg, 0052.jpg, 0260.jpg).",
+  "On the ending picture there is a hard vertical light and dark edge down Mum's nose and across her folded sleeve (0342.jpg)."
+ ]
+}

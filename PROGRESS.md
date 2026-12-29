@@ -51,3 +51,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 01:50 Pip paused (recipes written, not packed or wired: see list in studio log). .tmp/audio (17 MB scratch) is left alone: the safety guard asked for Aidan's OK to delete it. Resume Pip after Bramble or Otto ends
 - QUIET WINDOW: save frame-rate reading, trailer capture and final live view capture for ONE window after the 8 a.m. freeze (about 40 min). Tell the coordinator 15 minutes ahead with the length. Trailer capture steps the clock frame by frame, so only the frame-rate reading truly needs quiet
 - 01:55 Otto: loading survives lost files, 32 of 32 cases (notes/LOADING.md). Moss: snow and storm drawn. tools/publish.sh builds from the last commit in a clean copy, plays it, then fills docs/. Pip wiring sound for nights
+- 01:58 round 1 closed, 20 people: see tools/judge/panels/round1/summary.json. New from panel D: awake count fell from 130 to 126 after a loss (Bramble)
