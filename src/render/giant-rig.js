@@ -32,7 +32,7 @@ for (const [s, k] of [['L', 1], ['R', -1]]) {
   J['foot' + s] = m(an); J['ball' + s] = m([HIP_X, 4.2, BALL_Z]);
   J['cheek' + s] = m([9.5, 92.5, 9]);
   J['eye' + s] = m([7.5, 102.6, 12.6]); J['lidU' + s] = m([7.5, 102.6, 12.6]); J['lidD' + s] = m([7.5, 102.6, 12.6]);
-  J['browI' + s] = m([4.4, 111, 15.6]); J['browO' + s] = m([10.6, 110.8, 13]);
+  J['browI' + s] = m([4.4, 111, 14.4]); J['browO' + s] = m([10.6, 110.8, 11.6]);
   J['ear' + s] = m([15.4, 97, 0]);
   J['shoe' + s] = [0, 0, 0]; // sculpted at the origin, hung from the laces
 }

@@ -26,7 +26,7 @@ export function knitTexture(THREE, size = 512) {
 }
 
 const COMMON = /* glsl */`
-uniform float uTime, uHazeAmt, uRim, uFuzz, uPupil, uWide, uBlush, uTeeth, uTongue, uWet;
+uniform float uSnow, uTime, uHazeAmt, uRim, uFuzz, uPupil, uWide, uBlush, uTeeth, uTongue, uWet;
 uniform vec3 uMoonDir, uMoonCol, uFillDir, uFillCol, uHazeCol, uCity;
 uniform sampler2D uKnit;
 uniform vec3 uEyeC[2];
@@ -58,13 +58,15 @@ vec3 bumpBy(vec3 N, vec3 pos, vec2 gx, vec2 gy, vec2 slope) { // slope in height
 const FUZZ = /* glsl */`{ float nv = abs(dot(gN, normalize(vViewPosition))), fz = vnoise(vRest * vec3(7., 11., 7.)) * .5 + vnoise(vRest * 19.) * .35 + vnoise(vRest * 41.) * .15; if (nv > .66 || fz < .50 + .26 * nv || vM.w > .5) discard; }\n`;
 
 // kind: { color: glsl that sets diffuseColor/roughness helpers and `bump`, light: glsl that edits outgoingLight }
-export function dress(THREE, U, { color, light = '', rough = 0.9, side, defines = {}, name, shell = 0 }) {
+export function dress(THREE, U, { color, light = '', rough = 0.9, side, defines = {}, name, shell = 0, wind = '', snow = '' }) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: 0, side: side ?? THREE.FrontSide }); m.name = name;
   m.customProgramCacheKey = () => 'giant-' + name; m.defines = { ...m.defines, ...defines };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 k1, k2, mk; varying vec4 vK1, vK2, vM; varying vec3 vRest, vWp;`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uGust, uTime; attribute vec4 k1, k2, mk; varying vec4 vK1, vK2, vM; varying vec3 vRest, vWp;`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvK1 = k1 * vec4(2., 2., 100., 100.); vK2 = k2 * vec4(2., 2., 100., 100.); vM = mk; vRest = position; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;`);
+    if (wind) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nif (abs(uGust) > .004) { float w = ${wind}; transformed.x += uGust * w * (.9 + .55 * sin(uTime * 17. + position.y * .55 + position.z * .3)); transformed.y += abs(uGust) * w * .35 * sin(uTime * 23. + position.x * .5); }`);
+    if (snow) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nif (uSnow > .01) { vec3 sn = inverseTransformDirection(normalize(vNormal), viewMatrix); float k = smoothstep(.40, .74, sn.y + (vnoise(vRest * 1.3) - .5) * .7 + (vnoise(vRest * 5.) - .5) * .3) * uSnow * ${snow}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .70, .78), k * .92); }`);
     if (shell) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normal * ${shell.toFixed(3)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON)
       .replace('#include <color_fragment>', `float gAO = vM.x, gSheen = 0., gSSS = 0., gRimK = 1.; vec3 gScat = vec3(0.); vec2 bSlope = vec2(0.), bGx = vec2(0.), bGy = vec2(0.); vec3 gN = normalize(vNormal);\n${shell ? FUZZ : ''}${color}${shell ? 'bSlope *= 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.4))) , .1) * .95; gSheen = .5; gAO = 1.; gRimK = .22;' : ''}`)
@@ -76,9 +78,9 @@ export function dress(THREE, U, { color, light = '', rough = 0.9, side, defines 
         float wrap = saturate(dot(Nw, uFillDir) * .62 + .38);
         outgoingLight += alb * uFillCol * wrap * wrap * gAO + alb * uFillCol * gScat * saturate(dot(Nw, uFillDir) * .5 + .62) * (1. - wrap) * gAO;
         outgoingLight += alb * uCity * saturate(.45 - .75 * Nw.y) * (.78 * exp(-max(vWp.y, 0.) * .026) + .30) * mix(.35, 1., gAO);
-        float back = saturate(dot(Nw, uMoonDir) * .75 + .42), edge = fres * back;
+        float back = saturate(dot(Nw, uMoonDir) * .75 + .42), edge = fres * back * mix(.16, 1., smoothstep(-.25, .65, dot(-Vw, uMoonDir))); // a rim needs the moon behind him, not behind us
         outgoingLight += uMoonCol * uRim * edge * gRimK * mix(alb, vec3(1.), .42) * mix(.35, 1., gAO);
-        outgoingLight += uMoonCol * alb * gSheen * pow(1. - ndv, 2.) * (.10 + .35 * back);
+        outgoingLight += uMoonCol * alb * gSheen * pow(1. - ndv, 2.) * (.10 + .35 * back) * mix(.35, 1., smoothstep(-.25, .65, dot(-Vw, uMoonDir)));
         ${light}
         float hz = smoothstep(38., 128., vWp.y) * uHazeAmt; outgoingLight = mix(outgoingLight, uHazeCol * (1. + .5 * edge), hz);
       }
@@ -92,7 +94,7 @@ export const KNIT_JUMPER = /* glsl */`
   float cuff = smoothstep(28.4, 29.2, vK2.z) * slv, hem = (1. - smoothstep(47.6, 48.6, vK1.z)) * (1. - slv), rib = max(max(cuff, hem), col);
   Yarn t = yarn(vK1.xyz, STW, 1.75), a = yarn(vK2.xyz, 24., 1.75), y = t; if (slv > .5) y = a;
   float n = vnoise(vRest * .35) * .6 + vnoise(vRest * 1.3) * .4;
-  vec3 base = mix(vec3(.690,.272,.018), vec3(.830,.385,.042), n); vec2 sl = y.slope * .60; float h = y.h, dark = 1.;
+  vec3 base = mix(vec3(.620,.236,.016), vec3(.750,.335,.036), n); vec2 sl = y.slope * .60; float h = y.h, dark = 1.;
   // ribbing
   float rp = cos(y.uv.x * 3.14159); if (rib > 0.) { sl.x += -sin(y.uv.x * 3.14159) * 1.25 * rib; dark *= mix(1., .52 + .48 * smoothstep(-.9, .5, rp), rib); }
   // cables down the front: a fat one in the middle, thin ones beside it
@@ -144,7 +146,7 @@ export const SKIN_LIGHT = /* glsl */`
 
 export const HAIR = /* glsl */`{
   vec2 cs = normalize(vK1.xy + 1e-4); float brow = step(.9, vM.w), nest = step(.3, vM.w) * (1. - brow); vec3 q = vec3(cs, vK1.z * .05);
-  float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = .5 + ((s1 - .5) * .10 + (mix(s2, .5, far * .5) - .5) * .30 + (mix(s3, .5, far) - .5) * .55) * .75;
+  float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = .5 + ((mix(s2, .5, far * .5) - .5) * .16 + (mix(s3, .5, far) - .5) * .42) * .75;
   vec3 base = mix(vec3(.190,.076,.030), vec3(.390,.172,.068), saturate(.5 + (st - .5) * .42 + (vM.z - .5) * .30)); base = mix(base, vec3(.50,.255,.115), vM.y * vM.y * .55); base = mix(base, base * .72, brow);
   base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.92, 1.05, smoothstep(.22, .75, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st); }`;
 export const HAIR_LIGHT = /* glsl */`outgoingLight += alb * uFillCol * .55 * pow(saturate(Nw.y * .6 + .4), 2.) * gAO * mix(.5, 1.3, gHairS);`;

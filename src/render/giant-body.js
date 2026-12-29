@@ -159,7 +159,8 @@ export class Body {
     const breathe = Math.sin(t * 1.9) * goal.breath; const crouch = s.crouch.to(goal.crouch + (fx.land < .5 && !up ? (1.5 + 5 * fx.loud) * Math.sin(Math.min(1, fx.land / .5) * Math.PI) : 0), 11, .62, dt, snap);
     let py = 46.2 + 4.6 * s.rise.x - crouch + breathe * .25; // then as low as the legs need
     for (let i = 0; i < 2; i++) { const f = this.foot[i], hx = v[0].x + cy * HIP_X * (i ? -1 : 1), hz = v[0].z - sy * HIP_X * (i ? -1 : 1), ax = f.x - Math.sin(f.yaw) * SOLE_Z, az = f.z - Math.cos(f.yaw) * SOLE_Z, h = Math.hypot(ax - hx, az - hz), R = LEG * 1.0; const ay = f.y + ANKLE_H + (f.a ? 0 : 5); const lim = ay + Math.sqrt(Math.max(R * R - h * h, 60)); py = Math.min(py, lim); }
-    py = Math.max(py, 21); this.pel.to(v[0].x, py, v[0].z, up ? 6.2 : 7.4, .86, dt, snap, P.pelvis);
+    if (up) { const ax = M.x - Math.sin(M.yaw) * SOLE_Z - v[0].x, az = M.z - Math.cos(M.yaw) * SOLE_Z - v[0].z; py = Math.max(py, Math.min(44, M.y + ANKLE_H + 17 * (1 - ss(12, 34, Math.hypot(ax, az))))); } // room for the foot to pass under
+    py = Math.max(py, 21); { const a = this.pel.a, wx = up ? 7.8 : 7.4; P.pelvis.set(a[0].to(v[0].x, wx, .86, dt, snap), a[1].to(py, up ? 10 : 7.6, .84, dt, snap), a[2].to(v[0].z, wx, .86, dt, snap)); }
     const roll = s.proll.to(up ? side * .13 * airK : 0, 8, .6, dt, snap), pyaw = s.pyaw.to(hipYaw + clamp(((this.foot[1].z - this.foot[0].z)) * .008, -.32, .32), 7, .7, dt, snap);
     this.euler(Q.pelvis, s.ppitch.to(.06 + goal.hunch * .25, 8, .7, dt, snap), pyaw, -roll);
     // spine is a soft S: chest leans back over the weight, head levels itself
@@ -213,7 +214,7 @@ export class Body {
       this.euler(Q['ball' + S_], (f.a ? toeA : 0) - Math.max(0, f.wig.x) * .55, yaw, 0); const an = P['ank' + S_].set(0, ANKLE_H, -BALL_Z).applyQuaternion(Qf).add(B); P['foot' + S_].copy(an); B.y += 4.2; // ball joint sits a little above the sole
       const d = v[8].subVectors(an, hip); let L = d.length(), str = 1; const da = LEG * .925, ds = LEG * .07, Ls = L > da ? da + ds * (1 - Math.exp(-(L - da) / ds)) : L; str = L / Ls; // eases into full stretch, so the knee never snaps
       f.need = !f.a ? ss(LEG * .955, LEG * 1.12, L) * .75 + (f.need || 0) * 0 : 0; d.divideScalar(L); const l1 = THIGH * str, l2 = SHIN * str, La = L;
-      const ca = clamp((l1 * l1 + La * La - l2 * l2) / (2 * l1 * La), -1, 1), ky = lerp(hipYaw, yaw, .5) + k * .16; const po = v[6].crossVectors(d, v[7].set(Math.cos(ky), 0, -Math.sin(ky))).normalize(); // the knee side comes from the leg itself: continuous at any angle
+      const ca = clamp((l1 * l1 + La * La - l2 * l2) / (2 * l1 * La), -1, 1), ky = lerp(hipYaw, yaw, .5) + k * .16; const near = Math.max(0, 24 - L) * 1.6; v[13].copy(d).multiplyScalar(L); v[13].y -= near; const po = v[6].crossVectors(v[13], v[7].set(Math.cos(ky), 0, -Math.sin(ky))).normalize(); po.addScaledVector(d, -po.dot(d)).normalize(); // the knee side comes from the leg itself, steadied when hip and ankle nearly meet
       const K = P['shin' + S_].copy(hip).addScaledVector(d, ca * l1).addScaledVector(po, Math.sqrt(Math.max(0, 1 - ca * ca)) * l1); P['knee' + S_].copy(K);
       const frame = (out, from, to) => { const y = v[9].subVectors(from, to).normalize(), x = v[10].crossVectors(y, po).normalize(), z = v[11].crossVectors(x, y); return out.setFromRotationMatrix(this.m.makeBasis(x, y, z)); };
       const Qt = frame(Q['thigh' + S_], hip, K), Qs = frame(Q['shin' + S_], K, an); Q['hip' + S_].copy(Q.pelvis).slerp(Qt, .5); Q['knee' + S_].copy(Qt).slerp(Qs, .5); Q['ank' + S_].copy(Qs).slerp(Qf, .5);

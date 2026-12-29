@@ -100,11 +100,10 @@ function headD(p) {
   d = smin(d, ellipsoid(q, [7.7, 96.2, 14.0], [3.6, 0.8, 1.7]), 2.2);        // tired bags
   d = smin(d, ellipsoid(p, [0, 96.4, 19.4], [6.3, 5.6, 5.8]), 1.5);           // THE nose
   d = smin(d, ellipsoid(p, [0, 101.6, 15.2], [2.3, 4.6, 2.6]), 2.4);          // bridge
-  for (const s of [1]) d = smax(d, -ellipsoid(q, [2.6, 91.9, 19.2], [1.15, 1.0, 1.4]), 0.8); // nostrils
   // ears
-  const e = sub(q, [17.2, 97.2, -0.6]), ex = e[0] * 0.86 + e[2] * 0.5, ez = -e[0] * 0.5 + e[2] * 0.86; // turned to face forward
-  let ear = ellipsoid([ex, e[1], ez], [1.4, 0.4, 0], [4.6, 5.6, 1.9]);
-  ear = smax(ear, -ellipsoid([ex, e[1], ez], [1.9, 0.5, 1.5], [3.1, 4.0, 1.75]), 0.8);
+  const e = sub(q, [17.0, 97.2, -0.4]), ex = e[0] * 0.80 - e[2] * 0.60, ez = e[0] * 0.60 + e[2] * 0.80; // turned forward and out, so it reads from the front and from the side
+  let ear = ellipsoid([ex, e[1], ez], [1.9, 0.4, 0], [4.5, 5.6, 1.8]);
+  ear = smax(ear, -ellipsoid([ex, e[1], ez], [2.2, 0.7, 1.7], [3.0, 3.9, 1.9]), 0.7); ear = smin(ear, ellipsoid([ex, e[1], ez], [0.9, -0.2, 0.5], [1.1, 1.7, 0.9]), 0.7);
   d = smin(d, ear, 1.6);
   d = smin(d, cone(p, [0, 88, 1], [0, 76, 1], 9.4, 9.4), 3);
   return d;
@@ -150,29 +149,31 @@ const CL = (() => {
   const C = [0, 105.0, -1.6], E = [18.6, 17.2, 17.4], part = norm([0.42, 1, 0.10]);
   const lineY = a => { const f = Math.abs(a); return mix(mix(113.6, 104.2, sstep(0.75, 1.35, f)), 95.5, sstep(1.7, 2.5, f)); };
   const lock = (az, t0, r0, r1, off, flick, side, wave, tag, extra = 0) => { // az: 0 = face, + = giant's left
-    const y = (lineY(az) + extra - C[1]) / E[1], h = Math.sqrt(1 - y * y), end = [Math.sin(az) * h, y, Math.cos(az) * h], n = 11, pts = [], rs = [];
+    const y = (lineY(az) + extra - C[1]) / E[1], h = Math.sqrt(1 - y * y), end = [Math.sin(az) * h, y, Math.cos(az) * h], n = 15, pts = [], rs = [];
     const om = Math.acos(clamp(dot(part, end), -1, 1)), sl = t => { const a = Math.sin((1 - t) * om) / Math.sin(om), b = Math.sin(t * om) / Math.sin(om); return [0, 1, 2].map(k => part[k] * a + end[k] * b); };
     for (let i = 0; i <= n; i++) { const k = i / n, t = mix(t0, 1, k), u = sl(t), v = sl(Math.min(t + 0.02, 1.02)), dir = norm(sub(v, u)), lat = norm(cross(u, dir)); const lift = off + 1.4 * Math.sin(k * Math.PI) + flick * k ** 4, w = wave * Math.sin(k * 3.6) + side * k * k;
       pts.push([0, 1, 2].map(q => C[q] + u[q] * (E[q] + lift) + lat[q] * w)); rs.push(r0 * (0.55 + 0.45 * sstep(0, 0.35, k)) * (1 - sstep(0.5, 1.02, k)) + r1 * sstep(0.5, 1.02, k)); }
     push(pts, rs, tag); };
   const R = rng(23), J2 = s => (R() - 0.5) * 2 * s;
   // under layer, close and full
-  for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.2, 0.8, -1.6, f ? 0.0 : 1.6 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(1.0) + (i % 2 ? 1.0 : -0.8) : J2(1.6)); }
+  for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.4, 0.8, -1.9, f ? 0.0 : 1.4 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(0.8) - 1.2 : J2(1.2) - 2.6); }
   // top layer, bolder, with opinions
-  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 0.6, 0.4, Math.abs(az) < 0.9 ? 0.3 : fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', az > -1 && az < 0.2 ? ex - 2.2 : ex);
+  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.14, 5.6, 4.4, 1, 1]]) lock(az, t0, r, 0.6, 0.4, Math.abs(az) < 0.9 ? 0.3 : fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', az > -1 && az < 0.2 ? ex - 2.2 : ex);
   // the cowlick
   cl([9, 117, -3], [11, 127, -3], [9.5, 135, -1], [16.0, 134.6, 1.5], 3.9, 0.9, 'tuft'); cl([7, 117, -6], [6, 126, -8], [3, 131.5, -8], [-2.2, 130.0, -7], 3.9, 0.9, 'tuft');
   return L;
 })();
+const chainS = (p, pts, rs) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const e = cone(p, pts[i], pts[i + 1], rs[i], rs[i + 1]); d = smin(d, e, 0.9); } return d + 0.12; };
 const nestF = p => { const q = sub(p, NEST), h = dot(q, NEST_N), r = sub(q, mul(NEST_N, h)), a = Math.atan2(r[0], r[2]), R = len(r); return { h, R, a }; };
 function nestD(p) { const { h, R, a } = nestF(p); if (Math.abs(h) > 6 || R > 13) return 4; const t = Math.atan2(h - 0.6, R - 7.0); return Math.hypot(R - 7.0 - 0.35 * Math.sin(a * 3 + 1), (h - 0.6 - 0.3 * Math.sin(a * 2)) * 0.95) - 2.5 - 0.34 * Math.sin(t * 5 + a * 9); }
 function hairD(p) {
-  let d = ellipsoid(p, [0, 105.2, -1.7], [18.4, 17.0, 17.2]);
-  d = smax(d, -dot(sub(p, [0, 116.5, 12.5]), [0, 0.70, -0.71]), 1.6);
+  const hl = dot(sub(p, [0, 115.6, 12.0]), [0, 0.70, -0.71]) - 0.35 * Math.sin(p[0] * 0.5 + p[2] * 0.45);
+  let k = ellipsoid(p, [0, 104, 0], [15.4, 14.6, 14.4]); k = smin(k, ellipsoid(p, [0, 94.8, 2.4], [15.3, 11.6, 13.4]), 9); k = smin(k, ellipsoid(mir(p), [9.3, 94.0, 9.0], [7.5, 6.3, 6.9]), 5.5); k = smin(k, cone(p, [0, 88, 1], [0, 76, 1], 9.4, 9.4), 3); // the bare skull, no ears
+  let d = Math.max(k - mix(-1.7, 2.5, sstep(-2.2, 4.6, hl)), -hl - 3.4); d = smin(d, ellipsoid(p, [0, 105.6, -1.8], [18.0, 16.4, 16.8]) + 9 * sstep(11, 3, hl), 1.5);
   for (const c of CL) {
     let m = 0; for (let k = 0; k < 3; k++) { const e = Math.max(c.lo[k] - p[k], p[k] - c.hi[k], 0); m += e * e; }
     if (m > 9 && m > (d + 1.2) * (d + 1.2) && d > -1) continue;
-    d = smin(d, chain(p, c.pts, c.rs), 1.25);
+    d = smin(d, chainS(p, c.pts, c.rs), 1.5);
   }
   const f = nestF(p); if (f.R < 13 && Math.abs(f.h) < 9) { d = smax(d, -ellipsoid([f.R, f.h - 2.6, 0], [0, 0, 0], [6.4, 4.2, 6.4]), 1.0); d = smin(d, nestD(p), 0.8); }
   return d;
@@ -183,7 +184,7 @@ function hairFlow(p) { // which lock are we on, and where along it
   return best > 2.5 ? { k: [p[0] / 18, p[2] / 18, p[1] * 0.2], tint: 0.3, tip: 0.1, id: '' } : o;
 }
 // BROWS: fat woolly caterpillars
-const browPts = (() => bez([3.1, 109.9, 17.4], [5.2, 112.0, 17.6], [8.6, 112.0, 16.6], [12.2, 109.6, 13.8], 8))();
+const browPts = (() => bez([3.1, 109.9, 16.2], [5.2, 112.0, 16.4], [8.6, 112.0, 15.2], [12.0, 109.6, 11.8], 8))();
 const browD = p => chain(mir(p), browPts, browPts.map((_, i) => 1.62 * Math.sin((i + 1.6) / 10.4 * Math.PI) ** 0.6 + 0.12 * (i % 2)));
 // LIDS: half shells that roll around the eyeball
 const lidD = (p, up) => { const q = sub(mir(p), EYE), r = len(q), o = Math.abs(r - EYE_R * 1.085) - 0.26; return smax(o - 0.12, up ? -q[1] : q[1], 0.5); };
@@ -303,7 +304,7 @@ function build(lod) {
       for (let i = 0; i <= NP; i++) { const a = i / NP * Math.PI / 2 * 0.985; prof.push([Math.sin(a) * Ro, Math.cos(a) * Ro, Math.sin(a), Math.cos(a)]); } for (const b of [45, 90, 135]) { const t = b / 180 * Math.PI; prof.push([rm + Math.cos(t) * th, -Math.sin(t) * th, Math.cos(t), -Math.sin(t)]); } prof.push([Ri, 0.1, -1, 0], [Math.sin(1.2) * Ri, Math.cos(1.2) * Ri, -0.93, -0.36]);
       for (const k of [1, -1]) { const pos = [], nor = [], idx = [], f = up ? 1 : -1; for (const [r, h, nr, nh] of prof) for (let a = 0; a < NA; a++) { const c = Math.cos(a / NA * TAU), s = Math.sin(a / NA * TAU); pos.push(EYE[0] * k + c * r, EYE[1] + h * f, EYE[2] + s * r); nor.push(c * nr, nh * f, s * nr); }
         for (let i = 0; i < prof.length - 1; i++) for (let a = 0; a < NA; a++) { const A0 = i * NA + a, B0 = i * NA + (a + 1) % NA, C = A0 + NA, D = B0 + NA; if (f > 0) idx.push(A0, B0, D, A0, D, C); else idx.push(A0, D, B0, A0, C, D); }
-        finish('skin', { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) }, (p, n) => { const h = (p[1] - EYE[1]) * f; return { w: W((up ? 'lidU' : 'lidD') + (k > 0 ? 'L' : 'R'), 1), m: [0.86 + 0.14 * sstep(0, 2.5, h), up ? 0.40 : 0.5, 0.1, h < 0.2 ? 1 : 0.5 * sstep(1.6, 0.2, h) * (up ? 1 : 0.6)] }; }); } }
+        finish('skin', { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) }, (p, n) => { const h = (p[1] - EYE[1]) * f; return { w: W((up ? 'lidU' : 'lidD') + (k > 0 ? 'L' : 'R'), 1), m: [0.86 + 0.14 * sstep(0, 2.5, h), up ? 0.40 : 0.5, 0.1, (h < 0.2 ? 1 : 0.5 * sstep(1.6, 0.2, h) * (up ? 1 : 0.6)) * sstep(0.8, 2.2, p[2] - EYE[2] - 0.22 * (Math.abs(p[0]) - EYE[0]))] }; }); } }
   }
   if (want('hair')) {
     finish('hair', sculpt('hair', hairD, [-28, 82, -29], [28, 141, 27], 0.74, T.hair, null, 0.45), (p, n) => { const f = hairFlow(p); return { w: hairW(p, f), k1: [...f.k, 0], m: [ao(p, n, q => Math.min(hairD(q), headD(q))), f.tip, f.tint, f.id === 'nest' ? 0.4 : 0] }; });
