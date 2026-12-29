@@ -54,3 +54,5 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 01:58 round 1 closed, 20 people: see tools/judge/panels/round1/summary.json. New from panel D: awake count fell from 130 to 126 after a loss (Bramble)
 - 02:10 PUBLISHED second build (commit 3b3bbb7), played from the live address on both shapes
 - 02:10 truth rerun, 2360 landings a night: quiet lies night 1: 5 samples, night 2: 1, night 3: 0, all from power lines. Bramble fixing. Do NOT claim zero until rerun. Round 2 starts from the commit that passes
+- fix list: returning hand overlapped by a speech bubble on phones (Juno doing)
+- 01:58 bubbles no longer cover the hand (dev/bubbles.mjs). Earlier times in this file after 00:50 were estimates, git times are right
