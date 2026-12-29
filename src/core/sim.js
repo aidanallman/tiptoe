@@ -257,7 +257,8 @@ export function createSim(map, opts = {}) {
   function air(dt, pressing) {
     const f = state.feet[state.active]; state.airT += dt; liftT += dt;
     state.wobble = smooth((state.airT - T.wobbleFrom) / (T.wobbleTo - T.wobbleFrom));
-    if (state.airT > T.wobbleTo && !state.slipping) { state.slipping = true; emit('slip', { foot: state.active, x: f.x, z: f.z }); }
+    if (state.airT > T.wobbleTo && !state.slipping && pressing) {      // letting go in time is letting go in time
+      state.slipping = true; emit('slip', { foot: state.active, x: f.x, z: f.z }); }
     if (!tottered && state.wobble > 0.3) { tottered = true; emit('totter', { foot: state.active, x: f.x, z: f.z }); }
     state.held = pressing && !state.slipping; if (f.y >= T.arm) armed = true; if (f.y >= T.hover - 2.5) peaked = true;
     back = !armed && (back || !pressing); state.twitch = back;                             // let go too soon: the foot thinks better of it and settles where it was
