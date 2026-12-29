@@ -12,3 +12,4 @@ Deadline: 1 p.m. US Central, Tue Dec 29 2026. Read notes/DESIGN.md first.
 ## Log
 - 21:45 studio opened, design and contract written, team started
 - 21:50 slowed to three agents because the Mac was overloaded
+- 21:50 node_modules, .tmp and deliverables/work moved to ~/.tiptoe-build and linked, because the Desktop syncs to iCloud
