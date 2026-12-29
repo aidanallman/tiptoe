@@ -296,7 +296,7 @@ export function createSim(map, opts = {}) {
       for (const o of trams) if (o !== t && map.trams[o.i].rail === m.rail) { let d = o.s - t.s; if (d < 0) d += r.L; d -= m.len + 3; if (d < gap) { gap = d; byFoot = false; } }
       const want = gap < 1.5 ? 0 : Math.min(m.speed, Math.max(0, (gap - 1.5) * 1.5));
       t.v += clamp(want - t.v, -60 * dt, 7 * dt); t.braking = want < m.speed * 0.6; t.s += t.v * dt; if (t.s >= r.L) t.s -= r.L;
-      if (byFoot && t.v < 0.5) { t.wait += dt; if (t.wait > 4.5 && t.dings < 2) { t.wait = 0.01; t.dings++; emit('tramBell', { id: t.id, x: t.x, z: t.z }); if (state.phase === 'play') makeNoise(3.5, t.x, t.z, 'tram'); } } else if (!byFoot) t.wait = t.dings = 0;
+      if (byFoot && t.v < 0.5) { t.wait += dt; if (t.wait > 4.5 && t.dings < 2 && !state.falling) { t.wait = 0.01; t.dings++; emit('tramBell', { id: t.id, x: t.x, z: t.z }); if (state.phase === 'play') makeNoise(3.5, t.x, t.z, 'tram'); } } else if (!byFoot) t.wait = t.dings = 0;
     }
     placeTrams();
   }
@@ -316,7 +316,8 @@ export function createSim(map, opts = {}) {
       if (d > 16) g.barks = 0; const cross = d < 11 && g.barks < 3;               // three barks, then he has made his point
       g.alert = clamp(g.alert + (cross ? 0.17 : -0.3) * dt, 0, 1);
       if (g.alert > 0.4 && g.lvl < 1) { g.lvl = 1; emit('dog', { id: g.id, level: 1, x: g.x, z: g.z }); } else if (g.alert < 0.3) g.lvl = 0;
-      if (g.alert >= 1) { g.alert = 0.5; g.lvl = 2; g.barks++; state.stats.dogs++; emit('dog', { id: g.id, level: 2, x: g.x, z: g.z }); makeNoise(6, g.x, g.z, 'dog'); }
+      if (g.alert >= 1 && !state.falling) {              // even a dog holds his breath while the foot is coming down
+        g.alert = 0.5; g.lvl = 2; g.barks++; state.stats.dogs++; emit('dog', { id: g.id, level: 2, x: g.x, z: g.z }); makeNoise(6, g.x, g.z, 'dog'); }
     }
   }
   const CLOCK0 = 9, clockLevel = (t) => { const c = map.clock; if (!c || t < CLOCK0) return 0; const span = c.strikes * c.beat, k = (t - CLOCK0) % (span + c.every); return k < span + 0.3 ? Math.min(1, k * 6) : Math.max(0, 1 - (k - span - 0.3) * 2); };
