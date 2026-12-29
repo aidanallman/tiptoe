@@ -6,7 +6,7 @@ import { rng } from '../../map/geom.js';
 const L = { PLASTER: 0, STONE: 2, BOARD: 3, THATCH: 6, FLAG: 8, CLOTH: 11, GRASS: 10 };
 export function createHome(U, scene, map, matTex) {
   const h = map.home, X = h.doorX, Z = h.doorZ, dw = h.doorW, dh = h.doorH, W = h.w, D = h.d, R = rng(12), root = new THREE.Group(); root.position.set(X, 0, Z); root.rotation.y = Math.PI; scene.add(root);
-  const lamp = { value: 0 }, porch = { value: 1 }, warm = { value: new THREE.Vector4(-dw / 2 - 17, 92, 16, 1) };
+  const lamp = { value: 0 }, porch = { value: 1 }, warm = { value: new THREE.Vector4(-dw / 2 - 17, 100, 9.5, 1) };
   // front of the house is +z in here, the world turns it round to face the garden
   const mat = surface(U, { name: 'home', uniforms: { tMat: { value: matTex }, hLamp: lamp, hPorch: porch, hP: warm }, vDecl: 'attribute vec4 aC, aG; varying vec4 vC, vG; varying vec3 vL, vN2;', vMain: 'vC = aC; vG = aG; vL = position; vN2 = normal;',
     fDecl: `precision highp sampler2DArray; uniform sampler2DArray tMat; uniform float hLamp, hPorch; uniform vec4 hP; varying vec4 vC, vG; varying vec3 vL, vN2; ${HASH}`,
@@ -49,7 +49,7 @@ export function createHome(U, scene, map, matTex) {
   // chimneys
   for (const [x, z, y] of [[-hw + 22, -D / 2, 232], [hw - 30, -D / 2 - 14, 218]]) { ink('#8a4f3c', 1); k.box(24, y - 120, 20, x, 120, z); ink('#a89f8c', L.STONE); k.box(29, 6, 25, x, y - 9, z); ink('#a35a3c', L.PLASTER); for (const e of [-6, 6]) k.at(x + e, y, z).lathe([[4, 0], [3.2, 12], [4.2, 13], [3.4, 13], [3.2, 6]], 10).up(); }
   // porch lantern, mat, step, pots, boots, milk
-  ink('#2a363a', L.PLASTER, .6); const lx = -dw / 2 - 17; k.box(2, 3, 14, lx, 104, 8); k.at(lx, 82, 16); k.lathe([[3, 21], [7.5, 17], [6.5, 16], [.5, 21]], 6); k.lathe([[5.2, -1], [5.8, 1], [4.4, 1.5]], 6); ink('#ffd9a0', L.PLASTER, .3, 1); k.lathe([[4.2, 1.5], [6, 16]], 6); k.up();
+  ink('#2a363a', L.PLASTER, .6); const lx = -dw / 2 - 17; k.box(2, 3, 10, lx, 112, 5); k.at(lx, 90, 9.5); /* high and close to the wall, clear of his nose from the side */ k.lathe([[3, 21], [7.5, 17], [6.5, 16], [.5, 21]], 6); k.lathe([[5.2, -1], [5.8, 1], [4.4, 1.5]], 6); ink('#ffd9a0', L.PLASTER, .3, 1); k.lathe([[4.2, 1.5], [6, 16]], 6); k.up();
   ink('#7e8078', L.FLAG); k.box(dw + 34, 2.4, 21, 0, 0, 12); ink('#6e5436', L.CLOTH); k.box(44, 1.3, 15, 0, 2.4, 13); ink('#4a3826', L.CLOTH); k.box(39, .25, 11, 0, 3.7, 13);
   // one leaf: two halves folded along the rib, tip drooping. One rose: three rounds of cupped petals about a bud. Both grow along local +z, face up.
   const frond = (col, l) => { ink(col, L.GRASS, .28); const w = l * .34, m = [0, l * .10, l * .5], t = [0, -l * .12, l], o = [0, 0, 0]; for (const s of [1, -1]) { const e = [s * w, l * .22, l * .48]; s > 0 ? k.quad(o, m, t, e) : k.quad(o, e, t, m); } };
@@ -87,5 +87,5 @@ export function createHome(U, scene, map, matTex) {
   hall.material.name = 'hall'; root.add(hall);
   root.updateMatrixWorld(true); let door = 0;
   // the door opens into the hall, away from his nose
-  return { root, body, setDoor(v) { door = v; hinge.rotation.y = v * 1.7; }, get door() { return door; }, setLamp(v) { lamp.value = v; }, setPorch(v) { porch.value = v; }, tris: k.tris + d.tris, lamps: [{ x: X - lx, z: Z - 16, h: 4, r: 78, k: 1.5 }] };
+  return { root, body, setDoor(v) { door = v; hinge.rotation.y = v * 1.7; }, get door() { return door; }, setLamp(v) { lamp.value = v; }, setPorch(v) { porch.value = v; }, tris: k.tris + d.tris, lamps: [{ x: X - lx, z: Z - 9.5, h: 4, r: 78, k: 1.5 }] };
 }
