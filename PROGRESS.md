@@ -38,3 +38,5 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 00:37 control panel kite (early build, not told): overall 6 6 5 6 7, average 6.0, and it called the grey city plain boxes. Compare with panel C (same people, current build)
 - 00:45 panel C (current build): 8 7 6 7 8, average 7.2 against 6.0 from the same five people on the early build
 - 00:50 Moss fourth shift: noise ring, silent prize, dawn through the night, judge bugs. Tuck next: twitch, totter, hair seam. Then Fig.
+- 00:55 Bramble third shift done (noise ring numbers, fair stumbles, no lazy clicking, touch drag, dogs). Fig second shift: Mum's first note, reward for silence, share answer, secret ending, forecast, still picture while loading
+- PLAN "Every night is different": night 1 clear, night 2 snow (quiet, slippery, footprints stay), night 3 storm (thunder covers noise). Bramble owns state.night, ?night=n and rules; Moss weather; Pip sound; Fig note and names
