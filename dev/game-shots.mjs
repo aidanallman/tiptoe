@@ -1,0 +1,8 @@
+// The real page, stepped by hand: node dev/game-shots.mjs <outdir> [--mobile] [--q=low]
+import { chromium } from 'playwright-core'; import { lock, unlock } from '../tools/browser-lock.mjs';
+const a = process.argv.slice(2), out = a[0], mobile = a.includes('--mobile'), Q = (a.find(x => x.startsWith('--q=')) || (mobile ? '--q=low' : '--q=high')).slice(4);
+await lock(); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+try { const c = await b.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile }), p = await c.newPage(); let n = 0; p.on('console', m => { if (['error', 'warning'].includes(m.type()) && n++ < 12) console.log('[' + m.type() + ']', m.text().slice(0, 900)); }); p.on('pageerror', e => console.log('[pageerror]', e.message));
+  await p.goto('http://127.0.0.1:5220/index.html?harness=1&q=' + Q); await p.waitForFunction('window.__tiptoe?.ready', null, { timeout: 120000 }); const T = '__tiptoe', shot = async (k, js) => { console.log(k, JSON.stringify(await p.evaluate(`(() => { ${js}; return ${T}.info(); })()`))); await p.screenshot({ path: out + '/g-' + k + (mobile ? '-m' : '') + '.png' }); };
+  await shot('title', `${T}.step(2.6)`); await shot('title2', `${T}.step(2.6)`); await shot('title3', `${T}.step(4)`); if (a.includes('--title')) { await b.close(); unlock(); process.exit(0); } await shot('play', `${T}.start(); ${T}.step(3)`); await shot('held', `${T}.sim.setHeld(true); ${T}.step(1.2)`); await shot('land', `${T}.sim.setHeld(false); ${T}.step(1.9)`);
+} finally { await b.close(); unlock(); }

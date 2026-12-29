@@ -54,11 +54,11 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
   if (mistK > 0. && py < 16.) {
-    const float HH = 2.3; float ea = exp(-py / HH), eb = exp(-min(cy, 60.) / HH), dy = cy - py; float seg = abs(dy) < .05 ? ea * dist : HH * (ea - eb) / dy * dist; seg = clamp(seg, 0., 60.);
+    const float HH = 2.3; float ea = exp(-py / HH), eb = exp(-min(cy, 60.) / HH), dy = cy - py; float seg = abs(dy) < .05 ? ea * dist : HH * (ea - eb) / dy * dist; seg = clamp(seg, 0., 34.);
     float back = min(dist * .5, 3. + 9. * (1. - saturate(rd.y * -2.))); vec3 A = P - rd * back * .3, B = P - rd * back; vec2 w1 = vec2(wT * .30, wT * .11), w2 = vec2(-wT * .17, wT * .22);
     float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .70 + texture2D(wNoise, (B.xz + w2) * .037).r * .42;
     float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.40, 1.02, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .42) + .05 * min(mA, 1.);
-    float t = exp(-seg * dens * .105 * wMistAmt * mistK);
+    float t = exp(-seg * dens * .105 * wMistAmt * mistK * mix(.42, 1., smoothstep(7., 34., cy)));
     vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5 + vec3(1., .54, .19) * (wRing(A.xz) * 1.5 + wv.x * 2.2 + wv.y * .42)) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
     col = mix(cool + warm * .55, col, max(t, .10));
   }
@@ -74,6 +74,7 @@ export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
     prev?.call(this, s, r); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwVP = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;\n' + AIR).replace('#include <fog_fragment>', `
+      { float hot = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); gl_FragColor.rgb *= hot > .62 ? (.62 + (hot - .62) / (1. + (hot - .62) * 1.5)) / hot : 1.; }
       ${lit ? `{ vec3 wn = inverseTransformDirection(normal, viewMatrix); gl_FragColor.rgb += diffuseColor.rgb * wLocal(wVP, wn) * ${lamp.toFixed(2)}; }` : ''}
       gl_FragColor.rgb = min(max(wAir(max(gl_FragColor.rgb, vec3(0.)), wVP, ${mist.toFixed(2)}), vec3(0.)), vec3(60.));`);
   };
@@ -85,11 +86,11 @@ uniform sampler2D wFoot; uniform vec4 wDrop, wDropB, wHits[6];
 // The landing mark: the giant's own moon shadow, edged with light, laid over whatever is below it.
 float wFootD(vec2 l) { l.x *= wDropB.y; return texture2D(wFoot, l / vec2(30., 50.) + .5).r * 16. - 6.; }
 vec3 wMark(vec3 col, vec3 P, vec3 N) {
-  if (wDropB.x < .004) return col; vec2 r = P.xz - wDrop.xy; if (dot(r, r) > 640.) return col;
+  if (wDropB.x < .004) return col; vec2 r = P.xz - wDrop.xy; float aa = length(fwidth(P.xz)) * .75 + .02; if (dot(r, r) > 640.) return col;
   vec2 l = vec2(r.x * wDrop.z - r.y * wDrop.w, r.x * wDrop.w + r.y * wDrop.z); float d = wFootD(l), bad = 0.;
   for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
   float near_ = wDropB.z, gap = mix(1.7, .25, near_), a = atan(l.y * .5, l.x) * 9.;
-  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), aa = fwidth(d) + .02, w = mix(.34, .46, near_) + bad * .22;
+  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), w = mix(.34, .46, near_) + bad * .22;
   float line = 1. - smoothstep(w - aa * .5, w + aa, ring), dash = smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)); line *= mix(1., dash, smoothstep(.25, .6, bad));
   float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = mix(.45, 1., smoothstep(.0, .5, N.y));
   vec3 lc = mix(vec3(.80, .95, 1.06), vec3(1.7, .40, .24), smoothstep(.2, .55, bad));

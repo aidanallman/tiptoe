@@ -36,7 +36,9 @@ export function cityMaterial(U, tex, low) {
         float mn = (50. + wT * .2) / 60. * 6.2831853, hr = (1. + 50. / 60.) / 12. * 6.2831853; vec2 d1 = vec2(sin(mn), cos(mn)), d2 = vec2(sin(hr), cos(hr)); float h1 = max(abs(dot(uw, vec2(d1.y, -d1.x))) - .028 , max(-dot(uw, d1) - .12, dot(uw, d1) - .78)), h2 = max(abs(dot(uw, vec2(d2.y, -d2.x))) - .045, max(-dot(uw, d2) - .1, dot(uw, d2) - .50));
         float ink = max(max(tick, hub), 1. - smoothstep(0., aa, min(h1, h2))); emi = mix(mix(vec3(1.5, 1.02, .48), vec3(.95, .52, .17), smoothstep(.1, 1., r)), vec3(.012, .010, .008), ink); emi = mix(emi, vec3(.02, .022, .02), rim) * (1. + vL.w * 1.5); spec = 0.;
       } else {
-        float dirt = smoothstep(2.2, 0., wP.y) * .35 + smoothstep(.45, .8, big) * .22; alb = base * mix(.55, 1.25, mm.a) * mix(.62, 1.05, mm.b) * (1. - dirt); sl *= mat == ${M.PLASTER} || mat == ${M.TIMBER} ? .05 : .10; gloss = .15; spec = .12;
+        float dirt = smoothstep(2.2, 0., wP.y) * .35 + smoothstep(.45, .8, big) * .22; alb = base * mix(.55, 1.25, mm.a) * mix(.62, 1.05, mm.b) * (1. - dirt); bool pl = mat == ${M.PLASTER} || mat == ${M.TIMBER}; sl *= pl ? .10 : .13; gloss = .15; spec = .12;
+        float nearK = 1. - smoothstep(.02, .10, length(fwidth(uw))); if (nearK > 0.) { vec4 d2 = mt(0., uw * .83 + bh); sl += (d2.rg - .5) / .12 * .05 * nearK; alb *= 1. + (d2.a - .5) * .5 * nearK;
+          if (mat == ${M.PLASTER} && vF.x > .5) { float pn = texture2D(wNoise, uw * .055 + bh * 3.).r + .20 * d2.b + .10 * smoothstep(1.6, 0., wP.y); float br = smoothstep(.80, .835, pn), rim = smoothstep(.76, .80, pn) * (1. - br); vec4 bk = mt(1., uw * .25); alb = mix(alb, vec3(.24, .10, .062) * mix(.5, 1.4, bk.a) * mix(.4, 1.1, bk.b), br * nearK); sl = mix(sl, (bk.rg - .5) / .12 * .13, br * nearK); alb *= 1. - .30 * rim * nearK; } }
       }
       vec2 cs = max(vF.zw / 20., .05), g = uw / cs, id = floor(g), f = g - id; float pxs = max(length(dUx), length(dUy)); vec4 gl = vec4(0.); float on = 0., wh = 0., far = smoothstep(.55, 1.6, pxs);
       bool inWin = vF.x > .5 && id.x >= 0. && id.y >= 0. && id.x < vF.x && id.y < vF.y; vec3 warm = vec3(0.);
