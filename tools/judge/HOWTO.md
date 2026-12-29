@@ -42,6 +42,6 @@ Watch the pictures to see what your input did. If something on screen asks you t
 
 ## If something goes wrong
 
-- "all 4 seats are taken": other judges are playing. Wait a few minutes and try again.
+- "all 2 seats are taken": other judges are playing. Wait a few minutes and try again.
 - "is not open": a seat closes itself after 15 minutes without a command. `open` again; it starts from the beginning.
 - "already pressing": `release` first.

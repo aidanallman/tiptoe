@@ -20,7 +20,7 @@ async function house(base) {
   spawn(process.execPath, [path.join(ROOT, 'tools', 'serve.mjs')], { detached: true, stdio: 'ignore', env: { ...process.env, PORT: String(port), ROOT: dir } }).unref();
   for (let i = 0; i < 50 && !await listening(port); i++) await new Promise(r => setTimeout(r, 100));
 }
-const MAX = 4, IDLE_MS = 15 * 60e3;
+const MAX = 2, IDLE_MS = 15 * 60e3;
 const DEVICES = {
   phone: { w: 390, h: 844, touch: true, dpr: 2, cols: 6, tile: 262, at: [0.5, 0.74] },
   desktop: { w: 1280, h: 720, touch: false, dpr: 1, cols: 3, tile: 532, at: [0.5, 0.62] },
@@ -50,6 +50,7 @@ async function ensureBrowser() {
 async function openPage(name, device, { blocked = false, realtime = false } = {}) {
   const base = baseFor(name); await house(base);
   const D = DEVICES[device], context = await browser.newContext({ viewport: { width: D.w, height: D.h }, deviceScaleFactor: D.dpr, isMobile: D.touch, hasTouch: D.touch });
+  try {
   const page = await context.newPage(), s = { name, device, D, context, page, base, realtime, clock: 0, down: false, keys: new Set(), x: D.w * D.at[0], y: D.h * D.at[1], seen: false, n: 0, used: Date.now(), errors: [] };
   page.on('pageerror', e => s.errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') s.errors.push(m.text().slice(0, 300)); });
   await page.addInitScript(pageProbe, blocked);
@@ -59,6 +60,7 @@ async function openPage(name, device, { blocked = false, realtime = false } = {}
   if (realtime) await page.bringToFront();
   s.cdp = D.touch ? await context.newCDPSession(page) : null;
   return s;
+  } catch (e) { await context.close().catch(() => {}); throw e; }
 }
 
 // Let `frames` sixtieths of game time pass in 1/30 s slices. CSS fades are driven by the same clock, so they match the night.
@@ -162,7 +164,15 @@ async function probe({ session, project = [], events = false, map = false }) {
 }
 
 const log = (name, row) => fs.appendFileSync(path.join(OUT, name + '.jsonl'), JSON.stringify(row) + '\n');
-async function closeSession(name) { const s = sessions.get(name); if (!s) return false; sessions.delete(name); await s.context.close().catch(() => {}); if (!sessions.size) { await browser.close().catch(() => {}); browser = null; sheetPage = null; } return true; }
+// An empty arcade keeps no Chrome at all: textures and the GPU process go with it, and the next `open` starts a fresh one.
+async function retire() {
+  if (sessions.size || !browser) return;
+  const b = browser; browser = null; sheetPage = null; let pids = [];
+  try { const c = await b.newBrowserCDPSession(); pids = (await c.send('SystemInfo.getProcessInfo')).processInfo.map(p => p.id); } catch {}
+  await b.close().catch(() => {});
+  for (const pid of pids) try { process.kill(pid, 0); process.kill(pid, 'SIGKILL'); console.log('killed a Chrome process that stayed behind', pid); } catch {}
+}
+async function closeSession(name) { const s = sessions.get(name); if (!s) return false; sessions.delete(name); await s.context.close().catch(() => {}); await retire(); return true; }
 
 // ---- commands
 const alias = d => (d === 'laptop' ? 'desktop' : d);
@@ -176,14 +186,14 @@ async function command({ session, cmd, args = [], opts = {} }) {
   if (cmd === 'close') { const had = await closeSession(session); log(session, { at: new Date().toISOString(), cmd }); return { line: had ? `closed ${session}` : `${session} was not open` }; }
   if (cmd === 'film') {
     const seconds = Math.min(60, Math.max(1, num(args[0], 20))), device = alias(args[1] || 'phone'); if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
-    await ensureBrowser(); const s = await openPage(session, device);
+    await ensureBrowser(); const s = await openPage(session, device).catch(async e => { await retire(); throw e; });
     try {
       const frames = []; await pass(s, seconds, frames, Math.round(seconds * 2));
       const D = DEVICES[device], cols = device === 'desktop' ? 4 : device === 'phone' ? 8 : 3;
       const file = await compose(s, frames, { cols, tile: Math.min(D.w, Math.floor((1600 - (cols - 1) * 4) / cols)), labels: true });
       log(session, { at: new Date().toISOString(), cmd, base: s.base, seconds, device, errors: s.errors });
       return { line: `filmed the first ${seconds} s on ${device}, 2 pictures a second: ${file}`, sheet: file };
-    } finally { await s.context.close().catch(() => {}); if (!sessions.size) { await browser.close().catch(() => {}); browser = null; sheetPage = null; } }
+    } finally { await s.context.close().catch(() => {}); await retire(); }
   }
   if (cmd === 'open') {
     const device = alias(args[0] || 'phone'); if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
@@ -192,7 +202,7 @@ async function command({ session, cmd, args = [], opts = {} }) {
     if (s) { const f = await snap(s), file = await still(s, f); return { line: `${session} is already open on ${s.device} (--fresh starts over). Picture ${s.D.w}x${s.D.h}: ${file}`, picture: file }; }
     if (sessions.size >= MAX) throw new Error(`all ${MAX} seats are taken (${[...sessions.keys()].join(', ')}); close one first`);
     await ensureBrowser();
-    s = await openPage(session, device, { blocked: isPrivate && !!opts.blocked, realtime: isPrivate && !!opts.realtime });
+    s = await openPage(session, device, { blocked: isPrivate && !!opts.blocked, realtime: isPrivate && !!opts.realtime }).catch(async e => { await retire(); throw e; });
     sessions.set(session, s);
     await pass(s, 1.8, null); let file = null;
     if (!quiet) { await run(s, 1, true); file = await still(s, await snap(s)); }
