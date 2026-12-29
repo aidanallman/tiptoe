@@ -58,7 +58,7 @@ export function tally(landings) {
 }
 
 // ---- the plain-Node run. One episode: a district, a fresh night, up to 12 footsteps of one seeded player.
-const map = buildMap(7);
+const NIGHT = +(process.env.NIGHT || 1), map = buildMap(7, { night: NIGHT });
 export function episode(seed, district, { only = null, trace = false } = {}) {
   const sim = createSim(map, { seed }), s = sim.state, R = rng(seed * 31 + district), out = [], wires = [];
   sim.start(); sim.teleport(district); sim.drain();
@@ -128,6 +128,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const N = +(a || 40), all = [], per = {};
   for (let d = 0; d < map.districts.length; d++) for (let seed = 1; seed <= N; seed++) { const got = episode(seed, d); all.push(...got); per[map.districts[d].id] = (per[map.districts[d].id] || 0) + got.length; }
   const T = tally(all); T.quietLieLandings = all.filter(l => l.samples.some(p => judge(p, l.out).quietLie)).length; T.perDistrict = per; T.twangLandings = all.filter(l => l.out.twang).length;
-  fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'sim.json'), JSON.stringify({ ...T, worst: T.worst.slice(0, 40) }, null, 1));
+  fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, `sim-night${NIGHT}.json`), JSON.stringify({ ...T, worst: T.worst.slice(0, 40) }, null, 1));
   console.log(JSON.stringify({ ...T, worst: T.worst.slice(0, 8) }, null, 1));
 }
