@@ -27,3 +27,7 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 23:25 Bramble second shift done (face in frame, two forks per district, fair scores, quiet help). Moss third shift: load time, hills, cat
 - 23:43 what broke: my walk script held the one browser for 16 minutes (the opening film changed what the first press does). Fixed the script, and the lock now gives up after 10 minutes
 - 00:10 Otto done: judge rig proven, all seven claims true (notes/JUDGE-RIG-PROOF.md). Round 1 judging starts on frozen copy c80864d: panels A to H, plus two control panels (sessions kite and lantern) on early build 01f126a who are not told
+- 00:23 PUBLISHED: github.com/aidanallman/tiptoe, https://aidanallman.github.io/tiptoe/ (Pages serves docs/ on main). Played from the live address with tools/bots/live-address.mjs: 5 steps on desktop and phone shapes, 60 fps, ready in 1.7 s and 4.1 s at load 146 and 229
+- To publish again: node tools/release.mjs && node tools/studio-build.mjs, look at new pictures in docs/studio/shots, commit docs, push, rerun live-address.mjs
+- Next: rest of round 1 (panels C to H, and lantern control), then fixes, round 2, trailer, clip, screenshots, fact sheet
+- Idea for load time: show a still picture of the opening frame at once and fade into the live one

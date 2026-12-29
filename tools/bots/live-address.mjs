@@ -1,0 +1,17 @@
+// Opens the published address like a stranger (no test switches, real clock) and plays with real mouse or touch. node tools/bots/live-address.mjs [desktop|phone] [steps] [url]
+import os from 'node:os'; import { chromium } from 'playwright-core'; import { lock } from '../browser-lock.mjs';
+const dev = process.argv[2] || 'desktop', N = +(process.argv[3] || 5), url = process.argv[4] || 'https://aidanallman.github.io/tiptoe/', phone = dev === 'phone';
+await lock(); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+const w = phone ? 390 : 1280, h = phone ? 844 : 720, c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone }), p = await c.newPage();
+let bytes = 0; p.on('pageerror', e => console.log('pageerror', e.message)); p.on('response', async r => { if (r.status() >= 400) console.log(r.status(), r.url()); bytes += +(r.headers()['content-length'] || 0); });
+const t0 = Date.now(); await p.goto(url); await p.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 90000 }); console.log(dev, 'ready in', Date.now() - t0, 'ms, load', os.loadavg()[0].toFixed(0), 'transferred', (bytes / 1048576).toFixed(2), 'MB');
+const st = () => p.evaluate(() => { const T = __tiptoe, s = T.state, a = s.feet[1 - s.active]; const v = q => { const u = new T.THREE.Vector3(q.x, 0, q.z).project(T.camera); return [(u.x + 1) / 2 * innerWidth, (1 - u.y) / 2 * innerHeight]; };
+  const g = T.map.route.reduce((m, q) => Math.abs(q.z - a.z - 34) < Math.abs(m.z - a.z - 34) ? q : m); return { phase: s.phase, steps: s.steps, up: s.up, woken: s.woken, caught: s.stats.caught, district: s.district, z: a.z | 0, goal: v(g), drop: v(s.drop), at: g.z }; });
+const cdp = phone ? await c.newCDPSession(p) : null; let X = w / 2, Y = h * .75; const T = (t, pts) => cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: pts });
+const down = async () => phone ? T('touchStart', [{ x: X, y: Y }]) : (await p.mouse.move(X, Y), await p.mouse.down()), move = async (x, y) => { X = x; Y = y; return phone ? T('touchMove', [{ x, y }]) : p.mouse.move(x, y); }, up = async () => phone ? T('touchEnd', []) : p.mouse.up();
+await p.waitForTimeout(1500); await p.screenshot({ path: `.tmp/juno/live-${dev}-0.png` });
+for (let i = 0; i < 4 && (await st()).phase === 'title'; i++) { await down(); await p.waitForTimeout(80); await up(); await p.waitForTimeout(2800); }
+const s0 = await st(); console.log('start', JSON.stringify({ phase: s0.phase, steps: s0.steps, z: s0.z }));
+for (let i = 0; i < N; i++) { X = phone ? 200 : w / 2; Y = phone ? 640 : h * .72; await down(); await p.waitForTimeout(750); for (let k = 0; k < 7; k++) { const s = await st(); phone ? await move(X + (s.goal[0] - s.drop[0]) * .4, Y + (s.goal[1] - s.drop[1]) * .4) : await move(...s.goal); await p.waitForTimeout(130); } await up(); await p.waitForFunction(() => !__tiptoe.state.up, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300); }
+const s1 = await st(); await p.screenshot({ path: `.tmp/juno/live-${dev}-1.png` }); console.log('end', JSON.stringify({ phase: s1.phase, district: s1.district, steps: s1.steps, z: s1.z, woken: s1.woken, caught: s1.caught }), JSON.stringify(await p.evaluate(() => __tiptoe.info())).slice(0, 260));
+await b.close(); process.exit(s1.steps > s0.steps ? 0 : 1);
