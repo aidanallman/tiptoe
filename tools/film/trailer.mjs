@@ -2,7 +2,6 @@
 //   node tools/film/trailer.mjs --full                 films every shot at 1080x1920 from the current build, draws the words, mixes, cuts -> deliverables/tiptoe-trailer.mp4
 //   node tools/film/trailer.mjs                        the half-size animatic -> deliverables/draft/tiptoe-animatic.mp4
 //     --keep        use the shots already filmed        --only a,b     film just these again      --url which build    --fps 30 | 60    --ss 1.25 supersample
-//     --board       the storyboard, one picture -> deliverables/draft/storyboard.jpg
 import { spawnSync, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { film, workdir } from './capture.mjs'; import { words, RATE } from './words.mjs'; import { CUT, timeline, at } from './cut.mjs';
 const A = process.argv.slice(2), has = n => A.includes('--' + n), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const full = has('full'), scale = full ? 1 : .5, fps = +opt('fps', 30), url = opt('url', 'http://127.0.0.1:5220/'), dir = full ? 'film-full' : 'film', D = workdir(dir), W = 1080 * scale, H = 1920 * scale, names = [...new Set(CUT.map(c => c.shot))];

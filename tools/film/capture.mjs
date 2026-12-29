@@ -10,8 +10,8 @@ export const workdir = sub => { const d = path.join(execFileSync('sh', [path.joi
 const MAXHOLD = 110000, src = fs.readFileSync(path.join(here, 'shots.mjs'), 'utf8'), page_ = fs.readFileSync(path.join(here, 'page.js'), 'utf8');
 
 /** Film a list of shots. Returns { name: { file, frames, log } }. */
-export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url = 'http://127.0.0.1:5220/', dir = 'film', quality = .95 } = {}) {
-  const { SHOTS } = await import(pathToFileURL(path.join(here, 'shots.mjs')).href), D = workdir(dir), done = {};
+export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url = 'http://127.0.0.1:5220/', dir = 'film', quality = .95, photos = '' } = {}) {
+  const M = await import(pathToFileURL(path.join(here, 'shots.mjs')).href), SHOTS = { ...M.SHOTS, ...M.STILLS }, D = workdir(dir), done = {};
   let b = null, c = null, p = null, open = '', since = 0; const close = async () => { await b?.close().catch(() => {}); b = c = p = null; open = ''; unlock(); };
   for (const name of names) {
     const shot = SHOTS[name]; if (!shot) throw new Error('no shot called ' + name); const [W, H] = shot.size || [1080, 1920], w = Math.round(W * scale / 2) * 2, h = Math.round(H * scale / 2) * 2, view = shot.view || (W < H ? [432, 768] : [1280, 720]);
@@ -21,9 +21,13 @@ export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url
     await c?.close(); c = await b.newContext({ viewport: { width: view[0], height: view[1] }, deviceScaleFactor: w / view[0], reducedMotion: 'no-preference' }); p = await c.newPage(); open = key;
     p.on('pageerror', e => console.log(name, 'pageerror', e.message)); p.on('console', m => { if (m.type() === 'warning' && /tiptoe/.test(m.text())) console.log(name, m.text().slice(0, 300)); });
     await p.addInitScript(() => { let s = 7; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; });
-    await p.goto(url + '?' + q, { timeout: 120000 }); await p.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 150000 }); await p.evaluate(page_); await p.addScriptTag({ type: 'module', content: src + '\nwindow.__SHOTS = SHOTS;' }); await p.waitForFunction('window.__SHOTS');
+    await p.goto(url + '?' + q, { timeout: 120000 }); await p.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 150000 }); await p.evaluate(page_); await p.addScriptTag({ type: 'module', content: src + '\nwindow.__SHOTS = { ...SHOTS, ...STILLS };' }); await p.waitForFunction('window.__SHOTS');
     await p.evaluate(([n, w, h, ss]) => { __film.size(w, h, ss); __film.begin(__SHOTS[n]); }, [name, w, h, ss]); const t1 = Date.now(), ticks = 60 / fps, secs = shot.secs;
-    if (stills) {
+    if (shot.still !== undefined) {                                       // a photograph: walk up to the moment, unseen, then draw it twice so the focus has settled
+      const [ev, off] = Array.isArray(shot.still) ? shot.still : [null, shot.still], file = path.join(photos || D, name + '.jpg'); fs.mkdirSync(path.dirname(file), { recursive: true });
+      const u = await p.evaluate(([ev, off, hud]) => { const R = __film; let end = ev ? 1e9 : off; if (ev && off < 0) { while (R.t < 40 && !R.log.some(e => e.type === ev)) R.next(1); const at = R.log.find(e => e.type === ev).t; R.begin(R.shot); end = at + off; } for (let i = 0; i < 2400 && R.t < end; i++) { R.next(1, hud ? 'page' : null); if (end === 1e9) { const e = R.log.find(e => e.type === ev); if (e) end = e.t + off; } } return R.next(1, hud ? 'page' : 'pic', .97); }, [ev, off, shot.hud]);
+      if (shot.hud) await p.screenshot({ path: file, type: 'jpeg', quality: 95 }); else fs.writeFileSync(file, Buffer.from(u, 'base64')); done[name] = { file, frames: 1 };
+    } else if (stills) {
       const every = Math.max(1, Math.round(stills * 60)), N = Math.floor(secs * 60 / every) + 1, tmp = path.join(D, 'st-' + name); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
       for (let i = 0; i < N; i++) { const u = await p.evaluate(([k, hud]) => __film.next(k, hud ? 'page' : 'pic'), [i ? every : 1, shot.hud]); const f = path.join(tmp, `s-${String(i).padStart(3, '0')}.jpg`); if (shot.hud) await p.screenshot({ path: f, type: 'jpeg', quality: 92 }); else fs.writeFileSync(f, Buffer.from(u, 'base64')); }
       const cols = Math.min(N, W < H ? 8 : 4), file = path.join(D, name + '-sheet.jpg'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-start_number', '0', '-i', path.join(tmp, 's-%03d.jpg'), '-vf', `tile=${cols}x${Math.ceil(N / cols)}:padding=4`, '-frames:v', '1', '-q:v', '3', file]); fs.rmSync(tmp, { recursive: true, force: true }); done[name] = { file, frames: N };
