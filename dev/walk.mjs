@@ -25,7 +25,7 @@ for (const [name, w, h, touch] of [['wide', 1280, 720, false], ['tall', 390, 844
   }
   if (a.includes('--bad')) { await p.evaluate(() => { const T = __tiptoe; T.sim.setHeld(true); T.step(0.8, false); const d = T.state.reach; T.sim.aimTo(d.x + (T.state.active ? -18 : 18), d.z + 4); }); await S(1); await shot('5bad'); await S(3.4); await shot('5wobble'); console.log(name, 'hits', JSON.stringify(await p.evaluate(() => [__tiptoe.state.hits, __tiptoe.state.clear, __tiptoe.state.wobble]))); await p.evaluate(() => __tiptoe.sim.setHeld(false)); await S(1.7); await shot('5squash'); }
   await shot('5end'); console.log(name, JSON.stringify(await p.evaluate(() => __tiptoe.info())));
-  if (a.includes('--caught')) { await p.evaluate(() => { __tiptoe.state.noise = 100; }); await S(1.6); await shot('6caught'); }
+  if (a.includes('--caught')) { await p.evaluate(() => { __tiptoe.state.noise = 101; }); await S(1.6); await shot('6caught'); }
   if (a.includes('--home')) { await p.evaluate(() => { __tiptoe.teleport(4); }); await S(1.5); await shot('7home'); for (let i = 0; i < 4; i++) { await p.evaluate(i => { const T = __tiptoe, r = T.map.route.slice(-4)[i]; T.sim.setHeld(true); T.step(0.6, false); T.sim.aimTo(r.x, r.z); T.step(1, false); T.sim.setHeld(false); T.step(2, false); }, i); } await S(0.1); await shot('8home'); await S(4.5); await shot('9home'); }
   await c.close();
 }
