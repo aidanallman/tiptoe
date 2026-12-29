@@ -16,7 +16,7 @@ export function createAudio(opts = {}) {
   const small = opts.quality === 'low';                          // phones get fewer sleepers and a shorter echo
   const E = createEngine({ ctx: opts.audioContext || null, base: opts.audioBase || null, small }), music = createMusic(E), city = createCity(E, small), sky = createWeatherSound(E, music);
   const fall = E.loop(null, { band: [300, 0.9], bus: 'sfx', pan: 0.0001 }), whistle = E.loop(null, { band: [500, 7], bus: 'sfx', pan: 0.0001, rate: 1.1 }), tickle = E.loop('trem@78', { bus: 'music', send: 0.3 }), thread = E.loop('trem@71', { bus: 'sfx', pan: 0.0001 });
-  let cinema = null, cam = null, S = null, lastT = -1, phase = '', dist = -1, said = {}, ahs = 0, lastUpdate = 0, wires = [], talk = [], heart = 0, filmT = null, greeted = false, homeT = 0, cues = null, pinched = false, noisy = false, calmT = 0, chimeT = -9;
+  let cinema = null, cam = null, S = null, lastT = -1, phase = '', dist = -1, said = {}, ahs = 0, lastUpdate = 0, wires = [], talk = [], heart = 0, filmT = null, filmV = 1, scolded = false, greeted = false, homeT = 0, cues = null, pinched = false, noisy = false, calmT = 0, chimeT = -9;
   const film = opts.film || (() => { const c = typeof window !== 'undefined' ? window.__tiptoe?.views?.hud?.cinema : null; return c?.mode === 'opening' ? c : null; });
   // The same five Mums as src/cinema.js moodFor().
   const moodFor = n => (n <= 0 ? 'asleep' : n <= 25 ? 'proud' : n <= 130 ? 'raised' : n <= 420 ? 'cross' : 'done');
@@ -66,7 +66,8 @@ export function createAudio(opts = {}) {
     settle() { if (S.phase === 'home') { E.play('mmhm', { bus: 'voice', gain: 0.42, rate: 0.86, lp: 1600, send: 0.15 }); return; } E.play('mumble5', { bus: 'voice', gain: 0.4, lp: 1100, pan: rnd(-0.6, 0.6), send: 0.5 }); },
     tramBell(e) { const w = where(e); fx('bell', w, { rate: 1 }); fx('brake', w, { gain: 0.8, t: E.now() + 0.02 }); },
     catLook(e) { fx('mrrp', where(e), { gain: 1, rate: rnd(0.94, 1.12) }); }, cat(e) { E.duck('music', 0.35, 0.7); fx('yowl', where(e), { rate: rnd(0.95, 1.06), send: 0.35 }); },
-    dog(e) { const w = where(e); if (e.level < 2) return void fx('growl', w); fx('bark0', w, { send: 0.3 }); fx('bark1', w, { t: E.now() + 0.27, gain: 0.9, send: 0.3 }); if (Math.random() < 0.6) fx('bark0', w, { t: E.now() + 0.62, gain: 0.8, send: 0.3 }); },
+    dog(e) { const w = where(e); if (e.trodden) { E.duck('music', 0.35, 0.6); fx('bark0', w, { rate: 1.45, send: 0.35 }); return; }      // trodden on: one yelp
+      if (e.level < 2) return void fx('growl', w); fx('bark0', w, { send: 0.3 }); fx('bark1', w, { t: E.now() + 0.27, gain: 0.9, send: 0.3 }); if (Math.random() < 0.6) fx('bark0', w, { t: E.now() + 0.62, gain: 0.8, send: 0.3 }); },
     wire(e) { const c = music.chord(), t = E.now(), i = wires.length % 4; wires = wires.filter(q => t - q < 2.5); wires.push(t); let m = c[1 + (i % 3)]; while (m > 61) m -= 12; while (m < 47) m += 12; const r = m > 53 ? 57 : 50; fx('twang' + (r === 57 ? 1 : 0), where(e), { rate: 2 ** ((m - r) / 12) * (e.woke ? 1 : 1.5), gain: e.woke ? 1 : 0.4, send: 0.35 }); },   // always in tune with the tune
     alarm(e) { const w = where(e), t = E.now(); fx('alarm0', w, { rate: 1, t: t + 0.08 }); fx('alarm1', { pan: clamp(w.pan + 0.4, -0.8, 0.8), g: w.g }, { rate: 1.12, gain: 0.7, t: t + 0.34 }); },
     splash(e) {
@@ -114,14 +115,14 @@ export function createAudio(opts = {}) {
     for (const [at, f] of cues) if (at > was && at <= h && h - at < 0.35) f();
   }
   // What a stranger hears first. While the film runs, sounds follow its clock; a tap skips to the title and gets the short version.
-  function hello(s, t) {
-    const c = film(); if (!c) return; const T = c.T, was = filmT ?? c.t, now = filmT = c.t, at = k => was < k && now >= k;
+  function hello(s, t, dt) {
+    const c = film(); if (!c) return; const T = c.T, was = filmT ?? c.t, now = filmT = c.t, at = k => was < k && now >= k; if (dt > 0 && now > was && now - was < 0.3) filmV += (clamp((now - was) / dt, 0.7, 1.4) - filmV) * 0.1;
     if (now < T.title - 0.05) {
       greeted = true; const u = clamp((now - T.down) / (T.hover - T.down), 0, 1), air = now > T.down && now < T.land ? u * u * (now > T.hover ? 0.45 : 1) : 0;
       fall.freq(170 + 420 * u, 0.06); fall.set(0.17 * air, 0.08); whistle.freq(320 + 380 * u, 0.06); whistle.set(0.10 * air, 0.08);
       if (at(T.down)) E.play('rollout', { gain: 0.35, rate: 0.7, send: 0.4 }); if (at(T.down + 1.1)) for (const p of [-0.6, 0.6]) E.play('panes', { gain: 0.35, pan: p, rate: 0.9, send: 0.3 }); if (at(T.hover)) E.play('breath', { bus: 'voice', gain: 1.1, send: 0.2 });
-      if (at(T.land)) { E.play('thump1', { gain: 0.34, rate: 0.85, lp: 500, send: 0.3 }); E.play('cloth0', { gain: 0.7, rate: 0.8 }); E.duck('amb', 0.35, 0.5, 0.6); } if (at(T.pot)) E.play('pot', { gain: 0.8, pan: 0.25 }); if (at(T.toe)) { E.play('toe', { gain: 1, pan: 0.05, send: 0.2 }); music.tiptoe(0.6); }
-      if (at(T.rise)) { music.rise(1.9); E.play('rollout', { gain: 0.4, rate: 1.2, send: 0.5 }); } if (at(T.face - 0.05) || (now - was > 1 && now >= T.face)) E.play('shh', { bus: 'voice', gain: 0.9 });
+      if (at(T.land)) { E.play('thump1', { gain: 0.34, rate: 0.85, lp: 500, send: 0.3 }); E.play('cloth1', { gain: 0.7, rate: 0.8 }); E.duck('amb', 0.35, 0.5, 0.6); } if (at(T.pot)) E.play('pot', { gain: 0.8, pan: 0.25 }); if (at(T.toe)) { E.play('toe', { gain: 1, pan: 0.05, send: 0.2 }); music.tiptoe(0.6); }
+      if (at(T.rise)) { music.rise((T.title - now) / filmV); E.play('rollout', { gain: 0.4, rate: 1.2, send: 0.5 }); } if (at(T.face - 0.05) || (now - was > 1 && now >= T.face)) E.play('shh', { bus: 'voice', gain: 0.9 });
     } else if (was < T.title - 0.05 && now - was < 1) { E.play('shh', { bus: 'voice', gain: 0.9 }); music.wait(1.1); }
     else if (!greeted || now - was > 1) { greeted = true; fall.set(0, 0.05); whistle.set(0, 0.05); E.play('thump1', { gain: 0.3, rate: 0.85, lp: 500, send: 0.3 }); E.play('cloth0', { gain: 0.6, rate: 0.85 }); E.play('rollout', { gain: 0.4, rate: 0.8, send: 0.3 }); music.tiptoe(0.75); E.play('toe', { t: t + 0.62, gain: 0.9, pan: 0.05, send: 0.2 }); E.play('breath', { t: t + 1.25, bus: 'voice', gain: 0.9 }); E.play('shh', { t: t + 1.95, bus: 'voice', gain: 0.8 }); music.wait(2.7); }
   }
@@ -131,11 +132,13 @@ export function createAudio(opts = {}) {
     lastUpdate = typeof performance !== 'undefined' ? performance.now() : 0; const t = E.now(), id = IDS[state.district] || 'oldtown', list = events || [];
     if (state.t < lastT - 0.05 || phase === '') { music.kill(0.1); city.reset(); sky.reset(); homeT = 0; cues = null; filmT = null; heart = 0; ahs = 0; dist = -1; } lastT = state.t;
     const has = k => list.some(e => e.type === k);
-    if (phase !== state.phase) { if (phase === 'caught') { city.shush(); music.reset(); } if (phase === 'home') { homeT = 0; cues = null; E.stopTag('home', 0.3); city.shush(); music.kill(0.4); city.calm(1); } if (state.phase === 'title') city.calm(1); if (state.phase === 'play') music.box(false); phase = state.phase; }
+    const still = phase === 'caught' && state.phase === 'caught';
+    if (phase !== state.phase) { if (phase === 'caught') { E.stopTag('scold', 0.08); city.shush(); music.reset(); } if (phase === 'home') { homeT = 0; cues = null; E.stopTag('home', 0.3); city.shush(); music.kill(0.4); city.calm(1); } if (state.phase === 'title') city.calm(1); if (state.phase === 'play') { if (phase === 'title') music.kill(0.25); music.box(false); } if (state.phase === 'caught') scolded = false; phase = state.phase; }
     if (dist !== state.district && !has('checkpoint')) { dist = state.district; music.setKey(dist); }
     const noTune = cinema === 'opening' || cinema === 'quiet' || cinema === 'trailer'; music.silence(noTune);
     sky.update(state);
-    for (const e of list) { const f = on[e.type]; if (f) try { f(e, list); } catch (err) { console.warn('[tiptoe] sound ' + e.type + ': ' + err.message); } }
+    for (const e of list) { const f = still ? null : on[e.type]; if (f) try { f(e, list); } catch (err) { console.warn('[tiptoe] sound ' + e.type + ': ' + err.message); } }
+    if (still && !scolded && state.phaseT > 3) { scolded = true; E.play('tut', { bus: 'voice', tag: 'scold', gain: 0.8, rate: 0.9, lp: 2600, send: 0.12 }); }      // everything holds its breath while he is a statue, until Mum has heard about it
     if (heart && t > heart) { heart = 0; city.murmur(state.phase === 'caught' ? 2.4 : 0.2, 1); }
 
     // the foot coming down: air squeezed under a sock, rising as it gets closer and faster
@@ -151,7 +154,7 @@ export function createAudio(opts = {}) {
       const k = state.sneeze; if (!state.pinch) { pinched = false; if (ahs === 1 && k > 0.45) { ahs = 2; E.stopTag('ah', 0.05); E.play('ah1', { bus: 'voice', tag: 'ah', send: 0.15 }); } else if (ahs === 2 && k > 0.72) { ahs = 3; E.play('ah2', { bus: 'voice', tag: 'ah', send: 0.15 }); } } else { if (!pinched) { pinched = true; E.stopTag('ah', 0.04); E.play('hum@60', { bus: 'voice', tag: 'ah', gain: 1.6, bend: [[0.12, 4], [0.4, 2]], dur: 0.45, send: 0.1 }); } if (ahs > 2 && k < 0.6) ahs = 2; if (ahs > 1 && k < 0.35) ahs = 1; }      // fingers on the nose: it answers at once
       tickle.rate(2 ** ((k * 11 - 3) / 12), 0.1); tickle.set(0.3 + 2.4 * k * k, 0.1);
     } else tickle.set(0, 0.06);
-    if (state.phase === 'title') hello(state, t);
+    if (state.phase === 'title') hello(state, t, dt);
     if (state.phase === 'home') { const dream = moodFor(state.woken) === 'asleep', H = cuts(), h = state.phaseT; coming(state); city.calm(h > H.click - 0.7 && (dream || h < H.letter) ? 0 : 1); if (!noTune) music.box(h > H.letter + 0.45, dream ? 0.36 : 0.7); }
     else if (cinema === 'score') music.box(true, 0.75); else if (state.phase === 'title' && !noTune) music.box(state.phaseT > 1.2 || greeted, 0.55); else music.box(false);
     city.update(state, id, where, cinema);

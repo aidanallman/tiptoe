@@ -91,7 +91,7 @@ export function createMusic(E) {
     sky(k) { if (k === sky) return; sky = k; dress(); },
     // Two notes of the tune on their own: tip, toe.
     tiptoe(g = 0.7) { const t = E.now(), A = cell(0); for (const [d, m, k] of [[0.02, A[0], 0.75], [0.26, A[1], 1]]) { n('celesta', M(m) + 12, { t: t + d, gain: g * k * 1.2, send: 0.6 }); n('cello', M(m), { t: t + d, gain: g * k * 0.7 }); } n('bass', lowBass(A[2]), { t: t + 0.26, gain: g * 0.7 }); },
-    rise(sec) { const t = E.now(), A = cell(0), B = cell(1), ladder = [...A[3], ...A[3].map(m => m + 12), B[1] + 12, A[1] + 12, A[3][1] + 24]; ladder.forEach((m, j) => n(j < 6 ? 'harp' : 'celesta', M(m), { t: t + sec * (j / ladder.length) ** 0.85, gain: 0.3 + 0.035 * j, pan: -0.5 + j * 0.11, send: 0.6 })); },
+    rise(sec) { const t = E.now(), A = cell(0), B = cell(1), ladder = [...A[3], ...A[3].map(m => m + 12), B[1] + 12, A[1] + 12, A[3][1] + 24]; ladder.forEach((m, j) => n(j < 6 ? 'harp' : 'celesta', M(m), { t: t + sec * (j / (ladder.length - 1)) ** 0.85, gain: 0.3 + 0.035 * j, pan: -0.5 + j * 0.11, send: 0.6 })); },
     wait(sec) { hold = E.now() + sec; },
     arrive(d) {                                                 // new district, new key: a small bloom of light on top of the landing
       const t = E.now(), A = cell(14), up = [...A[3], A[1], A[3][1] + 12, A[1] + 12]; up.forEach((m, j) => n(j % 2 ? 'celesta' : col.soft, M(m), { t: t + 0.42 + j * 0.085, gain: 0.55 - j * 0.03, pan: -0.5 + j * 0.2, send: 0.6 })); n(col.hold, M(A[3][2]), { t: t + 0.4, gain: 0.7, dur: 1.4, release: 0.6, send: 0.5, attack: 0.1 });
