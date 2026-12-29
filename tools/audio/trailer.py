@@ -89,13 +89,13 @@ for j, m in enumerate((74, 77, 81, 86, 89)): nt('celesta', m, land + j * .075, 1
 put(ting(), land + .02, -37, .2, .7)
 
 # --- the sneaking groove: whole bars that fit exactly between groove and build
-n1 = max(2, round((bld - groove) / (6 * .22))); n1 = 8 if abs(n1 - 8) <= 2 else n1; e = (bld - groove) / n1 / 6
+n1 = max(2, round((bld - groove) / (6 * .22))); n1 = 8 if abs(n1 - 8) <= 2 and (bld - groove) / 8 >= 1.2 else n1; e = (bld - groove) / n1 / 6
 for i in range(n1): bar(i, groove + i * 6 * e, e, 'minor', 0, -.5 + i * .12, 0 if i < 4 else 1)
 
 # --- out of hand: each bar shorter and a little higher than the last, until somebody would surely notice
-sp = stop - bld; n2 = max(2, round(sp / (6 * e * .74))); q = .945; w = q ** np.arange(n2); w *= sp / w.sum(); at = bld
+sp = stop - bld; b0 = 6 * e * .96; b1 = max(.68, b0 * .56); n2 = max(2, round(sp / ((b0 + b1) / 2))); w = np.linspace(b0, b1, n2); w *= sp / w.sum(); at = bld      # never faster than fingers could pluck
 for i in range(n2):
-    last = i >= n2 - 1; k = i / max(1, n2 - 1); bar((4 + i) % 8 if not last else 6, at, w[i] / 6, 'minor' if i % 4 < 2 else 'major', [0, 0, 1, 1, 3, 3, 5, 5][min(7, int(k * 7.99))], .5 + 4.5 * k, 2 if k < .5 else 3)
+    last = i >= n2 - 1; k = i / max(1, n2 - 1); bar((n1 + 4 * (n1 == 8) + i) % 8 if not last else 6, at, w[i] / 6, 'minor' if i % 4 < 2 else 'major', [0, 0, 1, 1, 3, 3, 5, 5][min(7, int(k * 7.99))], .5 + 4.5 * k, 2 if k < .5 else 3)
     at += w[i]
 L = min(3.2, sp * .4); s = T(L); u = s / L                                                      # strings climbing up behind it
 for m, p in ((69, -.5), (73, .0), (76, .5)):
