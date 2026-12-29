@@ -18,7 +18,9 @@
 <body>
 <canvas id="game" aria-label="Tiptoe, a game about walking home quietly"></canvas>
 <div id="hush" class="pic" role="status" aria-label="Loading"><picture><source media="(max-aspect-ratio:23/20)" srcset="assets/ui/first-tall.webp"><img src="assets/ui/first-wide.webp" alt="" fetchpriority="high" decoding="async"></picture><svg viewBox="0 0 60 62" aria-hidden="true"><path d="M3 7Q3 3 7 3L50 1Q55 1 54 6L53 14Q46 24 25 46L53 44Q57 44 57 48L56 57Q56 60 52 60L6 61Q1 61 2 56L3 49Q10 38 32 17L7 19Q3 19 3 15Z"/></svg></div>
-<script>if(/[?&](district|night|harness)=/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelector('#hush picture').remove();document.getElementById('hush').className=''}</script>
+<script>if(/[?&](district|night|harness)=/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelector('#hush picture').remove();document.getElementById('hush').className=''}
+/* a press while the town is still being built is remembered, and the game starts as soon as it can */
+(function(){function p(e){if(window.__tiptoe&&window.__tiptoe.ready)return;if(e.type==='keydown'&&!/^(Space|Enter|Arrow)/.test(e.code))return;if(e.target&&e.target.closest&&e.target.closest('button,#lost'))return;window.__early=1}addEventListener('pointerdown',p,true);addEventListener('keydown',p,true)})()</script>
 <script>(function(){function no(){window.__nogl=1;var h=document.getElementById('hush');if(h&&!document.documentElement.classList.contains('awake'))h.innerHTML='<p>The city needs WebGL to fall asleep. Try a newer browser, or switch on graphics acceleration.</p>'}try{var c=document.createElement('canvas');if(!c.getContext('webgl2'))no()}catch(e){no()}})()</script>
 <noscript><style>#hush svg{display:none}</style><p style="position:fixed;inset:40% 24px auto;text-align:center;color:#f3e7cd;font:20px system-ui;z-index:9">Tiptoe needs JavaScript to take its first step.</p></noscript>
 <script>

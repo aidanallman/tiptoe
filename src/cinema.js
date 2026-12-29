@@ -148,6 +148,7 @@ export function createCinema(ctx, hud) {
       if (e.target?.closest?.('button,.tnote') || (e.type === 'keydown' && !/^(Space|Enter|Arrow)/.test(e.code))) return; e.stopPropagation(); e.preventDefault?.(); if (!e.repeat && !hud.note.open && S0.phaseT > H.click + .6 && S0.phaseT < H.letter - .3) toLetter(); return;
     }
     if (e.type === 'keydown' && (e.repeat || !/^(Space|Enter|Escape|Arrow)/.test(e.code))) return; if (e.target?.closest?.('button')) return;
+    if (!G().ready) { e.stopPropagation(); e.preventDefault?.(); return; }      // still loading: index.html has written it down
     if (mode !== 'opening' || S0.phase !== 'title' || (t > T.title && !blink)) return; e.stopPropagation(); e.preventDefault?.(); try { G().views?.audio?.unlock?.(); } catch {} toTitle(true);
   };
   addEventListener('pointerdown', jump, true); addEventListener('keydown', jump, true);
@@ -156,6 +157,7 @@ export function createCinema(ctx, hud) {
     get mode() { return mode; }, get t() { return t; }, T, H, begin, seek(v) { t = v; }, toTitle,
     update(dt, s, events) {
       if (!installed) { install(); if (installed && mode === 'opening') for (let i = 0; i < 24; i++) G().views.giant.update(.05, s, [], ctx.camera); }      // he is on screen from the first picture, so he takes his pose before it
+      if (window.__early && G().ready) { window.__early = 0; if (mode === 'opening' && s.phase === 'title') { try { G().views?.audio?.unlock?.(); } catch {} toTitle(true); } }
       const post = G().post;
       if (!room && s.phase === 'play' && s.district >= 3 && !s.up && !s.held) prepare();
       if (mode === 'home' && s.phase !== 'home') endHome();
