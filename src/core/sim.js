@@ -14,7 +14,7 @@ export const TUNE = {
   hear: 1.95, sleepersPerHouse: 3,          // how far a noise carries past the sock, times the square root of the noise
   quietDelay: 0.7, quiet: 2, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
-  caughtTime: 3.2, caughtSkip: 1.15, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
+  caughtTime: 3.2, caughtSkip: 1.15, caughtMin: 15,     // being caught costs at least this many woken people. The count never goes down
   edge: { oldtown: 0.85, canals: 2.6, tramtown: 5.2, hills: 5.4, home: 3.2 },     // the city sleeps more lightly as the night goes on (meter only, and mostly for real mistakes)
   help: [{ fall: 1, magnet: 1, pull: 0, noise: 1 }, { fall: 0.72, magnet: 1.45, pull: 5, noise: 0.8 }, { fall: 0.55, magnet: 1.8, pull: 9, noise: 0.65 }],   // quiet kindness after two and three catches in one district
   hitStop: 0.055, hitStopLoud: 0.09,
@@ -241,7 +241,7 @@ export function createSim(map, opts = {}) {
   function tick() {
     const dt = STEP; tickN++; state.t += dt; state.phaseT += dt; sinceNoise += dt; state.creak = Math.max(0, state.creak - dt);
     moveTrams(dt); moveCats(dt); moveClock(dt);
-    if (state.phase === 'caught') { glide(dt); const f = state.feet[state.active]; if (state.up) { f.vy = Math.max(-40, f.vy - 120 * dt); f.y += f.vy * dt; if (f.y <= 0) { f.y = 0; f.vy = f.vx = f.vz = 0; f.planted = true; state.up = state.falling = false; state.wobble = 0; } } if (state.phaseT >= T.caughtTime) { state.woken = base + Math.round(clamp((state.woken - base) * T.caughtKeep, T.caughtMin, T.caughtMax)); base = state.woken; state.asleep = people - state.woken; wokeSet.clear(); state.phase = 'play'; state.phaseT = 0; load(state.district); } return; }
+    if (state.phase === 'caught') { glide(dt); const f = state.feet[state.active]; if (state.up) { f.vy = Math.max(-40, f.vy - 120 * dt); f.y += f.vy * dt; if (f.y <= 0) { f.y = 0; f.vy = f.vx = f.vz = 0; f.planted = true; state.up = state.falling = false; state.wobble = 0; } } if (state.phaseT >= T.caughtTime) { state.woken = Math.max(state.woken, base + T.caughtMin); base = state.woken; state.asleep = Math.max(0, people - state.woken); wokeSet.clear(); state.phase = 'play'; state.phaseT = 0; load(state.district); } return; }
     if (state.phase === 'home') { const g = state.feet[homeFrom.foot], k = clamp((state.phaseT - 0.9) / 1.5, 0, 1), e = smooth(k); if (k > 0 && g.y >= 0) { g.x = lerp(homeFrom.x, homeFrom.tx, e); g.z = lerp(homeFrom.z, homeFrom.tz, e); const y = Math.sin(k * Math.PI) * 11; g.vy = (y - g.y) / dt; g.y = y; const was = g.planted; g.planted = k >= 1; if (g.planted && !was) { g.y = g.vy = 0; g.surface = 'step'; emit('land', { foot: homeFrom.foot, x: g.x, z: g.z, yaw: 0, surface: 'step', loud: 0, silent: true, hits: [], speed: 0 }); } } if (state.phaseT >= 5 && state.phaseT - dt < 5) emit('mum', { x: map.home.x, z: map.home.z }); return; }
     if (state.phase === 'title') { state.held = false; return; }
     state.stats.seconds += dt; W.tick(dt, emit); glide(dt);

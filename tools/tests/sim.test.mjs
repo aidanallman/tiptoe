@@ -71,3 +71,6 @@ test('thunder is always announced by lightning, gusts by a warning, and both by 
   const m = buildMap(7, { night: 3 }), W = createWeather(m, 7), log = []; for (let i = 0; i < 120 * 300; i++) { W.tick(1 / 120, (type, o) => log.push({ type, t: i / 120, ...o })); assert.ok(Math.abs(W.state.wind) <= 13.01); }
   const th = log.filter(e => e.type === 'thunder'); assert.ok(th.length > 10); for (const e of th) assert.ok(log.some(f => f.type === 'flash' && Math.abs(f.t + f.in - e.t) < 0.02)); for (const g of log.filter(e => e.type === 'gust')) assert.ok(log.some(f => f.type === 'gustSoon' && Math.abs(f.t + 1.6 - g.t) < 0.02));
 });
+test('the awake count never goes down, whatever happens, on any night', () => {
+  for (const night of [1, 2, 3]) { const s = createSim(buildMap(7, { night })), brain = careless(rng(night + 3)); s.start(); let last = 0, caught = 0; for (let i = 0; i < 120 * 150; i++) { if (i % 4 === 0) brain(s); s.tick(); assert.ok(s.state.woken >= last, `fell from ${last} to ${s.state.woken} in ${s.state.phase}`); last = s.state.woken; } caught = s.state.caughts; assert.ok(caught > 1, 'only caught ' + caught); }
+});

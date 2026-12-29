@@ -7,7 +7,7 @@ for (const [name, w, h, touch] of [['wide', 1280, 720, false], ['tall', 390, 844
   if (opt('only') && opt('only') !== name) continue;
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch }), p = await c.newPage();
   p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/404/.test(m.text())) console.log(name, m.text().slice(0, 300)); }); p.on('pageerror', e => console.log(name, 'pageerror', e.message));
-  await p.goto(`http://127.0.0.1:5220/?harness=1${a.includes('--grey') ? '&grey=1' : ''}${opt('q') ? '&q=' + opt('q') : ''}`); await p.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 60000 });
+  await p.goto(`http://127.0.0.1:5220/?harness=1${a.includes('--grey') ? '&grey=1' : ''}${opt('q') ? '&q=' + opt('q') : ''}${opt('night') ? '&night=' + opt('night') : ''}`); await p.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 60000 });
   const S = (s) => p.evaluate(s => { __tiptoe.step(s); const x = __tiptoe.state; return { up: x.up, y: x.feet[x.active].y, vy: x.feet[x.active].vy, phase: x.phase, hits: x.hits.map(h => h.type), drop: x.drop, noise: x.noise, air: x.airT }; }, s), shot = n => p.screenshot({ path: `${out}-${name}-${n}.png` });
   const cdp = touch ? await c.newCDPSession(p) : null; let X = w / 2, Y = h * 0.62;
   const down = async () => touch ? cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: X, y: Y }] }) : (await p.mouse.move(X, Y), await p.mouse.down());
