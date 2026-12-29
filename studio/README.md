@@ -7,8 +7,8 @@ A doll's house at night with one room per agent. Everything that happens in it r
 **Replay**: `studio/?replay=1&speed=60`. Also `last=300` (start that many real seconds before the end) or `from=2026-12-29T03:45:00Z`, `sock=12` (the giant passes at 12 s), `fps=30`, `q=1` (pixel ratio). Replay reads the two log files, so it needs no live server, only static files.
 
 **Film it**: `node tools/studio-record.mjs --out name.mp4 --secs 24 --fps 30 --size 1080x1920 --query "last=260&speed=9&sock=13"`. Frame by frame from the real log, under the machine lock, into the folder `tools/workdir.sh` prints, under `studio/`.
-**A cut**: `?replay=1&cut=wall` plays one true story, beat by beat. Inside a beat the clock runs evenly, so the speed on the tag is the speed. The final clip: `node tools/studio-record.mjs --out tiptoe-live-view.mp4 --secs 29.2 --query "cut=wall"`.
-Every picture in that cut existed by the minute it is shown: the hole is Kit's own close-up from 02:39, Moss's pictures of the broken wall are from 02:54 and of the mended one from 03:17.
+**A cut**: `?replay=1&cut=wall` plays one true story, beat by beat. Inside a beat the clock runs evenly, so the speed on the tag is the speed. The final clip: `node tools/studio-record.mjs --out tiptoe-live-view.mp4 --secs 28.4 --query "cut=wall"`.
+Every picture in that cut existed by the minute it is shown: the hole is Kit's own close-up from 02:39, Moss's picture of the broken wall is from 03:00 and the one of the mended wall, from the same spot, is from 03:17 (Moss put the repair in at 03:02 and called it finished at 03:22). They are cropped and otherwise untouched.
 **Look at it**: `node tools/studio-look.mjs .tmp/name 1080x1920 "replay=1&last=300&speed=4" 2,9,16`.
 
 ## What is real
