@@ -1,0 +1,198 @@
+{
+ "panel": "H",
+ "device": "laptop",
+ "runs": [
+  {
+   "ending": "Woke the city at 0:46, 'Just a statue.', back to the first square",
+   "notes": "Played as Shira with Space and arrows for two steps, then mouse. The Space prompt appeared by itself after Space was pressed. Landed on a church (17 awake) and a house (23 awake) on purpose, then stomped a block. The failure is funny and lasts about 3 s, but sends you all the way back to the start."
+  },
+  {
+   "ending": "Home. Mum's note: woke 109 people, 31 steps, 21 silent, home at 2:49",
+   "notes": "Same night continued, 25 steps by mouse, about 2 min 15 s of game time. Waited out a cat on one leg until he wobbled, stepped in canals, passed trams, set off a dog, took a washing line on purpose, held back a sneeze. Releasing after the sneeze stomped a village and took almost the whole meter (74 to 103 awake)."
+  },
+  {
+   "ending": "Not finished: second night (snow) looked at only",
+   "notes": "'Sneak out again' gives a snowy title, 'Home by TEN.' and a different street plan. Holding an arrow alone for 2 s did nothing and showed no hint. Escape opened a clean pause screen. No further steps taken."
+  }
+ ],
+ "people": [
+  {
+   "name": "Pavel",
+   "age": 37,
+   "stop_scrolling": 8,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 8,
+   "original": 8,
+   "finished": 7,
+   "would_share": 8,
+   "overall": 8,
+   "best": "The turn at the end: the camera swings round and the cottage is his size, towering over the town. Fog, moon, wool and the slow shift from blue to dawn hold up very well.",
+   "worst": "Shutters on Mum's house flicker between teal paint and brown timber, right in the hero shot. Mum indoors is visibly simpler than the boy, with a hard shadow edge down her face.",
+   "would_quit_at": "never",
+   "says": "The knitwear and the dusk are studio work, and then two surfaces fight on the shutter in the most important shot."
+  },
+  {
+   "name": "Ana",
+   "age": 42,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 8,
+   "clear_without_help": 8,
+   "original": 9,
+   "finished": 9,
+   "would_share": 9,
+   "overall": 9,
+   "best": "Mum's note. 'Somebody saw a statue on our street. We do not own a statue.' It remembers what I actually did, and dinner is in the oven anyway.",
+   "worst": "The small lines by the foot ('soft as butter', 'was that a moth?') are tiny, gone quickly, and came round again within one walk.",
+   "would_quit_at": "never",
+   "says": "It is a whole picture book, with a last page that made me want to read it again."
+  },
+  {
+   "name": "Tyler",
+   "age": 21,
+   "stop_scrolling": 8,
+   "beauty": 8,
+   "fun": 8,
+   "clear_without_help": 8,
+   "original": 9,
+   "finished": 8,
+   "would_share": 8,
+   "overall": 8,
+   "best": "Freezing as a statue in the searchlights, and the sneeze that fills the screen while you hold your breath.",
+   "worst": "The statue joke is over in about two seconds and the middle is mostly careful shuffling. A big stomp ought to be louder on screen.",
+   "would_quit_at": "never, though a second full restart around 1:30 would lose me",
+   "says": "Chat would scream at the sneeze, and I would stomp that church on purpose every single time."
+  },
+  {
+   "name": "Shira",
+   "age": 60,
+   "stop_scrolling": 7,
+   "beauty": 8,
+   "fun": 6,
+   "clear_without_help": 5,
+   "original": 8,
+   "finished": 7,
+   "would_share": 6,
+   "overall": 6,
+   "best": "It noticed I pressed Space and changed the picture prompts to keys by itself. There is no clock rushing me.",
+   "worst": "Every step means holding Space and an arrow together, then letting go exactly. About thirty steps of that is tiring for a sore hand, and arrows alone do nothing.",
+   "would_quit_at": "about 1:10, tired hand, sooner after a restart from the first square",
+   "says": "I love the boy, but please let me lift the foot with one press and put it down with another."
+  },
+  {
+   "name": "Omar",
+   "age": 32,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 8,
+   "original": 9,
+   "finished": 8,
+   "would_share": 9,
+   "overall": 8,
+   "best": "A complete small product: opening, three-word teaching, districts, ending, and a different night waiting behind the button.",
+   "worst": "When the pointer is beyond his reach the foot slides sideways to somewhere I did not aim, and that decided several of my steps.",
+   "would_quit_at": "never",
+   "says": "I would send this to my team with no explanation and they would finish it."
+  }
+ ],
+ "live_view": [
+  {
+   "name": "Pavel",
+   "fun_to_watch": 7,
+   "understood": 8,
+   "charm": 8,
+   "overall": 7,
+   "worst": "The rooms are small and busy in the wide shot, so the actual work is hard to inspect."
+  },
+  {
+   "name": "Ana",
+   "fun_to_watch": 8,
+   "understood": 8,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The first picture asks me to meet a whole building of names at once."
+  },
+  {
+   "name": "Tyler",
+   "fun_to_watch": 6,
+   "understood": 7,
+   "charm": 8,
+   "overall": 7,
+   "worst": "Fixing a wall is a slow plot, and the same close-up of the hole appears twice."
+  },
+  {
+   "name": "Shira",
+   "fun_to_watch": 6,
+   "understood": 7,
+   "charm": 8,
+   "overall": 7,
+   "worst": "Name labels in the wide building are small, and the time label jumps between different speeds."
+  },
+  {
+   "name": "Omar",
+   "fun_to_watch": 8,
+   "understood": 8,
+   "charm": 9,
+   "overall": 8,
+   "worst": "It shows that a wall was mended but almost nothing of how the agents did it."
+  }
+ ],
+ "top_fixes": [
+  {
+   "what": "After the sneeze is held, ignore the still-pressed button until it is released once, or show 'let go'. At present the same press lifts the next foot at the old pointer position.",
+   "where": "2:37 to 2:40, The Hills",
+   "why": "I obeyed 'hold' and it became a blind stomp costing nearly the whole meter, 74 to 103 awake. It punishes doing as told.",
+   "severity": 3
+  },
+  {
+   "what": "Fix the two overlapping surfaces on the window shutters of Mum's house (teal shutter against brown timber).",
+   "where": "2:58 to 3:05, arrival and front door",
+   "why": "Patches change from picture to picture in the most beautiful shot of the game.",
+   "severity": 3
+  },
+  {
+   "what": "Give the keyboard a one-key-at-a-time way to step: tap to lift, arrows to aim, tap to land. Let an arrow alone lift the foot, or show the Space hint when only an arrow is held.",
+   "where": "whole game, seen at 0:15 and 3:29",
+   "why": "Two keys held together for some thirty steps shuts out limited hands, and arrows alone get silence.",
+   "severity": 3
+  },
+  {
+   "what": "At full reach, stop the foot on the line between the standing foot and the pointer so it does not slide sideways, or show the reach limit.",
+   "where": "0:33, 0:56, 1:24, 1:46",
+   "why": "Pulling the pointer further moved the outline onto a house or church I was not pointing at.",
+   "severity": 2
+  },
+  {
+   "what": "After a statue, restart from the current district.",
+   "where": "0:49",
+   "why": "Going back to the first square is the likeliest moment for a casual player to leave.",
+   "severity": 2
+  },
+  {
+   "what": "Explain the awake number after a statue. It carries over from the failed attempt but is hidden until the next noisy step.",
+   "where": "1:36",
+   "why": "The restart looks like a clean slate, then one mild landing shows '63 awake' with the meter barely touched.",
+   "severity": 2
+  },
+  {
+   "what": "Make the praise lines by the foot larger and longer lasting, and avoid repeats within one walk.",
+   "where": "1:18, 1:27, 2:07, 2:11",
+   "why": "They are some of the best jokes and most people will miss them. 'was that a moth?' and 'even the moth is impressed' both came twice.",
+   "severity": 2
+  },
+  {
+   "what": "Soften the straight shadow edge across Mum's nose and face and calm the shimmer pattern in her knitted collar.",
+   "where": "3:12 to 3:20, Mum's chair",
+   "why": "She is the punchline, and she looks less finished than the boy.",
+   "severity": 1
+  }
+ ],
+ "bugs": [
+  "Shutter and timber on the right of Mum's house swap in patches: pictures 0245 (178.4 s teal, 179.1 s brown streaks), 0246, 0250 and 0252.",
+  "Holding through the sneeze starts the next step without a new press: 0215 shows the foot lifting at 157.4 to 157.6 s with a danger outline over houses, and releasing gave 103 awake in 0217 and 0218.",
+  "Seen once, may be intended: the final step onto the bare doorstep had a yellow outline (0250), and the total went from 103 to 109 with no count shown on screen.",
+  "Disclosure: the live view picture shows a row of judges' score cards (6 to 8). I saw it before writing these scores and did not use it."
+ ]
+}
