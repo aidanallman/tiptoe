@@ -29,7 +29,7 @@ export function createRoom({ quality = 'high' } = {}) {
   for (const [x, y] of [[-24, 98], [0, 101], [24, 98], [-34, 80], [34, 80]]) add(ball(2, 10, 6), M('#5d2c27'), x, y, -13.5 + (98 - y) * .05, chair);
 
   // ---- lamp, table, clock, the photograph
-  const shadeM = M('#f1d9a4', { emissive: '#ffb877', emissiveIntensity: 0, side: THREE.DoubleSide, roughness: 1 }), brass = M('#a98142', { metalness: .5, roughness: .42 });
+  const shadeM = M('#4a3a26', { emissive: '#ffb877', emissiveIntensity: 0, side: THREE.DoubleSide, roughness: 1 }), brass = M('#a98142', { metalness: .5, roughness: .42 });
   add(lathe([[0, 0], [15, 0], [15, 2], [5, 5], [1.7, 9], [1.6, 104]], 24), brass, 74, 0, -14); const shade = add(lathe([[28, 0], [25, 5], [18, 32], [17, 34]], 28), shadeM, 74, 96, -14); shade.castShadow = false; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; add(new THREE.CylinderGeometry(.35, .5, 5, 5), M('#c98f3c'), 74 + Math.cos(a) * 27.8, 94, -14 + Math.sin(a) * 27.8).castShadow = false; }
   add(lathe([[0, 40], [19, 40], [19.5, 42], [0, 42]], 30), M('#5a3a24', { roughness: .5 }), -76, 0, 4); add(lathe([[13, 0], [3, 4], [2.4, 40]], 16), M('#4a2f1d'), -76, 0, 4); const mug = M('#dfe3da', { roughness: .45 }); add(lathe([[0, 42], [5.4, 42], [5.8, 53], [5, 53], [4.8, 44]], 22), mug, -72, 0, 8); { const h = add(new THREE.TorusGeometry(3.3, .9, 8, 16), mug, -66, 47.5, 8); h.scale.x = .9; }
   let late = 192; const drawClock = g => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#efe5cc'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.strokeStyle = '#2a2320'; g.lineCap = 'round'; const arm = (a, w, y0, y1) => { g.save(); g.rotate(a); g.lineWidth = w; g.beginPath(); g.moveTo(0, y0); g.lineTo(0, y1); g.stroke(); g.restore(); }; for (let i = 0; i < 12; i++) arm(i * Math.PI / 6, i % 3 ? 5 : 10, -104, -88); arm(late / 60 * Math.PI / 6, 11, 8, -52); arm(late % 60 * Math.PI / 30, 7, 12, -80); }, face = canvas(256, 256, drawClock);
@@ -93,7 +93,7 @@ export function createRoom({ quality = 'high' } = {}) {
     setMood({ mood: m = 'raised', people = 0, minutes = 192, look = 4.4, away = 2.75 } = {}) { mood = m; again = look; door = away; mouth.geometry = mouths[m] || mouths.raised; crowd = people < 60 ? 0 : Math.min(N, Math.max(5, Math.round(people / 10))); late = minutes; drawClock(face.image.getContext('2d')); face.needsUpdate = true; }, setMum(m) { real = m; mum.visible = false; group.add(m.group); m.group.traverse(o => o.layers.set(LAYER)); },
     update(dt, t) {                                               // t: seconds since the click
       const out = mood === 'asleep', lit = out ? .52 * ss(-.3, 1.1, t) : t < 0 ? 0 : clamp(t / .05) * (1 + .22 * Math.exp(-t * 9) * Math.cos(t * 42)); const there = t >= door && t < again ? 0 : 1; bulb.intensity = lit * 1180 * there; front.intensity = lit * (out ? 230 : 480) * there;      // her lamps stay with her: down the hall they would only bleach him
-      hall.intensity = lit * (out ? 1050 : 760); if (crowd) gather(t); cool.intensity = lit * 420; shadeM.emissiveIntensity = lit * .6;
+      hall.intensity = lit * (out ? 1050 : 760); if (crowd) gather(t); cool.intensity = lit * 420; shadeM.emissiveIntensity = lit * .85;
       if (real) { real.update?.(dt, { t, lit }); } else act(t);
       piv.rotation.z = -Math.floor(t + 41) / 60 * 6.283;
     },
