@@ -70,7 +70,7 @@ export function createRoom({ quality = 'high' } = {}) {
   { const h = new THREE.Group(); h.position.copy(DOOR).sub(AT); const wall = M('#ffffff', { map: paper }), wood = M('#d9cdb4'); add(new THREE.PlaneGeometry(260, 260), wall, -166, 130, -34, h); add(new THREE.PlaneGeometry(260, 260), wall, 166, 130, -34, h); add(new THREE.PlaneGeometry(80, 122), wall, 0, 199, -34, h); for (const s of [-1, 1]) add(box(8, 142, 8, 1.5), wood, s * 39, 70, -32, h); add(box(88, 9, 9, 1.5), wood, 0, 142, -32, h); const night = new THREE.MeshBasicMaterial({ color: new THREE.Color(.0015, .005, .009) }); night.userData.noAir = true; add(new THREE.PlaneGeometry(76, 140), night, 0, 70, -60, h).castShadow = false; group.add(h); }
 
   // ---- light
-  const bulb = new THREE.PointLight('#ffcf9e', 0, 520, 1.35); bulb.position.set(74, 104, -6); if (!low) { bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.bias = -.002; bulb.shadow.normalBias = .8; bulb.shadow.radius = 5; bulb.shadow.camera.near = 26; bulb.shadow.camera.far = 420; } const front = new THREE.PointLight('#ffb98a', 0, 330, 1.2); front.position.set(26, 60, 120); const hall = new THREE.PointLight('#ffcf9e', 0, 520, 1.25); hall.position.copy(DOOR).sub(AT).add(new THREE.Vector3(80, 96, 120)); const cool = new THREE.PointLight('#6fa0c4', 0, 170, 1.2); cool.position.copy(DOOR).sub(AT).add(new THREE.Vector3(-20, 120, -46)); group.add(bulb, front, hall, cool);
+  const bulb = new THREE.PointLight('#ffcf9e', 0, 520, 1.35); bulb.position.set(74, 104, -6); if (!low) { bulb.castShadow = true; bulb.shadow.mapSize.set(512, 512); bulb.shadow.bias = -.002; bulb.shadow.normalBias = .8; bulb.shadow.radius = 5; bulb.shadow.camera.near = 26; bulb.shadow.camera.far = 420; } const front = new THREE.PointLight('#ffb98a', 0, 330, 1.2); front.position.set(26, 60, 120); const hall = new THREE.PointLight('#ffcf9e', 0, 520, 1.25); hall.position.copy(DOOR).sub(AT).add(new THREE.Vector3(80, 96, 120)); const cool = new THREE.PointLight('#6fa0c4', 0, 170, 1.2); cool.position.copy(DOOR).sub(AT).add(new THREE.Vector3(-20, 120, -46)); group.add(bulb, front, hall, cool);
   group.traverse(o => { o.layers.set(LAYER); if (o.isMesh) o.frustumCulled = false; }); for (const l of [bulb]) l.shadow?.camera?.layers.set(LAYER);
   const headPos = new THREE.Vector3(0, 104, 4).add(AT); let real = null;
   // One face per kind of night. brows [y, tilt] left and right, how far the lids are down, how quickly the foot taps.
@@ -90,6 +90,6 @@ export function createRoom({ quality = 'high' } = {}) {
       if (real) { real.update?.(dt, { t, lit }); } else act(t);
       piv.rotation.z = -Math.floor(t + 41) / 60 * 6.283;
     },
-    dispose() { group.traverse(o => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); }); real?.dispose?.(); },
+    dispose() { bulb.shadow.dispose(); group.traverse(o => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); } }); real?.dispose?.(); },
   };
 }
