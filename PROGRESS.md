@@ -13,3 +13,4 @@ Deadline: 1 p.m. US Central, Tue Dec 29 2026. Aim: all five deliverables by 11 a
 - 21:45 studio opened, design and contract written, team started
 - 21:50 slowed to three agents because the Mac was overloaded
 - 21:50 node_modules, .tmp and deliverables/work moved to ~/.tiptoe-build and linked, because the Desktop syncs to iCloud
+- 22:03 external drive available for big output, see tools/workdir.sh; back to three agents once Wren ends the first shift
