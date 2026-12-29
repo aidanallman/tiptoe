@@ -18,10 +18,11 @@ export const css = () => `
 .tz .z{transform-box:fill-box;transform-origin:45% 90%}
 .tz .live{fill:#e8eef0;transition:fill .5s}
 .tz .risk{fill:#ff9a3c}
+.tculprit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .12s}.tculprit.on{opacity:1}.tculprit path{fill:none;stroke-linejoin:round;stroke-linecap:round}.tculprit .under{stroke:#1a1426;stroke-width:7;opacity:.75}.tculprit .line{stroke:#ffb14d;stroke-width:3.4}
 .tglow{position:absolute;left:0;top:0;width:150px;height:92px;margin:-46px 0 0 -75px;opacity:0;transition:opacity .6s;pointer-events:none}.tglow.on{opacity:1}.tglow i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,rgba(214,240,255,.55),rgba(190,228,255,.2) 55%,transparent);animation:tglow 1.5s ease-in-out infinite alternate}@keyframes tglow{from{transform:scale(.72);opacity:.55}to{transform:scale(1.04);opacity:1}}@media (prefers-reduced-motion:reduce){.tglow i{animation:none}}
 .tz .crumb{fill:#e8eef0}
 .tz .baby{fill:#e8eef0;stroke:var(--deep);stroke-width:5;paint-order:stroke fill;stroke-linejoin:round}
-.tshh{position:absolute;left:0;top:0;font-size:clamp(30px,4.8vmin,40px);line-height:1;will-change:transform;opacity:0;white-space:nowrap}
+.tshh{position:absolute;left:0;top:0;font-size:clamp(34px,5.4vmin,50px);line-height:1;will-change:transform;opacity:0;white-space:nowrap}
 .tshh span{display:inline-block;-webkit-text-stroke:.2em var(--deep);paint-order:stroke fill}
 .tshh.on{opacity:1}.tshh.on span{animation:tshh var(--life,1.4s) both}
 @keyframes tshh{0%{opacity:0;transform:translateY(10px) rotate(-7deg) scale(.6)}14%{opacity:1;transform:rotate(-3deg) scale(1.08)}24%{transform:rotate(-3deg)}72%{opacity:1;transform:translateY(-7px) rotate(-1deg)}100%{opacity:0;transform:translateY(-16px) rotate(1deg)}}
@@ -66,6 +67,10 @@ export const css = () => `
 .tcap{position:absolute;left:16px;right:16px;bottom:max(13%,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:clamp(28px,6.2vmin,52px);line-height:1.1;text-wrap:balance;opacity:0;pointer-events:none}
 .tcap b{font-weight:400;display:inline-block;padding:.12em .5em .2em;background:var(--deep);color:var(--cream);transform:rotate(-1.4deg);clip-path:polygon(1% 9%,34% 3%,68% 7%,99% 1%,100% 52%,98.6% 94%,61% 98%,30% 93%,.8% 99%,0 50%)}
 .tcap.on{animation:tcap 1.8s 1.75s both}
+.tmum{position:absolute;left:14px;right:14px;bottom:max(11%,calc(env(safe-area-inset-bottom) + 34px));text-align:center;font:400 clamp(33px,7vmin,60px)/1.02 "Tiptoe Note",cursive;text-wrap:balance;opacity:0;pointer-events:none;transition:opacity .2s}
+.tmum b{font-weight:400;display:inline-block;max-width:min(100%,15em);padding:.3em .8em .36em;background:#f1e6cb;color:#22324a;transform:rotate(1.2deg);clip-path:polygon(.6% 6%,22% 2%,47% 5%,74% 1%,99.4% 5%,100% 48%,99% 96%,70% 99%,41% 95%,17% 100%,.4% 95%,0 52%)}
+.tmum.on{opacity:1}.tmum.on b{animation:tmum .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes tmum{from{transform:translateY(130%) rotate(7deg)}to{transform:rotate(1.2deg)}}
 @keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
 
 .ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(47vw,106vh);translate:0 -58%;visibility:hidden}
@@ -142,6 +147,6 @@ export const css = () => `
 
 @media (prefers-reduced-motion:reduce){
 .ttitle.on .tt-l{animation:tfade .8s calc(var(--i)*.12s) both}.ttitle.out .tt-l{animation:tfade .4s reverse both}.ttitle .tt-toe{animation:none}
-.tb .pop,.tnote .paper{animation:tfade .3s both}.tcurf.on{animation:tfade .6s .8s both}.tcurf.on .watch{animation:none}.tshh.on span{animation:tcapf var(--life,1.4s) both}.tnote .nod{animation:none}.tcap.on{animation:tcapf 1.8s 1.75s both}
+.tb .pop,.tnote .paper{animation:tfade .3s both}.tcurf.on{animation:tfade .6s .8s both}.tcurf.on .watch{animation:none}.tshh.on span{animation:tcapf var(--life,1.4s) both}.tnote .nod{animation:none}.tcap.on{animation:tcapf 1.8s 1.75s both}.tmum.on b{animation:tfade .3s both}
 @keyframes tfade{from{opacity:0}to{opacity:1}}@keyframes tcapf{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}}
 `;

@@ -1,4 +1,5 @@
 // Everything drawn on top of the night: title, three Zs, the teaching hand, mumbles, the caught line, Mum's note.
+import { createCulprit } from './culprit.js';
 import { css } from './css.js';
 import { wordmark } from './wordmark.js';
 import { createZs } from './zs.js';
@@ -8,7 +9,7 @@ import { createNote } from './note.js';
 import { createHush } from './hush.js';
 import { curfew } from './curfew.js';
 import { snap } from './postcard.js';
-import { CAUGHT, NEST, PLACES, clockAt, nightName, forecastAfter } from './lines.js';
+import { scold, CAUGHT, NEST, PLACES, clockAt, nightName, forecastAfter } from './lines.js';
 import { createCinema, H } from '../cinema.js';
 
 const store = { get(k) { try { return localStorage.getItem('tiptoe.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('tiptoe.' + k, v); } catch {} } };
@@ -22,8 +23,8 @@ export function createHud(ctx) {
   const { THREE, sim, state: S0, rig } = ctx, game = () => window.__tiptoe, still = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style'); style.textContent = css(); document.head.append(style);
   const root = document.createElement('div'); root.className = 'tui film'; root.lang = 'en';
-  root.innerHTML = `<h1 class="sr">Tiptoe</h1><p class="sr" id="tiphow">Hold Space, a mouse button or a finger to lift a foot. Move or use the arrow keys to aim. Let go to step down. Press again to catch the foot before it lands.</p><div class="ttitle">${wordmark()}</div><div class="tplace" aria-hidden="true"></div><div class="tcount" aria-hidden="true"></div><div class="tcap" aria-hidden="true"><b></b></div><div class="tbtns"><button type="button" class="tmute"></button><button type="button" class="tpause" aria-label="Pause">${ICON.pause}</button></div><div class="tveil"></div><div class="sr" role="status" aria-live="polite"></div>`;
-  (ctx.root || document.body).append(root); const $ = q => root.querySelector(q), title = $('.ttitle'), count = $('.tcount'), cap = $('.tcap'), live = $('[role=status]'), veil = $('.tveil');
+  root.innerHTML = `<h1 class="sr">Tiptoe</h1><p class="sr" id="tiphow">Hold Space, a mouse button or a finger to lift a foot. Move or use the arrow keys to aim. Let go to step down. Press again to catch the foot before it lands.</p><div class="ttitle">${wordmark()}</div><div class="tplace" aria-hidden="true"></div><div class="tcount" aria-hidden="true"></div><div class="tcap" aria-hidden="true"><b></b></div><div class="tmum" aria-hidden="true"><b></b></div><div class="tbtns"><button type="button" class="tmute"></button><button type="button" class="tpause" aria-label="Pause">${ICON.pause}</button></div><div class="tveil"></div><div class="sr" role="status" aria-live="polite"></div>`;
+  (ctx.root || document.body).append(root); const $ = q => root.querySelector(q), title = $('.ttitle'), count = $('.tcount'), cap = $('.tcap'), mum = $('.tmum'), live = $('[role=status]'), veil = $('.tveil');
   document.getElementById('game')?.setAttribute('aria-describedby', 'tiphow');
   const zs = createZs(root, still), hand = createHand(root, still), bubbles = createBubbles(root, THREE), hush = createHush(root, THREE), place = $('.tplace');
   title.insertAdjacentHTML('afterend', curfew(S0.night)); let curf = $('.tcurf'), curfNight = S0.night || 1;
@@ -56,7 +57,7 @@ export function createHud(ctx) {
   addEventListener('pointerdown', onPtr, true); addEventListener('keydown', onK, true);
 
   // ---- the night so far
-  let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
+  let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, rung = 0, film = false, capN = 0;
   const fresh = () => ({ seconds: 0, pose: null }); tally = fresh();
   const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: true, wait: store.get('waited') === '1' }; if (S0.night > 1) learned.hold = learned.drag = learned.drop = true; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again(true) });
@@ -110,6 +111,8 @@ export function createHud(ctx) {
   const lit = document.createElement('div'); lit.className = 'tglow'; lit.setAttribute('aria-hidden', 'true'); lit.innerHTML = '<i></i>'; root.prepend(lit);
   function glow(s, camera) { const h = phase === 'play' && s.up && !s.falling ? s.hint : null; lit.classList.toggle('on', !!h); if (!h) return; spot.set(h.x, 0, h.z).project(camera); lit.style.transform = `translate(${((spot.x + 1) / 2 * root.clientWidth).toFixed(1)}px,${((1 - spot.y) / 2 * root.clientHeight).toFixed(1)}px)`; }
 
+  const culprit = createCulprit(ctx, root);
+
   const api = {
     root, showTitle, note, hand, bubbles, learned,
     get titleShown() { return titleOn; }, get photoless() { return !photoOf; },
@@ -120,8 +123,8 @@ export function createHud(ctx) {
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
-        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; placeQ.length = 0; if (sim.nextNight || s.night > 1) { signpost(nightName(s.night || 1, s.weather?.kind), 2.3); const had = store.get('last.' + (s.night - 1)); if (s.night > 1 && had !== null) signpost(+had === 0 ? 'Last night: nobody. Again?' : `Last night: ${(+had).toLocaleString('en')} awake. Beat it.`, 3); } where(s); }
-        if (phase === 'caught') cap.classList.remove('on'); if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') { hand.hide(); hush.clear(); place.classList.remove('on'); placeQ.length = 0; } if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; rung = 0; placeQ.length = 0; if (sim.nextNight || s.night > 1) { signpost(nightName(s.night || 1, s.weather?.kind), 2.3); const had = store.get('last.' + (s.night - 1)); if (s.night > 1 && had !== null) signpost(+had === 0 ? 'Last night: nobody. Again?' : `Last night: ${(+had).toLocaleString('en')} awake. Beat it.`, 3); } where(s); }
+        if (phase === 'caught') { cap.classList.remove('on'); mum.classList.remove('on'); if (s.phase === 'play' && s.woken > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 4; } } if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') { hand.hide(); hush.clear(); place.classList.remove('on'); placeQ.length = 0; } if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
       if (titleOn) titleT += dt;
@@ -137,18 +140,19 @@ export function createHud(ctx) {
         else if (e.type === 'wire' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x, 12, e.z, ['en', e.woke ? 'TWANNNG!' : 'plink?']); }      // only a wire somebody heard may shout
         else if (e.type === 'cat' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x + (e.dir || 1) * 9, 8, e.z, ['en', 'MRRROW!']); }
         else if (e.type === 'checkpoint' && phase === 'play') where(s);
-        else if (e.type === 'land' && phase === 'play') { if (e.unheard && !e.stumble) { if (!e.plucked) hush.land(e); zs.cheer(e.streak || 1); } }
-        else if (e.type === 'caught') { idle = -1.2; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = (s.stats?.caught || 0) === 3 ? NEST : l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
+        else if (e.type === 'land' && phase === 'play') { if (e.unheard && e.aimed && !e.stumble) { if (!e.plucked) hush.land(e); zs.cheer(e.streak || 1); } }
+        else if (e.type === 'caught') { idle = -1.2; rung = 0; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = (s.stats?.caught || 0) === 3 ? NEST : l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = H.letter - H.click;
         else if (e.type === 'lift') bubbles.hush();
       }
       // One photograph of the night for Mum's note: the last time he was a statue, or the moment the light went on.
+      if (s.phase === 'caught' && s.phaseT > 3 && rung !== s.stats?.caught) { rung = s.stats?.caught; const k = +store.get('scold') || 0, line = scold(k, s.woken); store.set('scold', k + 1); mum.firstChild.textContent = line; mum.classList.add('on'); say(`Mum says: ${line}`); }      // the phone at home has been ringing
       if (s.phase === 'caught' && s.phaseT > 1.9 && photoOf !== 'c' + s.stats?.caught) { photoOf = 'c' + s.stats?.caught; photo = snap(s) || photo; }
       if (phase === 'play' && s.sneeze > 0) { const n = s.sneeze > 0.72 ? 3 : s.sneeze > 0.45 ? 2 : 1; if (n > ahN && !s.pinch) { bubbles.clear(); ahN = n; const a = s.feet[0], b = s.feet[1]; bubbles.pop((a.x + b.x) / 2 + 17, 104, (a.z + b.z) / 2 + 12, ['en', ['ah…', 'aah…', 'AAAH…'][n - 1]]); } } else ahN = 0;
       if (s.phase === 'home' && !photoOf && s.phaseT > H.photo && s.phaseT < H.back) { photoOf = 'home'; photo = snap(s); }
       if (noteT > 0 && ((noteT -= dt) <= 0 || (s.phase === 'home' && s.phaseT >= H.letter))) { noteT = -1; ending(s); }
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
-      stretch(s, camera); glow(s, camera); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
+      stretch(s, camera); glow(s, camera); culprit.update(dt, s, camera, phase === 'play'); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
     },
     dispose() { cinema?.dispose(); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };

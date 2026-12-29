@@ -24,6 +24,7 @@ Players of an earlier game with this idea said they could not tell where the foo
 
 ## Sleep meter
 Three letters: **Z Z Z**. Big, soft, breathing with the city's snore. Noise eats them, quiet slowly restores them. All gone = the city wakes. The score is how many people you woke. Lower is better, zero is legendary.
+While a foot hangs over a loud place, the part of the letters this landing would cost turns orange and trembles. The one thing to blame gets an outline. Holding the foot still for two seconds makes the landing softer: the ring closes, and some orange prints turn white. After the first three steps the print rests beside a quiet place, so every step wants a small slide.
 
 ## Things in the way (all readable without words)
 Nothing and nobody is ever hurt. Buildings are springy: they squash flat and pop back up with a boing, lights on, someone at the window.
