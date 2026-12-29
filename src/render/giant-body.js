@@ -204,7 +204,7 @@ export class Body {
     // ---- face
     const F = FACE[goal.face] || FACE.calm, gf = this.goalFace; for (const kf of FACE_KEYS) gf[kf] = F[kf]; if (goal.mouthing) { const b = Math.max(0, Math.sin(t * 8.5)) * (Math.sin(t * 2.7) > -.5 ? 1 : 0); gf.mo = .2 + 1.1 * b; gf.mk = .1 + .6 * Math.max(0, Math.sin(t * 4.2)); gf.mw = 2 + 1.1 * Math.max(0, Math.cos(t * 4.2)); } if (goal.hitch) { gf.nos += .08 * Math.sin(t * 16) * goal.hitch; gf.mo *= .5 + goal.hitch * .8; }
     if (up && !goal.hitch && goal.face === 'breath') gf.chk = .65 + .45 * clamp(wob * 1.5 + (st.held ? .25 : 0));
-    if (snap) this.face.step(gf, dt, true); else this.face.step(gf, dt); const f = this.face.v, bl = pose ? 0 : this.face.blink;
+    if (snap) this.face.step(gf, dt, true); else this.face.step(gf, dt); const f = this.face.v, bl = pose || wob > .3 || goal.face === 'panic' ? 0 : this.face.blink;
     const exx = s.ex.to(ex, 24, .85, dt, snap), eyy = s.ey.to(ey, 24, .85, dt, snap);
     const rel = (name, dx = 0, dy = 0, dz = 0) => P[name].copy(rest[name]).sub(rest.head).add(v[8].set(dx, dy, dz)).applyQuaternion(Q.head).add(P.head);
     for (let i = 0; i < 2; i++) { const S_ = i ? 'R' : 'L', k = i ? -1 : 1; const e = rel('eye' + S_); this.eyeC[i].copy(e);

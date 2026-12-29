@@ -104,7 +104,7 @@ function headD(p) {
   // ears
   const e = sub(q, [17.2, 97.2, -0.6]), ex = e[0] * 0.86 + e[2] * 0.5, ez = -e[0] * 0.5 + e[2] * 0.86; // turned to face forward
   let ear = ellipsoid([ex, e[1], ez], [1.4, 0.4, 0], [4.6, 5.6, 1.9]);
-  ear = smax(ear, -ellipsoid([ex, e[1], ez], [1.9, 0.5, 1.9], [2.9, 3.8, 1.5]), 0.9);
+  ear = smax(ear, -ellipsoid([ex, e[1], ez], [1.9, 0.5, 1.5], [3.1, 4.0, 1.75]), 0.8);
   d = smin(d, ear, 1.6);
   d = smin(d, cone(p, [0, 88, 1], [0, 76, 1], 9.4, 9.4), 3);
   return d;
@@ -124,7 +124,7 @@ function handD(p) {
 }
 // THE TOE
 const toeP = J.toe, toeT = J.toeTip;
-const NAIL = add(toeT, [0, 2.12, 2.5]), NA_ = 0.38;
+const NAIL = add(toeT, [0, 1.72, 3.35]), NA_ = 0.66;
 const nailQ = p => { const c = Math.cos(NA_), s = Math.sin(NA_), y = p[1] - NAIL[1], z = p[2] - NAIL[2]; return [p[0] - NAIL[0], y * c + z * s, -y * s + z * c]; };
 const nailD = p => { const q = nailQ(p); return ellipsoid([q[0], q[1] + q[0] * q[0] * 0.10, q[2]], [0, -0.42, 0], [1.66, 0.72, 1.85]); };
 function toeD(p) { // a knuckle, a waist, then a fat soft pad with the nail on top
@@ -157,9 +157,9 @@ const CL = (() => {
     push(pts, rs, tag); };
   const R = rng(23), J2 = s => (R() - 0.5) * 2 * s;
   // under layer, close and full
-  for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.2, 1.3, -1.6, f ? 0.6 : 1.6 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(1.0) + (i % 2 ? 1.0 : -0.8) : J2(1.6)); }
+  for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.2, 0.8, -1.6, f ? 0.0 : 1.6 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(1.0) + (i % 2 ? 1.0 : -0.8) : J2(1.6)); }
   // top layer, bolder, with opinions
-  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 1.0, 0.4, fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', az > -1 && az < 0.2 ? ex - 2.2 : ex);
+  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 0.6, 0.4, Math.abs(az) < 0.9 ? 0.3 : fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', az > -1 && az < 0.2 ? ex - 2.2 : ex);
   // the cowlick
   cl([9, 117, -3], [11, 127, -3], [9.5, 135, -1], [16.0, 134.6, 1.5], 3.9, 0.9, 'tuft'); cl([7, 117, -6], [6, 126, -8], [3, 131.5, -8], [-2.2, 130.0, -7], 3.9, 0.9, 'tuft');
   return L;
@@ -270,7 +270,7 @@ function finish(name, m, f) { // f(p, n) -> { w, k1, k2, m }
   }
   (parts[name] ||= []).push({ ...m, si, sw, k1, k2, mk });
 }
-const TRI = { high: { jumper: 11000, trousers: 4600, sock: 5600, head: 7400, hand: 1700, toe: 520, hair: 8200, brow: 260, lid: 330, bird: 460, shoe: 2100 }, low: { jumper: 4200, trousers: 1700, sock: 2200, head: 3400, hand: 760, toe: 240, hair: 3200, brow: 120, lid: 160, bird: 190, shoe: 760 } };
+const TRI = { high: { jumper: 11000, trousers: 4600, sock: 5700, head: 7000, hand: 1700, toe: 1100, hair: 7800, brow: 260, lid: 330, bird: 460, shoe: 2200 }, low: { jumper: 4200, trousers: 1700, sock: 2200, head: 3400, hand: 760, toe: 420, hair: 3100, brow: 120, lid: 160, bird: 190, shoe: 760 } };
 const mirrorMesh = m => { const o = { pos: m.pos.slice(), nor: m.nor.slice(), idx: m.idx.slice() }; for (let i = 0; i < o.pos.length; i += 3) { o.pos[i] *= -1; o.nor[i] *= -1; } for (let i = 0; i < o.idx.length; i += 3) { const t = o.idx[i]; o.idx[i] = o.idx[i + 1]; o.idx[i + 1] = t; } return o; };
 const cache = {}; const cs = draft ? 1.6 : 1;
 function sculpt(key, f, lo, hi, cell, tris, extra, w) { const t0 = Date.now(); const M = cache[key] ||= S.mesh(f, lo, hi, cell * cs); const m = S.decimate(M, tris, extra, w); S.snap(m, f, 0.1, 2); console.log(`${key}: ${M.idx.length / 3} -> ${m.idx.length / 3} tris, ${Date.now() - t0} ms`); return m; }

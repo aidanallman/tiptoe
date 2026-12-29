@@ -14,7 +14,7 @@ export const FACE = {
   pleased: { uL: .66, uR: .66, dL: .85, dR: .85, slant: .15, bY: .6, bT: .5, bL: 0, bR: 0, pup: .6, mw: 4.3, mo: .22, mc: .95, mk: 0, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .18, nos: 1, blush: .5 },
   sorry:   { uL: .72, uR: .72, dL: .15, dR: .15, slant: .9, bY: 1.0, bT: 1.15, bL: 0, bR: 0, pup: .62, mw: 2.4, mo: .9, mc: -.5, mk: .2, mz: 0, teeth: .5, tongue: .5, mx: 0, chk: 0, nos: 1, blush: .5 },
   shh:     { uL: .72, uR: .69, dL: .15, dR: .15, slant: .6, bY: .7, bT: .95, bL: 0, bR: .3, pup: .54, mw: 1.3, mo: .45, mc: 0, mk: .9, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .08, nos: 1, blush: .15 },
-  panic:   { uL: 1, uR: 1, dL: 0, dR: 0, slant: .2, bY: 1.3, bT: .9, bL: 0, bR: 0, pup: .30, mw: 3.6, mo: 1.9, mc: -.6, mk: 0, mz: .5, teeth: .5, tongue: .4, mx: 0, chk: 0, nos: 1.02, blush: .1 },
+  panic:   { uL: 1, uR: 1, dL: 0, dR: 0, slant: .2, bY: 1.3, bT: .9, bL: 0, bR: 0, pup: .30, mw: 3.0, mo: 2.1, mc: -.35, mk: .15, mz: .12, teeth: .5, tongue: .4, mx: 0, chk: 0, nos: 1.02, blush: .1 },
   caught:  { uL: 1.08, uR: 1.08, dL: -.1, dR: -.1, slant: 0, bY: 1.5, bT: .75, bL: 0, bR: 0, pup: .24, mw: 1.5, mo: .7, mc: -.2, mk: .6, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: 0, nos: 1, blush: 0 },
   statue:  { uL: .92, uR: .92, dL: 0, dR: 0, slant: .1, bY: 1.0, bT: .5, bL: .0, bR: .5, pup: .32, mw: 2.5, mo: .16, mc: -.15, mk: 0, mz: .8, teeth: 0, tongue: 0, mx: 0, chk: .1, nos: 1, blush: .2 },
   tickle:  { uL: .52, uR: .22, dL: .6, dR: .8, slant: .7, bY: 1.35, bT: 1.3, bL: .2, bR: 0, pup: .5, mw: 2.7, mo: 1.7, mc: -.1, mk: .2, mz: .2, teeth: .5, tongue: .5, mx: 0, chk: .1, nos: 1.16, blush: .7 },

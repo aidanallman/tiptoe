@@ -54,16 +54,20 @@ vec3 bumpBy(vec3 N, vec3 pos, vec2 gx, vec2 gy, vec2 slope) { // slope in height
 }
 `;
 
+// Loose fibres: a thin skin just outside the wool, thrown away everywhere except where it catches the edge
+const FUZZ = /* glsl */`{ float nv = abs(dot(gN, normalize(vViewPosition))), fz = vnoise(vRest * vec3(7., 11., 7.)) * .5 + vnoise(vRest * 19.) * .35 + vnoise(vRest * 41.) * .15; if (nv > .66 || fz < .50 + .26 * nv || vM.w > .5) discard; }\n`;
+
 // kind: { color: glsl that sets diffuseColor/roughness helpers and `bump`, light: glsl that edits outgoingLight }
-export function dress(THREE, U, { color, light = '', rough = 0.9, side, defines = {}, name }) {
+export function dress(THREE, U, { color, light = '', rough = 0.9, side, defines = {}, name, shell = 0 }) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: 0, side: side ?? THREE.FrontSide }); m.name = name;
   m.customProgramCacheKey = () => 'giant-' + name; m.defines = { ...m.defines, ...defines };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 k1, k2, mk; varying vec4 vK1, vK2, vM; varying vec3 vRest, vWp;`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvK1 = k1 * vec4(2., 2., 100., 100.); vK2 = k2 * vec4(2., 2., 100., 100.); vM = mk; vRest = position; vWp = (modelMatrix * vec4(transformed, 1.)).xyz;`);
+    if (shell) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normal * ${shell.toFixed(3)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON)
-      .replace('#include <color_fragment>', `float gAO = vM.x, gSheen = 0., gSSS = 0., gRimK = 1.; vec3 gScat = vec3(0.); vec2 bSlope = vec2(0.), bGx = vec2(0.), bGy = vec2(0.); vec3 gN = normalize(vNormal);\n${color}`)
+      .replace('#include <color_fragment>', `float gAO = vM.x, gSheen = 0., gSSS = 0., gRimK = 1.; vec3 gScat = vec3(0.); vec2 bSlope = vec2(0.), bGx = vec2(0.), bGy = vec2(0.); vec3 gN = normalize(vNormal);\n${shell ? FUZZ : ''}${color}${shell ? 'bSlope *= 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.4))) , .1) * .95; gSheen = .5; gAO = 1.; gRimK = .22;' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nif (dot(bSlope, bSlope) > 0.) normal = bumpBy(normal, -vViewPosition, bGx, bGy, bSlope);`)
       .replace('#include <opaque_fragment>', /* glsl */`{
         vec3 Nw = inverseTransformDirection(normal, viewMatrix), Ng = inverseTransformDirection(normalize(vNormal), viewMatrix), Vw = normalize(cameraPosition - vWp);
