@@ -22,10 +22,12 @@
   /** Hold for `secs`, sliding the aim to x,z over `swing` of them. */
   R.hold = function* (secs, x, z, swing = .7) { R.press(); let a = null; for (let i = 0; i < secs * 60; i++) { if (x !== undefined && S.up) { a ||= { x: S.drop.x, z: S.drop.z, i }; const u = smooth((i - a.i) / 60 / swing); R.point(R.lerp(a.x, x, u), R.lerp(a.z, z, u)); } yield; } };
   /** Let go. soft: catch it with small taps so it lands without a sound. */
-  R.drop = function* (soft = 0, x, z) { R.let(); let k = 0; for (let i = 0; i < 600 && S.up; i++) { if (soft && S.falling && S.landIn < soft) { R.press(); if (x !== undefined) R.point(x, z); k = 2; } else if (k-- <= 0) R.let(); yield; } R.let(); };
-  R.step = function* (x, z, { hold = 1.1, soft = .15, swing = .7 } = {}) { yield* R.until(s => !s.up); yield* R.hold(hold, x, z, swing); yield* R.drop(soft, x, z); };
+  R.drop = function* (soft = 0, x, z) { R.let(); for (let i = 0; i < 600 && S.up; i++) { if (soft && S.falling && S.landIn < soft) { R.press(); if (x !== undefined) R.point(x, z); } else R.let(); yield; } R.let(); };
+  /** The roof nearest the middle of what the foot can reach. */
+  R.roof = (dx = 0, dz = 0) => { const r = S.reach, d = b => Math.hypot((b.x - r.x - dx) / r.rx, (b.z - r.z - dz) / r.rz); return T.map.buildings.reduce((a, b) => d(b) < d(a) ? b : a); };
+  R.step = function* (x, z, { hold = 1.1, soft = .13, swing = .7 } = {}) { yield* R.until(s => !s.up); yield* R.hold(hold, x, z, swing); yield* R.drop(soft, x, z); };
   /** Walk the route the town was built around. */
-  R.walk = function* (n, opt) { while (n-- > 0 && S.phase === 'play') { const st = S.feet[1 - S.active], q = T.map.route.find(q => q.z > st.z + 12 && q.foot === S.active); if (S.sneeze > 0) { R.press(); yield* R.until(s => s.sneeze <= 0); R.let(); } yield* R.step(q?.x, q?.z, opt); yield* R.wait(.12); } };
+  R.walk = function* (n, opt) { while (n-- > 0 && S.phase === 'play') { const st = S.feet[1 - S.active], q = T.map.route.find(q => q.z > st.z + 12 && q.foot === S.active); if (S.sneeze > 0) { R.press(); yield* R.until(s => s.sneeze <= 0); R.let(); } if (!q) return; yield* R.step(q.x, q.z, opt); yield* R.wait(.12); } };
   R.go = d => { R.let(); T.teleport(d); }; R.skip = g => { for (const _ of g) frame(false); };
   function frame(draw) { if (R.focus) { const f = R.focus(S, R.t); f && T.post?.focusOn?.(f.p || f, f.r ?? 40); } T.step(DT, draw); }
   // ---- filming
