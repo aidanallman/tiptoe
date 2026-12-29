@@ -3,17 +3,19 @@
 // Beyond the contract: boats [{id,x,z,yaw,len,w}], bridges [{id,x,z,yaw,len,w,main}] (also listed in props), rails [{path,w}],
 // route [{pad,foot,x,z,alts:[{pad,x,z}]}], people (total), sneezeZ, clock.building (index into buildings), wires[].kind 'power' | 'washing',
 // home {x,z,w,d,h,doorX,doorZ,doorW,doorH}: the cottage as big as a mountain. Pads also carry x,z,w,l,yaw. Pad type 'step' is the doorstep.
+import { sole } from '../core/foot.js';
 import { rng, inPoly, rectPoly, pathLength, alongPath, clamp, rectsOverlap } from './geom.js';
-import { DISTRICTS } from './route.js';
+import { districtsFor, planFor } from './route.js';
 
 const X0 = -264, X1 = 264, Z0 = -280, Z1 = 1420, W = X1 - X0, H = Z1 - Z0;
 const FREE = 0, STREET = 1, PAD = 2, WATER = 3, BUILT = 4;
 const NEAR = 74;                      // inside this the houses are toy-town small, outside they are bigger blocks
 
-export function buildMap(seed = 7) {
+export function buildMap(seed = 7, { night = 1, plan = planFor(night) } = {}) {
+  const DISTRICTS = districtsFor(plan);
   let R = rng(seed); const local = (i, j = 0) => { R = rng((seed * 7919 + i * 104729 + j * 1299709) >>> 0); }, grid = new Uint8Array(W * H);
   const length = DISTRICTS[DISTRICTS.length - 1].z1;
-  const map = { seed, length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };
+  const map = { seed, night, weather: plan.weather, mirror: false, hard: plan.hard || 0, puddles: [], length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };
 
   const cellAt = (x, z) => { const i = Math.floor(x - X0), j = Math.floor(z - Z0); return i < 0 || j < 0 || i >= W || j >= H ? 255 : grid[j * W + i]; };
   const each = (x0, z0, x1, z1, fn) => { for (let j = Math.max(0, Math.floor(z0 - Z0)); j <= Math.min(H - 1, Math.floor(z1 - Z0)); j++) for (let i = Math.max(0, Math.floor(x0 - X0)); i <= Math.min(W - 1, Math.floor(x1 - X0)); i++) fn(i + X0 + 0.5, j + Z0 + 0.5, j * W + i); };
@@ -61,7 +63,7 @@ export function buildMap(seed = 7) {
       const poly = [...left, ...right]; map.water.push({ poly, pts, w: c.w, main: !!c.main }); stampPoly(poly, WATER, true);
     }
     D.pads.forEach(([role, type, x, lz, w, l, yaw, ex = {}], n) => {
-      const z = lz + D.z0, id = D.id + n, pad = { id, type, poly: rectPoly(x, z, w, l, yaw), x, z, w, l, yaw, district: D.id, main: role === 'at' };
+      const z = lz + D.z0, id = ex.id, pad = { id, type, poly: rectPoly(x, z, w, l, yaw), x, z, w, l, yaw, district: D.id, main: role === 'at' };
       map.pads.push(pad);
       if (type !== 'water') stampPoly(pad.poly, PAD, true, 0.6);
       if (role === 'at') { map.route.push({ pad: id, foot, x: x + (ex.at?.[0] || 0), z: z + (ex.at?.[1] || 0), alts: [] }); foot = 1 - foot; } else map.route[map.route.length - 1].alts.push({ pad: id, x, z });
@@ -184,6 +186,25 @@ export function buildMap(seed = 7) {
     map.districts.push({ id: D.id, z0: D.z0, z1: D.z1, checkpoint: cp });
   }
   map.people = map.buildings.reduce((n, b) => n + b.people, 0);
+  // 8. A wet night leaves puddles on the stones, always with a dry way round.
+  if (plan.weather === 'storm') for (const p of map.pads) {
+    if (!['square', 'carpark'].includes(p.type) || p.id === 'spawn') continue; local(6, Math.round(p.z * 10 + p.x)); const way = map.route.find(r => r.pad === p.id) || p, foot = map.route.find(r => r.pad === p.id || r.alts.some(a => a.pad === p.id))?.foot ?? 0;
+    for (let k = 0, got = 0; k < 40 && got < 2; k++) { const r = R.range(2.2, 4), u = R.range(-1, 1) * (p.w / 2 - r * 0.6), v = R.range(-1, 1) * (p.l / 2 - r), s = Math.sin(p.yaw), c = Math.cos(p.yaw), x = p.x + u * c + v * s, z = p.z - u * s + v * c;
+      if (sole((x - way.x) * (foot === 0 ? 1 : -1), z - way.z) < r + 1.6 || map.puddles.some(q => Math.hypot(q.x - x, q.z - z) < q.r + r + 1)) continue; map.puddles.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +r.toFixed(2) }); got++; }
+  }
+  if (plan.mirror) flip(map);
   return map;
+}
+// The whole town left to right. Feet swap sides, so the walk is exactly as fair as before. The cottage stays: it is home.
+function flip(map) {
+  const seen = new Set(), line = (a) => { if (seen.has(a)) return a; seen.add(a); for (const p of a) p[0] = -p[0]; return a; }, turn = (o) => { o.x = -o.x; if (o.yaw) o.yaw = -o.yaw; return o; };
+  map.mirror = true; map.spawn = [turn(map.spawn[1]), turn(map.spawn[0])];
+  for (const p of map.pads) { turn(p); line(p.poly).reverse(); }
+  for (const w of map.water) { line(w.poly).reverse(); line(w.pts); }
+  for (const l of [map.buildings, map.lamps, map.trees, map.props, map.cats, map.dogs, map.boats, map.bridges, map.puddles]) l.forEach(turn);
+  for (const s of map.streets) line(s.pts); for (const r of map.rails) line(r.path); for (const t of map.trams) line(t.path);
+  for (const w of map.wires) [w.ax, w.az, w.bx, w.bz] = [-w.bx, w.bz, -w.ax, w.az];
+  for (const r of map.route) { r.foot = 1 - r.foot; r.x = -r.x; r.alts.forEach(turn); }
+  if (map.clock) turn(map.clock); for (const d of map.districts) d.checkpoint = [turn(d.checkpoint[1]), turn(d.checkpoint[0])];
 }
 export default buildMap;

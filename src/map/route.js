@@ -102,3 +102,23 @@ export const DISTRICTS = [
     cats: [], dogs: [], buildings: [],
   },
 ];
+
+// ---- other nights. Same walk, different town: some forks shut (houses grow over them), others open, the animals have moved.
+// shut: pads by id. open: [route pad it belongs to, type, x, z, w, l, yaw, extras], z local to the district. cats, dogs: pad id to a new place in it, or null for a night off.
+export const NIGHTS = {
+  1: { weather: 'clear', mirror: false },
+  2: { weather: 'snow', mirror: true, shut: [], open: [], cats: {}, dogs: {} },
+  3: { weather: 'storm', mirror: false, shut: [], open: [], cats: {}, dogs: {} },
+};
+export function planFor(night) { return NIGHTS[night] || NIGHTS[1]; }
+export function districtsFor(plan) {
+  return DISTRICTS.map(D => {
+    const pads = []; D.pads.forEach((p, n) => {
+      const id = D.id + n; if (plan.shut?.includes(id) && p[0] === 'opt') return; const ex = { ...(p[7] || {}), id };
+      for (const k of ['cat', 'dog']) if (plan[k + 's'] && id in plan[k + 's']) { if (plan[k + 's'][id]) ex[k] = plan[k + 's'][id]; else delete ex[k]; }
+      pads.push([...p.slice(0, 7), ex]);
+    });
+    (plan.open || []).forEach(([after, ...p], k) => { let i = pads.findIndex(q => q[7].id === after); if (i < 0) return; while (pads[i + 1]?.[0] === 'opt') i++; pads.splice(i + 1, 0, ['opt', ...p.slice(0, 6), { ...(p[6] || {}), id: after + 'x' + k }]); });
+    return { ...D, pads };
+  });
+}

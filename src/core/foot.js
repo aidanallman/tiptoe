@@ -27,3 +27,21 @@ export function clampReach(stance, foot, x, z, out = { x: 0, z: 0 }) {
   if (x > FOOT.corridor) x = FOOT.corridor; if (x < -FOOT.corridor) x = -FOOT.corridor;
   out.x = x; out.z = z; return out;
 }
+
+// ---- the sole. The same shape the landing print is drawn with (render/world/bake.js, footTexture), as a distance: below 0 is under the sock.
+// Local x points away from the other foot, z towards the toes. What the player sees touch is what touches.
+const oval = (x, z, cx, cz, rx, rz) => { x -= cx; z -= cz; const a = Math.hypot(x / rx, z / rz), b = Math.hypot(x / (rx * rx), z / (rz * rz)); return a * (a - 1) / Math.max(b, 1e-4); };
+const melt = (a, b, k) => { const h = clamp01(0.5 + 0.5 * (b - a) / k); return b + (a - b) * h - k * h * (1 - h); };
+export function sole(x, z) {
+  let d = oval(x, z, -0.1, -11.6, 4.9, 5.4); d = melt(d, oval(x, z, 2.0, -3.4, 3.3, 8.6), 3.2); d = melt(d, oval(x, z, 0.3, 4.6, 7.2, 5.4), 3.4);
+  const t = Math.min(oval(x, z, -4.6, 13.3, 3.0, 3.7), oval(x, z, -0.2, 14.4, 1.55, 2.6), oval(x, z, 3.0, 13.2, 1.45, 2.3), oval(x, z, 5.75, 11.3, 1.35, 2.0), oval(x, z, 7.9, 8.7, 1.2, 1.7));
+  return melt(d, t, 0.35);
+}
+// A net of points just inside the outline, close enough together that no house slips between them.
+export const SOLE = (() => { const p = []; for (let z = -17.4; z <= 17.4; z += 1.2) for (let x = -8.6; x <= 10; x += 1.2) { const d = sole(x, z); if (d <= -0.35 && (d > -1.9 || (Math.round(x / 1.2) % 2 === 0 && Math.round(z / 1.2) % 2 === 0))) p.push([x, z]); } return p; })();
+export const SOLE_BOX = { x0: -7.7, x1: 9.2, z0: -17, z1: 17.1 };
+/** Is any part of the sock (foot 0 or 1, at x, z, yaw) over the rectangle b {x, z, w, d, yaw}? tail: how far it slid to get there. */
+export function underSole(x, z, yaw, foot, bx, bz, hw, hd, byaw, tail = 0) {
+  const s = Math.sin(yaw), c = Math.cos(yaw), k = foot === 0 ? 1 : -1, bs = Math.sin(byaw), bc = Math.cos(byaw), ox = x - bx, oz = z - bz; if (ox * ox + oz * oz > (hw + hd + 18 + tail) ** 2) return false;
+  for (let t = 0; ; t = Math.min(tail, t + 2.5)) { for (const p of SOLE) { const lx = p[0] * k, lz = p[1] - t, dx = ox + lx * c + lz * s, dz = oz - lx * s + lz * c; if (Math.abs(dx * bc - dz * bs) < hw && Math.abs(dx * bs + dz * bc) < hd) return true; } if (t >= tail) return false; }
+}
