@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { rectsOverlap } from '../map/geom.js';
 import { FOOT } from '../core/foot.js';
-import { makeUniforms, dressForeign, AIR, ACT, RECT } from './world/common.js';
+import { makeUniforms, dressForeign, AIR, ACT, RECT, EDGE } from './world/common.js';
 import { noiseTexture, materialArray, groundMaps, lampMap, footTexture } from './world/bake.js';
 import { windowArrays } from './world/windows.js';
 import { makeGround } from './world/terrain.js';
@@ -75,7 +75,7 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   mk('home');
   // the landing mark seen through whatever hides it
   const ghost = new THREE.Mesh(new THREE.PlaneGeometry(30, 50).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, vertexShader: 'varying vec2 l; void main(){ l = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec2 l; uniform sampler2D wFoot; uniform vec4 wDropB, wHits[6], wEar; uniform highp float wT; void main(){ vec2 q = l; q.x *= wDropB.y; float d = texture2D(wFoot, q / vec2(30., 50.) + .5).r * 16. - 6., bad = 0., any = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy))); float a = atan(l.y * .5, l.x) * 9., gap = mix(1.7, .25, wDropB.z), r = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32 - wEar.z * sin(a * 1.4 + wT * 7.) * .26), aa = fwidth(d) + .02, w = mix(.30, .42, wDropB.z) + bad * .2; float ln = 1. - smoothstep(w - aa * .5, w + aa, r); ln *= mix(1., smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)), smoothstep(.25, .6, bad)); vec3 c = mix(mix(vec3(.80, .95, 1.06), vec3(1.43, .61, .16), wEar.z), vec3(1.55, .30, .15), max(any * .62, smoothstep(.15, .5, bad))); gl_FragColor = vec4(c * 1.1, ln * mix(.34, .62, any) * wDropB.x); if (gl_FragColor.a < .004) discard; }` })); ghost.renderOrder = 930; ghost.frustumCulled = false; ghost.visible = false; root.add(ghost);
+    fragmentShader: `varying vec2 l; uniform sampler2D wFoot; uniform vec4 wDropB, wHits[6], wEar; uniform highp float wT; ${EDGE} void main(){ vec2 q = l; q.x *= wDropB.y; float d = texture2D(wFoot, q / vec2(30., 50.) + .5).r * 16. - 6., bad = 0., any = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy))); float gap = mix(1.7, .25, wDropB.z), aa = fwidth(d) + .02, ln = wEdge(d, l, gap, wEar.z, bad, wDropB.z, aa); vec3 c = mix(mix(vec3(.80, .95, 1.06), vec3(1.43, .61, .16), wEar.z), vec3(1.55, .30, .15), max(any * .62, smoothstep(.15, .5, bad))); gl_FragColor = vec4(c * 1.1, ln * mix(.34, .62, any) * wDropB.x); if (gl_FragColor.a < .004) discard; }` })); ghost.renderOrder = 930; ghost.frustumCulled = false; ghost.visible = false; root.add(ghost);
 
   // far things turn simple, then go; only what stands near the feet throws a shadow
   const cull = []; root.traverse(o => { const far = { trees: [420, 360, 300], treesFar: [420, 340, 260], lamps: [470, 400, 320], props: [330, 270, 210] }[o.name]; if (!far) return; o.geometry.boundingSphere || o.geometry.computeBoundingSphere(); cull.push({ o, b: o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere, far, full: o.geometry, lite: o.userData.lite, sh: o.castShadow }); });
@@ -93,6 +93,8 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   const KIND = { building: 0, bridge: iBridge, boat: iBoat }, idx = (type, id) => type === 'building' ? id : type === 'bridge' ? iBridge + map.bridges.findIndex(b => b.id === id) : type === 'boat' ? iBoat + map.boats.findIndex(b => b.id === id) : -1;
   const size = i => i < nB ? map.buildings[i] : i < iBoat ? { ...map.bridges[i - iBridge], d: map.bridges[i - iBridge].len, h: 1.8 } : { ...map.boats[i - iBoat], d: map.boats[i - iBoat].len, h: 1.6 };
   const stir = new Map(), ear = { r: 0, v: 0, kick: 0, was: 0 }; const hot = new Map(), hit = (type, id) => hot.get(type + id) || 0; let wasHot = new Set();
+  // One question answers for the print, the ring, the roofs and the wire: will anybody hear this? They all change on the same clock.
+  const loud = s => s.up && s.phase === 'play' && !s.quiet, PACE = 15;
   function springs(dt, s) {
     for (const f of s.feet) { if (f.y > 40) continue; nearB(f.x, f.z, 24, i => { if (sq.has(i)) return; const b = map.buildings[i]; if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) sq.set(i, { v: 1, s: 0 }); }); }
     for (const [i, o] of sq) {
@@ -100,21 +102,21 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
       let n = 4; const h = Math.min(dt, .05) / n; while (n--) { o.s += ((1 - o.v) * 240 - o.s * 7.5) * h; o.v += o.s * h; if (o.v > lim) { o.v = lim; o.s = Math.min(0, o.s); } if (o.v < .05) { o.v = .05; o.s = Math.max(0, o.s); } }
       if (lim > 8 && Math.abs(o.v - 1) < .004 && Math.abs(o.s) < .05) { o.v = 1; sq.delete(i); } D[A(i) + 3] = o.v; dirty = true;
     }
-    const want = new Set(s.up && s.phase === 'play' ? s.hits.map(h => h.type + h.id) : []); for (const h of s.hits) if (want.has(h.type + h.id) && !hot.has(h.type + h.id)) { hot.set(h.type + h.id, 0); const i = idx(h.type, h.id); if (i >= 0) jig.set(h.type + h.id, i); }
-    for (const [k, v] of hot) { const t = want.has(k) ? 1 : 0, n = v + (t - v) * (1 - Math.exp(-dt * (t ? 14 : 5))); if (!t && n < .01) { hot.delete(k); if (jig.has(k)) { D[A(jig.get(k)) + 6] = 0; jig.delete(k); dirty = true; } } else { hot.set(k, n); if (jig.has(k)) { D[A(jig.get(k)) + 6] = n; dirty = true; } } }
+    const want = new Set(loud(s) ? s.hits.map(h => h.type + h.id) : []); for (const h of s.hits) if (want.has(h.type + h.id) && !hot.has(h.type + h.id)) { hot.set(h.type + h.id, 0); const i = idx(h.type, h.id); if (i >= 0) jig.set(h.type + h.id, i); }
+    for (const [k, v] of hot) { const t = want.has(k) ? 1 : 0, n = v + (t - v) * (1 - Math.exp(-dt * PACE)); if (!t && n < .01) { hot.delete(k); if (jig.has(k)) { D[A(jig.get(k)) + 6] = 0; jig.delete(k); dirty = true; } } else { hot.set(k, n); if (jig.has(k)) { D[A(jig.get(k)) + 6] = n; dirty = true; } } }
     // houses that are about to hear it shiver a little in their sleep
-    const st = new Set(s.up && s.phase === 'play' ? s.stir : []); for (const i of st) if (!stir.has(i)) stir.set(i, 0);
-    for (const [i, v] of stir) { const t = st.has(i) ? 1 : 0, n = v + (t - v) * (1 - Math.exp(-dt * (t ? 9 : 7))), shaken = hot.has('building' + i); if (!t && n < .02) { stir.delete(i); if (!shaken) D[A(i) + 6] = 0; } else { stir.set(i, n); if (!shaken) D[A(i) + 6] = -n; } dirty = true; }
+    const st = new Set(loud(s) ? s.stir : []); for (const i of st) if (!stir.has(i)) stir.set(i, 0);
+    for (const [i, v] of stir) { const t = st.has(i) ? 1 : 0, n = v + (t - v) * (1 - Math.exp(-dt * PACE)), shaken = hot.has('building' + i); if (!t && n < .02) { stir.delete(i); if (!shaken) D[A(i) + 6] = 0; } else { stir.set(i, n); if (!shaken) D[A(i) + 6] = -n; } dirty = true; }
   }
   const byW = new Map(map.wires.map(w => [w.id, w]));
   function mark(dt, s) {
-    const on = s.up && s.phase === 'play' ? 1 : 0, B = U.wDropB.value; B.x += (on - B.x) * (1 - Math.exp(-(on ? 13 : 10) * dt)); if (B.x < .004) B.x = 0; ghost.visible = B.x > 0; if (!on) return; const f = s.feet[s.active], c = Math.cos(s.drop.yaw), n = Math.sin(s.drop.yaw);
+    const on = s.up && s.phase === 'play' ? 1 : 0, B = U.wDropB.value; B.x += (on - B.x) * (1 - Math.exp(-(on ? 13 : 10) * dt)); if (B.x < .004) B.x = 0; ghost.visible = B.x > 0; wires?.warn(loud(s) ? s.wire : null, dt); if (!on) return; const f = s.feet[s.active], c = Math.cos(s.drop.yaw), n = Math.sin(s.drop.yaw);
     
     { const E = U.wEar.value, want = s.heard || 0; if (B.x < .15) { ear.r = 0; ear.v = 0; ear.kick = 0; ear.was = want; }          // the ring lives on a spring: a good catch snaps it in and it quivers
       if (want < ear.was - 1.2) ear.kick = Math.min(1, ear.kick + (ear.was - want) * .10); ear.was = want; const q = Math.min(dt, .05) / 3; for (let i = 0; i < 3; i++) { ear.v += ((want - ear.r) * 300 - ear.v * 19) * q; ear.r += ear.v * q; } if (ear.r < 0) { ear.r = 0; ear.v = Math.abs(ear.v) * .2; } ear.kick *= Math.exp(-dt * 5.5);
-      const k = 1 - Math.exp(-dt * 13); E.x = ear.r; E.y += (Math.min(s.heardNow || 0, ear.r) - E.y) * (1 - Math.exp(-dt * 20)); E.z += (((s.wakes || 0) > 0 ? 1 : 0) - E.z) * k; E.w = ear.kick; const H = U.wHush.value; H.w += ((s.quiet && !s.hits.length ? 1 : 0) - H.w) * k; }
+      const k = 1 - Math.exp(-dt * PACE); E.x = ear.r; E.y += (Math.min(s.heardNow || 0, ear.r) - E.y) * (1 - Math.exp(-dt * 20)); E.z += ((loud(s) ? 1 : 0) - E.z) * k; E.w = ear.kick; const H = U.wHush.value; H.w += ((s.quiet ? 1 : 0) - H.w) * k; }
     U.wDrop.value.set(s.drop.x, s.drop.z, c, n); B.y = s.active === 0 ? 1 : -1; B.z = 1 - clamp(f.y / 22, 0, 1); ghost.position.set(s.drop.x, .15, s.drop.z); ghost.rotation.y = s.drop.yaw;
-    for (let i = 0; i < 6; i++) { const h = s.hits[i], v = U.wHits.value[i]; if (!h) { v.z = -1; continue; } let x, z, r = 4; const b = idx(h.type, h.id); if (h.type === 'building') { const m = map.buildings[h.id]; x = m.x; z = m.z; r = Math.min(6.5, (m.w + m.d) / 4 + 1); } else if (b >= 0) { x = clamp(cx[b], s.drop.x - 7, s.drop.x + 7); z = clamp(cz[b], s.drop.z - 15, s.drop.z + 15); r = 5; } else if (h.type === 'cat') { const m = s.cats.find(k => k.id === h.id) || s.drop; x = m.x; z = m.z; r = 3.4; } else if (h.type === 'tram') { const m = s.trams.find(k => k.id === h.id) || s.drop; x = clamp(m.x, s.drop.x - 7, s.drop.x + 7); z = m.z; r = 6; } else { const w = byW.get(h.id); if (!w) { v.z = -1; continue; } x = s.drop.x; z = w.az + (w.bz - w.az) * ((x - w.ax) / (w.bx - w.ax || 1)); r = 3.2; }
+    for (let i = 0; i < 6; i++) { const h = s.hits[i], v = U.wHits.value[i]; if (!h || s.quiet) { v.z = -1; continue; } let x, z, r = 4; const b = idx(h.type, h.id); if (h.type === 'building') { const m = map.buildings[h.id]; x = m.x; z = m.z; r = Math.min(6.5, (m.w + m.d) / 4 + 1); } else if (b >= 0) { x = clamp(cx[b], s.drop.x - 7, s.drop.x + 7); z = clamp(cz[b], s.drop.z - 15, s.drop.z + 15); r = 5; } else if (h.type === 'cat') { const m = s.cats.find(k => k.id === h.id) || s.drop; x = m.x; z = m.z; r = 3.4; } else if (h.type === 'tram') { const m = s.trams.find(k => k.id === h.id) || s.drop; x = clamp(m.x, s.drop.x - 7, s.drop.x + 7); z = m.z; r = 6; } else { const w = byW.get(h.id); if (!w) { v.z = -1; continue; } x = s.drop.x; z = w.az + (w.bz - w.az) * ((x - w.ax) / (w.bx - w.ax || 1)); r = 3.2; }
       const dx = x - s.drop.x, dz = z - s.drop.z; v.set(dx * c - dz * n, dx * n + dz * c, r, 0); }
   }
 

@@ -89,10 +89,17 @@ export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
   m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|air' + lamp + mist + (storm ? 's' : ''); }; m.needsUpdate = true; return true;
 }
 
+// The edge of the print. Quiet: one smooth line, breathing slowly. Heard: thick shark teeth that shudder, with short strokes shouting outwards. You can tell them apart without any colour.
+export const EDGE = /* glsl */`float wEdge(float d, vec2 l, float gap, float wk, float bad, float nr, float aa) {
+  float u = atan(l.y * .5, l.x) / 6.2831853, tooth = abs(fract(u * 20. + wT * .5) - .5) * 2., e = d - gap - wk * ((tooth - .25) * (2.1 + bad * .7) + sin(wT * 31.) * .13);
+  float w = mix(mix(.34, .46, nr) * (1. + .14 * sin(wT * 1.7)), .60 + .16 * bad, wk), line = 1. - smoothstep(w - aa * .5, w + aa, abs(e) * mix(1., .66, wk));
+  float p = fract(wT * 1.8), v = abs(fract(u * 10. + .25) - .5) * 5.6, o = d - gap - 2.7 - p * 1.3; line = max(line, wk * (1. - p * p) * (1. - smoothstep(.26, .30 + aa, v)) * smoothstep(-aa, .1, o) * (1. - smoothstep(1.7, 1.8 + aa, o)));
+  return line; }`;
 const MARK = kind => /* glsl */`
 uniform sampler2D wFoot; uniform vec4 wDrop, wDropB, wHits[6], wEar;      // wEar: how far it will carry, how far it would carry now, does it reach a bed, a shiver
 // The landing mark: the giant's own moon shadow, edged with light, laid over whatever is below it.
 float wFootD(vec2 l) { l.x *= wDropB.y; return texture2D(wFoot, l / vec2(30., 50.) + .5).r * 16. - 6.; }
+${EDGE}
 vec3 wMark(vec3 col, vec3 P, vec3 N) {
   if (wDropB.x < .004) return col; vec2 r = P.xz - wDrop.xy; float aa = length(fwidth(P.xz)) * .75 + .02, rr = dot(r, r), on = wDropB.x; if (rr > 1700.) return col;
   vec2 l = vec2(r.x * wDrop.z - r.y * wDrop.w, r.x * wDrop.w + r.y * wDrop.z); float top = mix(.45, 1., smoothstep(.0, .5, N.y));
@@ -106,9 +113,9 @@ vec3 wMark(vec3 col, vec3 P, vec3 N) {
       col += ec * k * (crest * 1.15 + tail * .13 * in_ + run * .20 + fill * .20 + lip * .55); } }
   if (rr > 640.) return col;
   float d = wFootD(l), bad = 0., any = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
-  float near_ = wDropB.z, gap = mix(1.7, .25, near_), a = atan(l.y * .5, l.x) * 9., wk = wEar.z, calm = wHush.w;
-${kind === 'snow' ? '  col *= 1. - on * .62 * exp(-wSq((d - gap - 1.05) / .95));          // on snow the line needs its own shadow\n' : ''}  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32 - wk * sin(a * 1.4 + wT * 7.) * .26), w = mix(.34, .46, near_) + bad * .22;
-  float line = 1. - smoothstep(w - aa * .5, w + aa, ring), dash = smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)); line *= mix(1., dash, smoothstep(.25, .6, bad));
+  float near_ = wDropB.z, gap = mix(1.7, .25, near_), wk = wEar.z, calm = wHush.w;
+${kind === 'snow' ? '  col *= 1. - on * .62 * exp(-wSq((d - gap - 1.05) / .95));          // on snow the line needs its own shadow\n' : ''}  float ring = abs(d - gap);
+  float line = wEdge(d, l, gap, wk, bad, near_, aa);
   float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = top * mix(1., .30, smoothstep(1., 2.4, P.y));
   vec3 lc = mix(mix(vec3(.80, .95, 1.06), warm * .92, wk), vec3(1.55, .30, .15), max(any * .62, smoothstep(.15, .5, bad)));
   col = mix(col, col * vec3(.13, .16, .22) + vec3(.002, .006, .012) + vec3(.16, .022, .01) * bad * fill + vec3(.045, .016, .003) * wk * fill + vec3(.05, .085, .10) * calm * fill, max(fill * mix(.62, .86, near_), soft) * on);
