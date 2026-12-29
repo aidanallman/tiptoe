@@ -8,13 +8,14 @@ import * as grey from './greybox.js';
 
 const q = new URLSearchParams(location.search), num = (k) => (q.has(k) ? +q.get(k) : null), harness = q.get('harness') === '1', onlyGrey = q.get('grey') === '1';
 const canvas = document.getElementById('game'), coarse = matchMedia('(pointer: coarse)').matches;
-let quality = ['low', 'mid', 'high'].includes(q.get('q')) ? q.get('q') : coarse ? 'low' : (navigator.hardwareConcurrency || 8) < 6 ? 'mid' : 'high';
+const saved = (() => { try { return localStorage.getItem('tiptoe.tier'); } catch { return null; } })();
+let quality = ['low', 'mid', 'high'].includes(q.get('q')) ? q.get('q') : ['low', 'mid'].includes(saved) ? saved : coarse ? 'low' : (navigator.hardwareConcurrency || 8) < 6 ? 'mid' : 'high';
 const map = buildMap(num('seed') ?? 7), sim = createSim(map), state = sim.state;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'high', powerPreference: 'high-performance', preserveDrawingBuffer: harness });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = quality !== 'low'; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 1, 1600), rig = createRig(camera, map);
 const views = {}, broken = {};
-let post = null, scale = 1, wantScale = 1, paused = false, last = performance.now(), pr = 1, slowT = 0, fps = 60, over = 0, under = 0;
+let post = null, scale = 1, wantScale = 1, paused = false, last = performance.now(), pr = 1, slowT = 0, fps = 60, wantPr = 1, struggling = 0; const times = [];
 
 // ---- views
 const makers = {
@@ -67,6 +68,7 @@ function frame(dt) {
   const vdt = state.hitStop > 0 ? dt * 0.08 : dt * scale;
   rig.update(vdt, state, events);
   run('world', vdt, events); run('giant', vdt, events); run('audio', dt, events); run('hud', dt, events);
+  if (!harness) reseam(events);
   hooks.onFrame?.(vdt, state, events);
 }
 function draw(dt) {
@@ -74,10 +76,16 @@ function draw(dt) {
   if (post) try { post.render(dt, state); return; } catch (e) { broken.post = e.message; console.warn('[tiptoe] post broke: ' + (e.stack || e.message)); post = null; renderer.setRenderTarget(null); }
   renderer.render(scene, camera);
 }
-function pace(ms) {                                          // keep it smooth: trade pixels for frames
-  fps += (1000 / ms - fps) * 0.05; if (ms > 21) { over++; under = 0; } else if (ms < 17.5) { under++; over = Math.max(0, over - 1); }
-  if (over > 45 && pr > 0.6) { pr = Math.max(0.6, pr - 0.12); over = 0; size(); } if (under > 900 && pr < 1) { pr = Math.min(1, pr + 0.08); under = 0; size(); }
+// Keep it smooth by trading pixels for frames. Judged on the middle frame of the last second and a half, so one hiccup changes nothing.
+// The size only changes the moment a foot lifts, when the whole picture is moving and nobody can see the seam.
+function pace(ms) {
+  fps += (1000 / ms - fps) * 0.05; times.push(ms); if (times.length < 90) return;
+  const mid = times.sort((a, b) => a - b)[45]; times.length = 0;
+  if (mid > 20.5) wantPr = Math.max(0.55, pr * Math.max(0.75, Math.sqrt(16 / mid))); else if (mid < 17.4 && pr < 1) wantPr = Math.min(1, pr * 1.06);
+  struggling = mid > 27 && pr <= 0.56 ? struggling + 1 : 0;
+  if (struggling === 6 && !q.has('q')) try { localStorage.setItem('tiptoe.tier', quality === 'high' ? 'mid' : 'low'); } catch {}   // start lighter next time
 }
+function reseam(events) { if (Math.abs(wantPr - pr) < 0.03 || !(state.phase === 'title' || events.some(e => e.type === 'lift' || e.type === 'caught'))) return; pr = wantPr; times.length = 0; size(); }
 function loop(now) {
   requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
   const ms = now - last; last = now; if (paused || harness) return; const dt = Math.min(ms / 1000, 0.1); if (ms < 200) pace(ms); frame(dt); draw(dt);

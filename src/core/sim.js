@@ -6,14 +6,14 @@ export const STEP = 1 / 120;
 export const TUNE = {
   hover: 22, minLift: 8, riseSpeed: 34, liftK: 9, catchK: 19,
   fallA: 9, fallJ: 38,                     // slow at first, then faster: about 1.3 s from hover
-  follow: 7.5,                             // how lazily the foot follows the finger, higher is snappier
+  follow: 7.5, swing: 4.4, swingT: 0.75,   // how lazily the foot follows the finger. It starts heavy and frees up as the leg swings
   silentV: 19, spanV: 88,                  // touchdown speed: below silentV is silent
   magnet: 2.5,
   wobbleFrom: 3.0, wobbleTo: 7.5, sway: 7,
-  quietDelay: 0.7, quiet: 3.2, silentTreat: 5, softTreat: 11,
+  quietDelay: 0.7, quiet: 2.3, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
   caughtTime: 2.5, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
-  edge: { oldtown: 0.9, canals: 1.25, tramtown: 1.55, hills: 1.6, home: 1.4 },     // the city sleeps more lightly as the night goes on (meter only, the count stays honest)
+  edge: { oldtown: 0.85, canals: 2, tramtown: 3.8, hills: 3.4, home: 2.6 },     // the city sleeps more lightly as the night goes on (meter only, and mostly for real mistakes)
   help: [{ fall: 1, magnet: 1, pull: 0, noise: 1 }, { fall: 0.72, magnet: 1.45, pull: 5, noise: 0.8 }, { fall: 0.55, magnet: 1.8, pull: 9, noise: 0.65 }],   // quiet kindness after two and three catches in one district
   hitStop: 0.055, hitStopLoud: 0.09,
   assist: { oldtown: 9, canals: 5, tramtown: 4, hills: 4, home: 12 },
@@ -126,14 +126,14 @@ export function createSim(map, opts = {}) {
   // ---- noise and waking
   // A noise wakes the nearest sleepers first: a let-go stirs a couple of people, one squashed house wakes its street.
   function wake(x, z, add) {
-    if (add < 1.5) return; const reach = 14 + add * 1.6, list = []; let want = add < 8 ? add * 0.22 : 1.8 + (add - 8) * 0.42, n = 0, far = 10;
+    if (add < 1.5) return; const reach = 14 + add * 1.6, list = []; let want = add < 8 ? add * 0.32 : 2.5 + (add - 8) * 0.42, n = 0, far = 10;
     near(x, z, reach + 8, b => { if (!wokeSet.has(b.id) && b.people) { const d = Math.hypot(b.x - x, b.z - z) - (b.w + b.d) / 4; if (d < reach) list.push([d, b]); } });
     list.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id);
     for (const [d, b] of list) { if (want < 0.5) break; wokeSet.add(b.id); const k = Math.min(b.people, Math.max(1, Math.round(want))); n += k; want -= k; far = Math.max(far, d + 4); }
     state.woken += n; state.asleep = Math.max(0, people - state.woken); settled = false;
     emit('wake', { x, z, radius: clamp(Math.max(far, 6 + add), 10, reach), power: clamp(add / 45, 0.05, 1), people: n });
   }
-  function makeNoise(add, x, z) { add *= (1 - state.mask) * H.noise; if (add <= 0.05) return 0; state.noise = Math.min(100, state.noise + add * T.edge[district().id]); sinceNoise = 0; wake(x, z, add); return add; }
+  function makeNoise(add, x, z) { add *= (1 - state.mask) * H.noise; if (add <= 0.05) return 0; state.noise = Math.min(100, state.noise + add * lerp(1, T.edge[district().id], clamp(add / 18, 0.3, 1))); sinceNoise = 0; wake(x, z, add); return add; }
 
   function lift() {
     const f = state.feet[state.active]; f.planted = false; state.up = true; state.falling = false; state.slipping = false; state.airT = 0; liftT = 0; fallT = 0; f.vx = f.vz = 0; f.vy = 7; mag.x = mag.z = magWant.x = magWant.z = 0; twanged.clear();
@@ -150,7 +150,7 @@ export function createSim(map, opts = {}) {
       else if (h.type === 'bridge') { thump += 9 * force; emit('squash', { id: h.id, kind: 'bridge', x: f.x, z: f.z, force }); }
       else if (h.type === 'boat') { thump += 7 * force; emit('squash', { id: h.id, kind: 'boat', x: f.x, z: f.z, force }); }
       else if (h.type === 'cat') { const c = cats.find(q => q.id === h.id); c.mode = 'bolt'; c.t = 0; c.dir = Math.sign(c.x - f.x) || 1; thump += 26; state.stats.cats++; emit('cat', { id: c.id, x: c.x, z: c.z }); }
-      else if (h.type === 'tram') { const t = trams.find(q => q.id === h.id); thump += 11; state.stats.trams++; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
+      else if (h.type === 'tram') { const t = trams.find(q => q.id === h.id); thump += 7; state.stats.trams++; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
     }
     if (blds) { n += Math.min(46, 14 + blds * 5) * force; for (const h of hits) if (h.type === 'building' && !wokeSet.has(h.id)) { wokeSet.add(h.id); state.woken += Math.min(3, map.buildings[h.id].people); } }
     n += thump; loud = clamp(Math.max(loud, n / 48), 0, 1);
@@ -168,7 +168,7 @@ export function createSim(map, opts = {}) {
     state.active = 1 - i; state.held = false; freeze = silent ? 0 : lerp(T.hitStop, T.hitStopLoud, loud);
     const lead = Math.max(state.feet[0].z, state.feet[1].z); state.progress = clamp(lead / map.length, 0, 1);
     let d = state.district; while (d < map.districts.length - 1 && f.z >= map.districts[d + 1].z0 + 5) d++;
-    if (d !== state.district && state.noise < 100) { state.district = d; base = state.woken; clockT = 0; catches = 0; setHelp(); emit('checkpoint', { district: d, x: f.x, z: f.z }); }
+    if (d !== state.district && state.noise < 100) { state.district = d; base = state.woken; clockT = 0; catches = 0; setHelp(); state.noise *= 0.5; emit('checkpoint', { district: d, x: f.x, z: f.z }); }
     if (state.noise >= 100) return caught();
     if (surface === 'step' || (door && f.z > door.z - 12)) return arrive();
     if (sneezeMode === 'none' && f.z >= map.sneezeZ && district().id === 'hills') { sneezeMode = 'soon'; sneezeT = 0; }
@@ -220,7 +220,7 @@ export function createSim(map, opts = {}) {
       f.vy -= (T.fallA + T.fallJ * fallT) * H.fall * (state.slipping ? 1.35 : 1) * dt; fallT += dt;
     }
     predict();
-    swayAt(state.wobble, sw); const w = T.follow, tx = aim.x + sw.x + (state.falling ? mag.x : 0), tz = aim.z + sw.z + (state.falling ? mag.z : 0);
+    swayAt(state.wobble, sw); const w = lerp(T.swing, T.follow, smooth(liftT / T.swingT)), tx = aim.x + sw.x + (state.falling ? mag.x : 0), tz = aim.z + sw.z + (state.falling ? mag.z : 0);
     f.vx += (w * w * (tx - f.x) - 2 * w * f.vx) * dt; f.vz += (w * w * (tz - f.z) - 2 * w * f.vz) * dt; f.x += f.vx * dt; f.z += f.vz * dt;
     f.yaw += (yawFor(state.active, f.x) - f.yaw) * (1 - Math.exp(-6 * dt));
     const y0 = f.y; f.y += f.vy * dt;

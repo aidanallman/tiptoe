@@ -37,7 +37,7 @@ export function noSteer(holdFor = 1) { let t = 0; return (sim) => { t += STEP * 
 export const PEOPLE = {
   //          react s, aim error, seconds spent aiming, chance to notice a warning, chance to try a last-moment tap, tap timing error s, chance to take a fork, gives up waiting after s
   child:  { react: 0.55, aim: 6.0, look: 0.55, notice: 0.35, tap: 0.10, tapErr: 0.22, fork: 0.35, wait: 0.6, learn: 0.012 },
-  adult:  { react: 0.38, aim: 3.2, look: 1.05, notice: 0.75, tap: 0.30, tapErr: 0.11, fork: 0.35, wait: 1.8, learn: 0.02 },
+  adult:  { react: 0.42, aim: 4.4, look: 0.95, notice: 0.6, tap: 0.20, tapErr: 0.12, fork: 0.35, wait: 1.8, learn: 0.02 },
   gamer:  { react: 0.24, aim: 1.7, look: 0.85, notice: 0.95, tap: 0.85, tapErr: 0.045, fork: 0.5, wait: 2.6, learn: 0.005 },
 };
 export function person(kind, rand) {

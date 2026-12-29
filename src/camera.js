@@ -45,13 +45,13 @@ export function createRig(camera, map) {
         if (s.phase === 'home') { d += lerp(66, 120, tall); y -= 20; ly = 62; w = 1.1; }
         const lx = Math.cos(az), sx = Math.sin(az);
         wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(6, 14, tall));
-        want.set(fx * 0.6 + side + sx * d, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
+        want.set(fx * 0.6 + side + sx * d + Math.sin(t * 0.37) * 0.8, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
         if (glide > 0) w = lerp(w, 1.5, clamp(glide - 0.9, 0, 1));
       }
       if (first) { pos.set(want); look.set(wantL); fov = shot.fov; first = false; }
       pos.go(want, w, dt); look.go(wantL, w * 1.12, dt); fov += ((s.phase === 'title' ? 52 : shot.fov) - fov) * (1 - Math.exp(-3 * dt));
-      for (const e of events) if (e.type === 'land') kickV -= 5 + e.loud * 26; else if (e.type === 'sneeze') kickV += 60;
-      kickV += (-160 * kick - 15 * kickV) * dt; kick += kickV * dt;                 // one small weighty nod, then still
+      for (const e of events) if (e.type === 'land') kickV -= 5 + e.loud * 60; else if (e.type === 'sneeze') kickV += 60;
+      kickV += (-105 * kick - 12 * kickV) * dt; kick += kickV * dt;                 // one small weighty nod, then still
       pose.pos.copy(pos.p); pose.pos.y += kick; pose.look.copy(look.p); pose.look.y += kick * 0.75; pose.fov = fov;
       overW += clamp(overTo - overW, -overRate * dt, overRate * dt); if (overW <= 0 && overTo === 0) over = null;
       if (over) { const o = { pos: pose.pos.clone(), look: pose.look.clone(), fov: pose.fov }; over(dt, s, o); const k = smooth(overW); pose.pos.lerp(o.pos, k); pose.look.lerp(o.look, k); pose.fov = lerp(pose.fov, o.fov, k); }
