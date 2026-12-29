@@ -12,20 +12,21 @@ export const css = () => `
 .tui .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tui [hidden]{display:none!important}
 
-.tz{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;width:clamp(124px,17vmin,176px);transform:translateX(-50%);transition:opacity .6s}
-.tz .ghost{fill:#8fa7b3;fill-opacity:.2;stroke:var(--deep);stroke-opacity:.5;stroke-width:2.4;paint-order:stroke}
+.tz{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:clamp(124px,17vmin,176px);transition:opacity .4s}
+.tz .edge{fill:var(--deep);stroke:var(--deep);stroke-width:7;stroke-linejoin:round;fill-opacity:.8;stroke-opacity:.8}
+.tz .ghost{fill:#4d6470}
 .tz .z{transform-box:fill-box;transform-origin:45% 90%}
 .tz .live{fill:#e8eef0;transition:fill .5s}
 .tz.danger .live{fill:var(--gold)}
 .tz .crumb{fill:#e8eef0}
-.tcount{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + clamp(68px,9vmin,96px));left:0;right:0;text-align:center;font-size:clamp(17px,2.6vmin,22px);opacity:0;transform:translateY(-4px);transition:opacity .9s,transform .9s;color:var(--gold);text-shadow:0 1px 0 var(--deep),1px 0 0 var(--deep),-1px 0 0 var(--deep),0 -1px 0 var(--deep)}
-.tcount.on{opacity:1;transform:none;transition-duration:.15s}
+.tcount{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + clamp(68px,9vmin,96px));left:max(20px,calc(env(safe-area-inset-left) + 4px));font-size:clamp(25px,4.4vmin,36px);line-height:1;opacity:0;transform:translateY(-6px) rotate(-2deg);transition:opacity .7s,transform .7s;color:var(--gold);-webkit-text-stroke:5px var(--deep);paint-order:stroke fill}
+.tcount.on{opacity:1;transform:rotate(-2deg);transition-duration:.15s}
 
 .tbtns{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;transition:opacity .6s}
 .tbtns button{width:48px;height:48px;padding:12px;opacity:.62;transition:opacity .2s,transform .2s}
 .tbtns button:hover{opacity:1}.tbtns button:active{transform:scale(.9)}
 .tbtns path{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.tui.film .tz,.tui.film .tbtns .tpause{opacity:0;pointer-events:none}
+.tui.film .tz,.tui.film .tcount,.tui.film .tbtns .tpause{opacity:0;pointer-events:none}
 
 .tb{position:absolute;left:0;top:0;will-change:transform}
 .tb .pop{position:relative;transform-origin:var(--tx,50%) 100%;animation:tpop .42s cubic-bezier(.2,1.7,.4,1) both}
@@ -42,12 +43,12 @@ export const css = () => `
 .tcap.on{animation:tcap 1.75s .62s both}
 @keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
 
-.ttitle{position:absolute;left:50%;top:max(7%,calc(env(safe-area-inset-top) + 18px));width:min(86vw,760px,120vh);transform:translateX(-50%);visibility:hidden}
-@media (max-aspect-ratio:1/1){.ttitle{top:max(9%,calc(env(safe-area-inset-top) + 54px));width:min(92vw,680px)}}
+.ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(50vw,112vh);translate:0 -58%;visibility:hidden}
+@media (max-aspect-ratio:1/1){.ttitle{right:auto;left:50%;top:60%;width:min(92vw,68vh);translate:-50% 0}}
 .ttitle.on{visibility:visible}
 .ttitle .tt-l{transform-box:fill-box;transform-origin:50% 100%}
 .ttitle.on .tt-l{animation:tsneak 1.15s calc(var(--i)*.24s + .1s) both cubic-bezier(.35,0,.3,1),tidle 4.4s calc(var(--i)*.24s + 2s + var(--i)*.09s) infinite ease-in-out}
-.ttitle.out{visibility:visible}.ttitle.out .tt-l{animation:tleave .55s calc(var(--i)*.05s) both ease-in}
+.ttitle.out{visibility:visible}.ttitle.out .tt-l{animation:tleave .26s calc(var(--i)*.025s) both ease-in}
 .ttitle .tt-toe{transform-box:fill-box;transform-origin:10% 60%;animation:ttoe 5.2s 3s infinite}
 @keyframes tsneak{0%{opacity:0;transform:translate(-120px,0) rotate(-6deg)}8%{opacity:1}22%{transform:translate(-92px,-34px) rotate(9deg)}38%{transform:translate(-64px,0) rotate(-5deg) scale(1.05,.94)}46%{transform:translate(-64px,0) rotate(-3deg)}66%{transform:translate(-26px,-40px) rotate(10deg)}86%{transform:translate(0,0) rotate(-3deg) scale(1.06,.92)}100%{opacity:1;transform:none}}
 @keyframes tidle{0%,100%{transform:none}45%{transform:translateY(-4px) scale(.995,1.018)}}

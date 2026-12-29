@@ -11,7 +11,7 @@ const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 1, 1600
 const sim = { aim: { x: 0, z: 0 }, state, restart() { state.phase = 'play'; } }; let ev = [], paused = false; window.__tiptoe = { state, sim, views: {}, pause(v) { paused = v; } };
 const hud = window.hud = createHud({ THREE, sim, state, camera, root: document.body }); let last = performance.now();
 const show = q.get('show'), s = q.get('s') || 'title'; window.fire = e => ev.push(e); const tick = dt => { state.t += dt; state.phaseT += dt; hud.update(dt, state, ev, camera); ev = []; };
-if (s !== 'title') { hud.titleSeen = true; tick(.01); state.phase = 'play'; tick(.01); state.phase = s; }
+if (s !== 'title') { tick(.01); state.phase = 'play'; tick(.01); state.phase = s; }
 if (s === 'home') { ev.push(...Array.from({ length: n('cats', 0) }, () => ({ type: 'cat' }))); if (q.has('sneezed')) ev.push({ type: 'sneeze' }); tick(.01); for (let i = 0; i < n('secs', 163) * 0; i++); state.phase = 'home'; ev.push({ type: 'mum' }); tick(.01); tick(3.5); }
 if (s === 'caught') ev.push({ type: 'caught', pose: q.get('pose') || 'statue' }); if (show === 'pause') setTimeout(() => document.querySelector('.tpause').click(), 100);
 if (show === 'drag' || show === 'letgo' || show === 'tap') { state.up = state.held = true; state.airT = 1; if (show === 'letgo') { hud.learned.drag = true; state.airT = 2; } if (show === 'tap') { hud.learned.drop = hud.learned.drag = true; state.falling = true; state.feet[1].y = 14; } }

@@ -10,7 +10,7 @@ export function createZs(root, still) {
   const svg = el('svg', { viewBox: '0 0 160 78', class: 'tz', 'aria-hidden': 'true' }), defs = el('defs'); svg.append(defs); const uid = 'z' + Math.random().toString(36).slice(2, 7);
   const zs = SIZES.map(([x, y, s, r, seed], i) => {
     const d = zed(s, seed), bite = el('path', { d: BITE }), clip = el('clipPath', { id: uid + i }, [bite]); defs.append(clip);
-    const live = el('path', { d, class: 'live' }), g = el('g', { class: 'z' }, [el('path', { d, class: 'ghost' }), el('g', { 'clip-path': `url(#${uid}${i})` }, [live])]);
+    const live = el('path', { d, class: 'live' }), g = el('g', { class: 'z' }, [el('path', { d, class: 'edge' }), el('path', { d, class: 'ghost' }), el('g', { 'clip-path': `url(#${uid}${i})` }, [live])]);
     svg.append(el('g', { transform: `translate(${x} ${y}) rotate(${r})` }, [g])); return { g, bite, s, w: 58 * s, fill: 1, shown: -1, k: 0, kv: 0, x, y };
   });
   const crumbs = []; root.append(svg); let calm = 1, last = 0, t = 0, danger = false;

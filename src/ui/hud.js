@@ -49,7 +49,7 @@ export function createHud(ctx) {
   const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again() });
   function again() { note.hide(); veil.style.opacity = 0; if (sim.restart) sim.restart(); rig?.snap?.(); }
-  function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v); if (v) say('Tiptoe'); }
+  function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v && title.dataset.was === '1'); title.dataset.was = v ? '1' : ''; if (v) say('Tiptoe'); }
 
   function teach(dt, s) {
     if (s.sneeze > 0) { idle = s.pinch ? 0 : idle + dt; if (idle > 0.5) hand.show('press', 'hold'); else hand.hide(); return; }
@@ -70,14 +70,14 @@ export function createHud(ctx) {
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); veil.style.opacity = 0; }
-        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; if (!titleOn && phase === 'title' && !api.titleSeen) showTitle(true); titleT = Math.max(titleT, titleOn && titleT > 2.4 ? 9 : 0); }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); }
         if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') hand.hide(); if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
-        phase = s.phase; root.classList.toggle('film', s.phase === 'title' || s.phase === 'home');
+        phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
-      if (titleOn) { titleT += dt; if (titleT > 2.6) api.titleSeen = true; if (phase === 'play' && titleT > 3.2) showTitle(false); }
+      if (titleOn) titleT += dt;
       if (phase === 'title' && !api.cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
       if (phase === 'title') { if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
-      if (phase === 'play') { tally.seconds += dt; if (titleOn && titleT < 2) hand.hide(); else teach(dt, s); }
+      if (phase === 'play') { tally.seconds += dt; teach(dt, s); }
       for (const e of events || []) {
         if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
         else if (e.type === 'cat') tally.cats++; else if (e.type === 'sneeze') tally.sneezed = true;
