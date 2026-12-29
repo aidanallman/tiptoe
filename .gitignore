@@ -4,3 +4,4 @@ node_modules
 *.log
 deliverables/work
 studio/local.json
+studio/shots/

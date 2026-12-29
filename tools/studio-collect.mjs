@@ -144,7 +144,7 @@ if (!once) { let p = 0; try { p = +fs.readFileSync(PID, 'utf8'); process.kill(p,
 fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(path.join(SNAP, 'shots'), { recursive: true });
 for (const f of fs.readdirSync(path.join(SNAP, 'shots'))) if (SHOT.test(f) && !fs.existsSync(path.join(SHOTS, f))) fs.copyFileSync(path.join(SNAP, 'shots', f), path.join(SHOTS, f)); // .tmp was emptied: the repo remembers
 if (!fs.existsSync(OUT) && fs.existsSync(path.join(SNAP, 'activity.jsonl'))) fs.copyFileSync(path.join(SNAP, 'activity.jsonl'), OUT);
-function snapshot() { count(); for (const f of ['activity.jsonl', 'totals.json']) fs.copyFileSync(path.join(LIVE, f), path.join(SNAP, f)); for (const f of fs.readdirSync(SHOTS)) if (SHOT.test(f) && !fs.existsSync(path.join(SNAP, 'shots', f))) fs.copyFileSync(path.join(SHOTS, f), path.join(SNAP, 'shots', f)); }
+function snapshot() { count(); for (const f of ['activity.jsonl', 'totals.json']) fs.copyFileSync(path.join(LIVE, f), path.join(SNAP, f)); } // pictures stay behind .tmp; the few that get published are chosen by studio-build
 const all = sweep(); let old = []; try { old = fs.readFileSync(OUT, 'utf8').trim().split('\n'); } catch {}
 if (all.length >= old.length * .8) { fs.writeFileSync(OUT + '.tmp', text(all)); fs.renameSync(OUT + '.tmp', OUT); } // same night, retold with today's rules
 else { const last = JSON.parse(old.at(-1)).t; fs.appendFileSync(OUT, text(all.filter(e => e.t > last))); }
