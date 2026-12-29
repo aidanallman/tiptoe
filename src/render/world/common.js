@@ -50,7 +50,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
   float od = .0024 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 5.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
-  vec2 wv = wWave(P.xz); hz += (vec3(.19, .080, .020) * wv.y + vec3(.62, .30, .085) * wv.x) * exp(-max(P.y, 0.) * .022); od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
+  vec2 wv = wWave(P.xz); hz = hz * (1. - .55 * max(wv.y, wWarm)) + vec3(.150, .058, .014) * wWarm * (1. - wv.y); hz += (vec3(.21, .082, .018) * wv.y + vec3(.62, .30, .085) * wv.x) * exp(-max(P.y, 0.) * .022); od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
   if (mistK > 0. && py < 16.) {
