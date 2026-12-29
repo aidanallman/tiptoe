@@ -9,7 +9,7 @@ export const TUNE = {
   follow: 7.5, swing: 4.4, swingT: 0.75,   // how lazily the foot follows the finger. It starts heavy and frees up as the leg swings
   silentV: 19, spanV: 88,                  // touchdown speed: below silentV is silent
   magnet: 2.5,
-  wobbleFrom: 3.5, wobbleTo: 10, sway: 7.5, stumbleMax: 30, stumbleAgain: 42, calm: 40, calmCap: 90,   // a stumble costs about one Z, and nothing goes from calm to caught in one step
+  wobbleFrom: 3.5, wobbleTo: 10, sway: 7.5, stumbleMin: 24, stumbleMax: 30, stumbleAgain: 42, calm: 40, calmCap: 90,   // a stumble costs about one Z, and nothing goes from calm to caught in one step
   hear: 1.95, sleepersPerHouse: 3,          // how far a noise carries past the sock, times the square root of the noise
   quietDelay: 0.7, quiet: 2, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
@@ -149,7 +149,7 @@ export function createSim(map, opts = {}) {
     const far = carries(n); if (!far) return 0; const list = sleepers(x, z, sock ? sock.yaw : 0, far, sock ? LEN : 0, sock ? RAD : 1.5, []); if (crushed) for (const b of crushed) if (b.people && !wokeSet.has(b.id) && !list.includes(b)) list.push(b);
     let woke = 0; for (const b of list) { wokeSet.add(b.id); woke += heads(b); }
     n *= (1 - state.mask) * H.noise; let gain = cause === 'step' ? n * lerp(1, T.edge[district().id], clamp(n / 18, 0.3, 1)) * (woke ? 1 : 0.5) : n;
-    gain = Math.min(gain, cap); if (state.noise < T.calm && gain > 0) gain = Math.min(gain, Math.max(0, T.calmCap - state.noise));
+    gain = Math.min(cap < 1e9 ? Math.max(gain, T.stumbleMin) : gain, cap); if (state.noise < T.calm && gain > 0) gain = Math.min(gain, Math.max(0, T.calmCap - state.noise));
     state.noise = Math.min(100, state.noise + gain); if (gain > 0.3) sinceNoise = 0;
     if (woke) { state.woken += woke; state.asleep = Math.max(0, people - state.woken); settled = false; emit('wake', { x, z, radius: far + (sock ? 12 : 3), far, power: clamp(n / 45, 0.05, 1), people: woke, ids: list.map(b => b.id), cause }); }
     return woke;

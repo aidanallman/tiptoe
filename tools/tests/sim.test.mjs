@@ -50,6 +50,6 @@ test('quick clicks only twitch the foot, a real hold steps', () => {
 });
 test('a first stumble costs about one Z, and one mistake never goes from calm to caught', () => {
   const s = fresh(); s.teleport(3); s.setHeld(true); for (let k = 0; k < 60; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x + 14, r.z - 12); let warned = 0, n = 0; while (s.state.up && n++ < 3000) { s.tick(); if (s.drain().some(e => e.type === 'totter')) warned = s.state.airT; }
-  assert.ok(warned > 4 && warned < 8, 'warned at ' + warned); assert.ok(s.state.noise > 3 && s.state.noise <= 34, s.state.noise + ' after a stumble');
+  assert.ok(warned > 4 && warned < 8, 'warned at ' + warned); assert.ok((s.state.noise > 20 || s.state.stats.loudest === 0) && s.state.noise <= 34, s.state.noise + ' after a stumble');
   for (const [dx, dz] of [[20, 5], [-10, 14], [5, -20], [22, -8]]) { const q = fresh(); q.teleport(2); q.setHeld(true); for (let k = 0; k < 60; k++) q.tick(); const t = q.state.reach; q.aimTo(t.x + dx, t.z + dz); for (let k = 0; k < 60; k++) q.tick(); q.setHeld(false); while (q.state.up) q.tick(); assert.equal(q.state.phase, 'play'); }
 });

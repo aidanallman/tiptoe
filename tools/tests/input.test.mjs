@@ -1,0 +1,22 @@
+// Real pointer events on a pretend canvas, through the real camera: does the print follow the finger?
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as THREE from 'three';
+import { buildMap } from '../../src/map/map.js'; import { createSim } from '../../src/core/sim.js'; import { createRig } from '../../src/camera.js';
+globalThis.addEventListener ??= () => {}; const { createInput } = await import('../../src/input.js'); const map = buildMap(7);
+function stage(W, H, district = 1) {
+  const on = {}, el = { addEventListener: (k, f) => { on[k] = f; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }), setPointerCapture() {} }, sim = createSim(map), cam = new THREE.PerspectiveCamera(46, W / H, 1, 1600), rig = createRig(cam, map); rig.setAspect(W / H); sim.start(); sim.teleport(district); const input = createInput(el, cam, sim);
+  const run = (s) => { for (let i = 0; i < s * 60; i++) { input.update(1 / 60); sim.advance(1 / 60, 1); rig.update(1 / 60, sim.state, sim.drain()); } }, send = (k, type, x, y) => on[k]({ pointerId: 1, pointerType: type, button: 0, clientX: x, clientY: y, preventDefault() {} });
+  const screen = (p) => { const v = new THREE.Vector3(p.x, 0, p.z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }; run(1.5); return { sim, run, send, screen };
+}
+test('a finger that turns round after stretching too far moves the print at once', () => {
+  for (const [ox, oy] of [[175, 105], [-190, 60], [60, 230], [-40, -260]]) for (const jumps of [1, 12]) for (const step of [0, 1]) {
+    const g = stage(390, 844); if (step) { g.send('pointerdown', 'touch', 195, 500); g.run(1.2); g.send('pointerup', 'touch', 195, 500); g.run(3); } g.send('pointerdown', 'touch', 195, 500); g.run(1); const first = g.screen(g.sim.aim);
+    for (let i = 1; i <= jumps; i++) { g.send('pointermove', 'touch', 195 + ox * i / jumps, 500 + oy * i / jumps); g.run(0.02); }
+    const far = g.screen(g.sim.aim), l = Math.hypot(ox, oy); assert.ok((far.x - first.x) * ox + (far.y - first.y) * oy > 0, 'follows ' + [ox, oy, jumps, step]);
+    g.send('pointermove', 'touch', 195 + ox - ox / l * 30, 500 + oy - oy / l * 30); const back = g.screen(g.sim.aim), moved = -((back.x - far.x) * ox + (back.y - far.y) * oy) / l; assert.ok(moved > 12, 'turned back only ' + moved.toFixed(1) + ' px for ' + [ox, oy, jumps, step]);
+  }
+});
+test('a mouse press goes to the pointer from the start, when the leg can reach it', () => {
+  const g = stage(1280, 720), r = g.sim.state.feet[1 - g.sim.state.active], want = { x: r.x + (g.sim.state.active === 0 ? 26 : -26), z: r.z + 44 }; let p = g.screen(want); g.send('pointerdown', 'mouse', p.x, p.y); g.run(0.9); p = g.screen(g.sim.aim); assert.ok(g.sim.state.up);
+  const was = g.sim.aim.x; assert.ok(Math.abs(was - want.x) < 9 && Math.abs(g.sim.aim.z - want.z) < 12, JSON.stringify([g.sim.aim, want]));
+  const h = stage(1280, 720); h.send('pointerdown', 'mouse', 20, 20); h.run(0.9); const d = h.sim.defaultSpot(); assert.ok(Math.hypot(h.sim.aim.x - d.x, h.sim.aim.z - d.z) < 1, 'a press on the sky keeps the easy step');
+});

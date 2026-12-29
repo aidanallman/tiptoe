@@ -53,13 +53,13 @@ export function createHud(ctx) {
   function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v && title.dataset.was === '1'); title.dataset.was = v ? '1' : ''; if (v) say('Tiptoe'); }
 
   // Each lesson goes away for good once it has been obeyed twice. It never stands on the landing spot.
-  const obeyed = { hold: 0, drag: 0, drop: 0, catch: 0 }, obey = (k) => { if (!heeded[k]) { heeded[k] = true; if (++obeyed[k] >= 2) learned[k] = true; } }; let heeded = {}, pinched = false;
+  const obeyed = { hold: 0, drag: 0, drop: 0, catch: 0 }, obey = (k) => { if (!heeded[k]) { heeded[k] = true; if (++obeyed[k] >= 2) learned[k] = true; } }; let heeded = {}, pinched = false, tapping = 0;
   function teach(dt, s, events, camera) {
-    for (const e of events || []) { if (e.type === 'lift') heeded = {}; else if (e.type === 'twitch') { idle = 1.2; learned.hold = false; } }      // a quick click only twitches the toes: show the long press
+    for (const e of events || []) { if (e.type === 'lift') heeded = {}; else if (e.type === 'twitch') { idle = 1.2; tapping = 3; learned.hold = false; } } tapping -= dt;      // a quick click only twitches the toes: show the long press
     spot.set(s.drop.x, 0, s.drop.z).project(camera); const W = root.clientWidth, H = root.clientHeight; hand.aside(true, (spot.x + 1) / 2 * W, (1 - spot.y) / 2 * H, W, H);
     if (s.sneeze > 0) { if (s.pinch) pinched = true; idle = s.pinch ? 0 : idle + dt; if (idle > (pinched ? 1.4 : 0.5)) hand.show('press', 'hold'); else hand.hide(); return; }
     if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; obey('drop'); } if (idle > (learned.hold ? 12 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
-    if (s.twitch) { hand.hide(); return; } idle = 0; if (s.airT > 0.5) obey('hold'); if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
+    if (s.twitch || (tapping > 0 && s.airT < 0.5)) { hand.show('press', 'hold'); return; } tapping = 0; idle = 0; if (s.airT > 0.5) obey('hold'); if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
     if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 4) obey('drag');
     if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && obeyed.drop && tries < 3 && fallT > 0.22 && f.y > 5 && !s.slipping) hand.show('tap'); else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
     if (wasFalling) { wasFalling = false; obey('catch'); }
