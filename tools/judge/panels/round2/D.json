@@ -1,0 +1,79 @@
+{
+  "panel": "D",
+  "device": "laptop",
+  "runs": [
+    {
+      "ending": "Home at 2:50 with 386 people awake, after being caught three times (Just a statue, Just a lighthouse, Just a tree). Mum's note: 34 steps, ten silent.",
+      "notes": "Clear night, played first as Fatima. Quick click did nothing but showed a print, then the 'hold' and 'let go' mouse prompts taught the control in two tries. Caught at 1:25, 2:11 and 3:22 on the arcade clock; each time restarted in the current district within about four seconds. Reached the front door at 4:13. Tried long steps, wires, a car park, a landing during 'Ding ding!' (nobody woke) and a release in mid-drift."
+    },
+    {
+      "ending": "Not finished. Stopped from the pause screen after three steps with 8 awake.",
+      "notes": "'Sneak out again' gave a snowy night with a different layout, snow in his hair, visible breath, footprints that stay in the snow, and a note that now says 'Home by TEN.' Played as Dmitri, trying for silent steps and one deliberate landing beside the cat (6 awake)."
+    }
+  ],
+  "people": [
+    {
+      "name": "Dmitri", "age": 31,
+      "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 6, "original": 9, "finished": 7, "would_share": 7, "overall": 7,
+      "best": "Silent steps, wires, dogs, a 'Ding ding!' that seems to hide a footfall, and a note that counts silent steps. There is a real game to master here.",
+      "worst": "Aiming is not repeatable. With the pointer near 590,612 the foot settled on two different blocks depending on where it came from, so a perfect run is partly luck.",
+      "would_quit_at": "about 6:00, after a second night, once he decides the foot cannot be placed exactly",
+      "says": "I want the zero-people run, but give me a foot that goes where I point it."
+    },
+    {
+      "name": "Sofia", "age": 13,
+      "stop_scrolling": 9, "beauty": 9, "fun": 8, "clear_without_help": 7, "original": 9, "finished": 8, "would_share": 9, "overall": 8,
+      "best": "Getting caught and pretending to be a lighthouse, then his own giant front door rising over the tiny town.",
+      "worst": "The dog keeps barking and people keep waking while she is only trying to aim.",
+      "would_quit_at": "never on the first night; she starts the snowy one straight away",
+      "says": "He just stood there and it said 'Just a tree', I'm sending this to everyone."
+    },
+    {
+      "name": "Wei", "age": 40,
+      "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 6, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+      "best": "One idea carried all the way through: scale, the jokes on being caught, the sky warming as you near home, and an ending where the people you woke sit all over Mum.",
+      "worst": "The footprint is the only forecast the player gets, and the same jagged yellow print led to nobody waking and to 45 people waking.",
+      "would_quit_at": "never; plays one full night and looks at the second",
+      "says": "Most contest entries are a mechanic with a skin, and this one is a small film you can play, with a control problem in the middle."
+    },
+    {
+      "name": "Fatima", "age": 58,
+      "stop_scrolling": 7, "beauty": 9, "fun": 5, "clear_without_help": 5, "original": 8, "finished": 7, "would_share": 6, "overall": 6,
+      "best": "Mum in her curlers, and the line about dinner being hot at ten.",
+      "worst": "She holds the button, he yawns, and nothing happens. She thinks she has broken it.",
+      "would_quit_at": "2:11, caught in the car park with half her Zs left and no idea what she did",
+      "says": "He is a dear boy, but I did what the little mouse told me and still the whole town woke up."
+    },
+    {
+      "name": "Noah", "age": 27,
+      "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 5, "original": 9, "finished": 7, "would_share": 7, "overall": 7,
+      "best": "Quiet and loud prints differ in shape as well as colour, smooth white against jagged yellow, so he can read them without red or green.",
+      "worst": "The ZZZ and the 'awake' number disagree. One step added 3 people and took about two Zs, another added 6 and barely moved it.",
+      "would_quit_at": "about 3:05, when a print that was almost white costs nearly everything",
+      "says": "The shapes work for my eyes, but the meter is measuring something nobody has told me about."
+    }
+  ],
+  "live_view": [
+    { "name": "Dmitri", "fun_to_watch": 5, "understood": 7, "charm": 7, "overall": 5, "worst": "Several of the workers are asleep in their rooms, so there is little to follow after the first minute." },
+    { "name": "Sofia", "fun_to_watch": 7, "understood": 7, "charm": 9, "overall": 8, "worst": "She wants to click on the animals and choose a room, and nothing in the frames suggests she can." },
+    { "name": "Wei", "fun_to_watch": 7, "understood": 8, "charm": 8, "overall": 7, "worst": "Captions such as 'Tuck is teaching the giant to act' stay vague; he wants to see the actual change beside the words." },
+    { "name": "Fatima", "fun_to_watch": 5, "understood": 6, "charm": 8, "overall": 6, "worst": "Too many signs at once. The caption, the banner, the time and the room names all compete." },
+    { "name": "Noah", "fun_to_watch": 6, "understood": 6, "charm": 8, "overall": 6, "worst": "In frame 2 the room signs are cut off at the edges and the caption covers others; in frame 6 a balloon hides Juno's sign and Pip, who makes the music, is credited with a jumper." }
+  ],
+  "top_fixes": [
+    { "what": "Make the foot settle where the pointer is. While aiming, stop the camera move from changing the spot under a still pointer, so a small mouse move is always a small foot move.", "where": "Every step on desktop. Clearest at 1:00 (Old Town square) and 1:51 to 1:56 (park after the canals)", "why": "A 10 pixel nudge carried the foot over a whole square onto the next block of houses. Open ground straight ahead could not be held, and that is the core of the game.", "severity": 3 },
+    { "what": "Make the footprint an honest forecast. Smooth and white when nobody will wake, with jaggedness that grows with the real cost.", "where": "4:47 on empty snow (yellow and jagged, nobody woke), 3:41 on the road in The Hills (same), 1:58 (yellow, 45 woke)", "why": "Players learn the game from this one signal and it gives the same answer for silent and disastrous steps.", "severity": 3 },
+    { "what": "Honour a press made while he yawns. Lift the foot as soon as the yawn ends if the button is still down, or cut the yawn short.", "where": "3:02 and 3:44, The Hills", "why": "The button was held for 3 seconds and then more than 4 with no response. A beginner decides the game has frozen.", "severity": 3 },
+    { "what": "Show a white print in the first two or three steps, and let the player land it.", "where": "First 30 seconds, Old Town", "why": "The first white print I saw while aiming came at 2:22, after two losses. Until then yellow looked like the normal colour of a step.", "severity": 2 },
+    { "what": "Say what woke the town when a special object does it: flash the cars or the wire and give it a sound word, as the dog has with 'Woof!'.", "where": "2:11 car park (instantly caught with about half the Zs left), 2:18 tram wires (full to almost empty)", "why": "These are the biggest losses in the game and they arrive with no visible cause.", "severity": 2 },
+    { "what": "Tie the ZZZ to the number of people woken, or show what else drains it, such as step length.", "where": "1:20, three more people awake and about two Zs gone; 4:54, six awake and almost no change", "why": "Two scores that disagree teach the player to ignore both.", "severity": 2 },
+    { "what": "Show the reach limit when the foot cannot go further, for example by stretching the leg taut or fading the pointer trail.", "where": "1:49 and 3:19", "why": "The pointer kept moving and the foot stopped, with nothing to say why.", "severity": 1 },
+    { "what": "Give the yellow print a dark edge on lit streets.", "where": "2:16, just after being caught in Tram Town", "why": "With every window lit, a yellow print on yellow light almost disappears.", "severity": 1 }
+  ],
+  "bugs": [
+    "Aim depends on where the foot came from. Pointer at 585,612: foot held on the near houses (0132.jpg). Pointer at 595,612 after reaching forward: foot a full block further on (0140.jpg). About 1:50 to 1:54.",
+    "A 10 pixel move from 662,612 to 660,622 carried the foot from the block behind the square to the block beyond it (0072.jpg to 0076.jpg, about 1:00).",
+    "A press made during a yawn is lost. Button held from about 3:01 to 3:04 with no foot lift (0242.jpg to 0244.jpg), and again from about 3:43 to 3:48 (0300.jpg and 0301.jpg). Releasing and pressing again works.",
+    "Jagged yellow print on empty snow landed silently with nobody awake (0352.jpg, then 0353.jpg, 4:47)."
+  ]
+}
