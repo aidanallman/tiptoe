@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiptoe soundboard</title>
+<style>
+body{margin:0;background:#07141f;color:#d9e2e6;font:16px/1.4 ui-rounded,system-ui,sans-serif;padding:28px max(20px,calc(50vw - 460px))}
+h1{font-size:26px;margin:0 0 18px;font-weight:600}h2{font-size:16px;margin:26px 0 10px;color:#e3b23c;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+button,select{font:inherit;color:inherit;background:#16364a;border:0;border-radius:10px;padding:11px 12px;text-align:left;cursor:pointer}button:hover{background:#1e475f}button.on{background:#a8442f}
+.r{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}label{display:flex;gap:8px;align-items:center}canvas{width:100%;height:120px;background:#0b1e2c;border-radius:10px;margin-top:22px;display:block}#say{min-height:1.4em;color:#9fb6c2}
+</style>
+<h1>Tiptoe soundboard</h1>
+<div class="r"><label>District <select id="d"><option value="0">Old Town</option><option value="1">Canals</option><option value="2">Tramtown</option><option value="3">Hills</option><option value="4">Home</option></select></label>
+<label>Noise <input id="noise" type="range" min="0" max="100" value="0"></label><label><input id="mask" type="checkbox"> Clock striking</label><label><input id="mute" type="checkbox"> Mute</label></div>
+<h2>Take a step</h2><div class="g" id="steps"></div>
+<h2>Let the city play itself</h2><div class="g" id="runs"></div>
+<h2>Single events</h2><div class="g" id="ev"></div>
+<canvas id="c" width="1840" height="240"></canvas><p id="say"></p>
+<script type="module">
+import { createAudio } from '../src/audio/audio.js'; import { EVENTS, fakeState, camera, brains, map, createSim, printEvents, printRun } from './audio-lab.js';
+const $ = i => document.getElementById(i), audio = createAudio(), s = fakeState(); let q = [], anim = null, sim = null, brain = null, tick = 0, an = null, last = 0, box = false;
+window.lab = { audio, printEvents, printRun, EVENTS };
+const btn = (p, t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { audio.unlock(); f(b); }; $(p).append(b); return b; };
+const stop = () => { sim = null; box = false; for (const b of document.querySelectorAll('.on')) b.classList.remove('on'); };
+btn('steps', 'Silent step', () => { stop(); step(16, 0, true); }); btn('steps', 'Normal step', () => { stop(); step(46, .3); }); btn('steps', 'Heavy step', () => { stop(); step(70, .75); }); btn('steps', 'Long wobble', () => { stop(); step(46, .3, false, 6); });
+for (const [k, n] of [['tiptoe', 'Feather feet'], ['normal', 'Ordinary walker'], ['stomp', 'Stomper']]) btn('runs', n, b => { const was = b.classList.contains('on'); stop(); if (was) return; b.classList.add('on'); sim = createSim(map); sim.start(); sim.teleport(+$('d').value); brain = brains[k](); });
+btn('runs', 'Music box', b => { const was = box; stop(); box = !was; b.classList.toggle('on', box); });
+for (const k in EVENTS) btn('ev', k, () => { stop(); q.push(...EVENTS[k].map(e => ({ ...e }))); if (/caught/.test(k)) { s.phase = 'caught'; setTimeout(() => { s.phase = 'play'; }, 2500); } if (/^(home|mum)$/.test(k)) { s.phase = 'home'; s.phaseT = k === 'mum' ? 5 : 0; setTimeout(() => { s.phase = 'play'; }, 14000); } });
+function step(v, loud, silent = false, hang = .7) { anim = { t: 0, v, loud, silent, hang, up: false }; }
+$('mute').onchange = e => audio.setMuted(e.target.checked);
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; let st = s, ev = q.splice(0); audio.setCinema(box ? 'score' : null);
+  if (sim) { sim.advance(dt); tick += dt; brain(sim); st = sim.state; ev = sim.drain(); camera.follow(st.feet[0].z / 2 + st.feet[1].z / 2); }
+  else {
+    s.t += dt; s.phaseT += dt; s.district = +$('d').value; s.noise = +$('noise').value; s.mask = $('mask').checked ? 1 : 0; camera.follow(30);
+    if (anim) { const a = anim, f = s.feet[s.active]; a.t += dt; s.airT = a.t; if (!a.up) { a.up = s.up = true; f.y = .1; s.falling = false; ev.push({ type: 'lift', foot: s.active, x: f.x, z: f.z }); } s.wobble = Math.max(0, Math.min(1, (a.t - 3) / 4.5));
+      if (a.t < a.hang + .6) { f.vy = f.y < 21 ? 34 : 0; f.y = Math.min(22, f.y + f.vy * dt); } else { s.falling = true; f.vy = Math.max(-a.v, Math.min(0, f.vy) - 38 * dt * (a.v / 46)); s.landIn = f.y / Math.max(8, -f.vy); f.y += f.vy * dt; if (f.y <= 0) { f.y = f.vy = 0; s.up = s.falling = false; s.wobble = s.airT = 0; s.steps++; ev.push({ type: 'land', foot: s.active, x: f.x, z: f.z, surface: 'square', loud: a.loud, silent: a.silent, hits: [] }); s.active = 1 - s.active; anim = null; } } }
+  }
+  audio.update(dt, st, ev, camera); draw(); $('say').textContent = audio.running ? 'Snoring: ' + audio.city.snoring + '   bar ' + (audio.music.bar + 1) + ' of 8   noise ' + Math.round(st.noise) : 'Press anything to start the sound.';
+}
+function draw() { const c = $('c'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (!audio.engine.ctx) return; if (!an) { an = audio.engine.ctx.createAnalyser(); an.fftSize = 2048; audio.engine.bus.out.connect(an); } const d = new Float32Array(2048); an.getFloatTimeDomainData(d); g.strokeStyle = '#e3b23c'; g.lineWidth = 3; g.beginPath(); d.forEach((v, i) => g.lineTo(i / 2047 * c.width, 120 - v * 118)); g.stroke(); }
+requestAnimationFrame(frame);
+</script></html>

@@ -24,7 +24,7 @@ FX = {
     'squash0': (-16, lambda: E.squash(0), 0, 'a'), 'squash1': (-16, lambda: E.squash(1), 0, 'a'), 'creak': (-18, E.creak, 0, 'b'),
     'bell': (-19, E.tram_bell, 0, 'b'), 'brake': (-24, E.tram_brake, 0, 'b'), 'twang0': (-19, lambda: E.twang(50, 0), 0, 'b'), 'twang1': (-19, lambda: E.twang(57, 1), 0, 'b'),
     'alarm0': (-23, lambda: E.alarm(0), 0, 'b'), 'alarm1': (-23, lambda: E.alarm(1), 0, 'b'), 'bong': (-18, E.bong, 0, 'b'),
-    'shutter': (-27, E.shutter, 0, 'a'), 'switch': (-31, E.switch, 0, 'a'), 'lampclick': (-21, E.lampclick, 0, 'b'),
+    'shutter': (-27, E.shutter, 0, 'a'), 'switch': (-31, E.switch, 0, 'a'), 'lampclick': (-24, E.lampclick, 0, 'b'),
     'scratch': (-16, E.scratch, 0, 'a'), 'foghorn': (-19, E.foghorn, 0, 'b'), 'fanfare': (-20, E.fanfare, 0, 'b'), 'owl': (-21, Vx.owl, 0, 'b'), 'goat': (-21, Vx.goat, 0, 'b'),
     'mrrp': (-22, Vx.cat_mrrp, 0, 'a'), 'yowl': (-15.5, Vx.cat_yowl, 0, 'a'), 'growl': (-21, Vx.dog_growl, 0, 'b'), 'bark0': (-17, lambda: Vx.dog_bark(0), 0, 'b'), 'bark1': (-17, lambda: Vx.dog_bark(1), 0, 'b'), 'far': (-40, Vx.dog_far, 0, 'b'),
     'breath': (-29, Vx.g_breath, 0, 'a'), 'phew': (-25, Vx.g_phew, 0, 'a'), 'oop': (-21, Vx.g_oop, 0, 'a'), 'sorry': (-24, Vx.g_sorry, 0, 'a'), 'whoa': (-20, Vx.g_whoa, 0, 'a'),

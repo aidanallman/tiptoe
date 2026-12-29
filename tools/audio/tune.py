@@ -13,7 +13,7 @@ def n(s):
 # pickup, landing, bass, inner voices (low to high)
 MINOR = [l.split() for l in """
 A4  D5  D3  F3 A3 D4
-E5  F5  A2  A3 D4
+E5  F5  A2  A3 D4 F4
 E5  D5  Bb2 F3 Bb3 D4
 C#5 A4  A2  G3 C#4 E4
 A4  D5  D3  F3 A3 D4
@@ -31,7 +31,7 @@ A4  D5  D2  F3 A3 D4
 """.strip().split('\n')]
 MAJOR = [l.split() for l in """
 A4  D5  D3  F#3 A3 D4
-E5  F#5 A2  A3 D4
+E5  F#5 A2  A3 D4 F#4
 E5  D5  B2  F#3 A3 D4
 C#5 A4  A2  G3 C#4 E4
 A4  D5  D3  F#3 A3 D4
