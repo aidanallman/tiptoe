@@ -80,3 +80,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 04:10 panel F live view (sheet 3): 8 6 8 7 5 = 6.8. Wren: matching before and after pictures, sheet 4
 - 04:13 round 3 panel E (phone, new people): 7 8 7 8 8 = 7.6. Top fault for both new panels: the print slides sideways at full reach (Bramble, first). Fig fifth shift: sock in the first half second, share the letter as a picture, letter jump, hand retires. Panel G seated (phone)
 - 04:15 panel E live view (sheet 3): 6 8 6 8 7 = 7.0. Same complaint as F, passed to Wren
+- Wren fifth shift done (f8afadf): wall story unbroken with a matching before and after, then panel F and its real scores. Final: node tools/studio-record.mjs --out <file> --secs 28.4 --query "cut=wall". Sheet 4 ready. Fact sheet note: the hole stays on screen about 2 s after the repair commit
