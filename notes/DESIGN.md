@@ -113,3 +113,5 @@ The playable corridor is x in [-60, 60]; districts run along +z, about 260 each,
 **Studio log**: tell the live view what you are doing, in plain funny-human words, a few times an hour and always at these moments:
 `node tools/say.mjs <your name> start|note|done|blocked|unblocked|handoff "short text" [--to name]`
 It must be true. It ends up on a public screen.
+
+**Going easy on the machine** (Aidan asked us to pace the work): one dev server for everyone, already running at http://127.0.0.1:5220 (restart: `PORT=5220 nohup node tools/serve.mjs > .tmp/serve.log 2>&1 &`). One headless browser at a time across the team: shot.mjs enforces it, and any script of yours that launches a browser must `import { lock } from './browser-lock.mjs'` and `await lock()` first. Batch your checks into one browser visit. Check `uptime` before heavy steps (renders, captures, frame-rate tests) and wait if load is far above 20; heavy steps go one at a time under `../.gpu-lock`. Commit often: a restart could happen at any moment.
