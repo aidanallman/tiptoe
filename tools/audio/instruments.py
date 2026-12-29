@@ -124,3 +124,10 @@ def woodblock(f=820):
 
 def ting(f=3150):
     return fade(norm(partials(1.6, [(f, 1, 1.8), (f * 1.51, .5, 1.1), (f * 2.63, .25, .6), (f * .5, .12, .5)])), .001, .6)
+
+
+def arco(m, dur=2.2):   # a low bow, close to the string, for the stormy night
+    def h(k, f):
+        body = np.exp(-((f - 230) / 110) ** 2) + .7 * np.exp(-((f - 480) / 190) ** 2) + .35 * np.exp(-((f - 1100) / 450) ** 2)
+        return (.30 + body) / k ** .8 / (1 + (f / 2300) ** 4)
+    return reed(m, dur, h, .06, .010, 11, 45, tail=.7)

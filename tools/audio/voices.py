@@ -204,3 +204,45 @@ def owl():
 def goat():          # for when the giant is pretending to be a mountain
     d = 1.15; x = voice(d, [(0, 330), (.15, 420), (.9, 370), (d, 300)], [(0, 'm'), (.12, 'e'), (.9, 'A'), (d, 'e')], [(0, 0), (.04, .5), (.14, 1), (.8, .8), (1.05, 0), (d, 0)], .1, 1.2, seed=62, tilt=1.05)
     return fade(norm(x * (1 - .7 * (.5 + .5 * np.sin(TAU * 11.5 * T(d))))), .01, .08)
+
+
+# --- third shift: hushes, whispers and five kinds of Mum ----------------------------
+def shh():           # a finger to the lips
+    d = .95; return fade(norm(sweepnoise(d, 500, [(0, 2100), (.2, 2700), (d, 2300)], .42) * curve(T(d), [(0, 0), (.10, .8), (.3, 1), (.62, .55), (d, 0)])), .02, .2)
+
+
+def whisper(i):      # tip, toe, pa: the smallest choir there is. No throat in it at all, so it stays airy.
+    shapes, d = [([(0, 'i'), (.1, 'i')], .16), ([(0, 'o'), (.18, 'u')], .24), ([(0, 'a'), (.12, 'x')], .18)][i]; n = int(round(d * SR))
+    x = voice(d, [(0, 200), (d, 190)], shapes, [(0, 0), (.02, 1), (d * .5, .5), (d * .85, 0), (d, 0)], 1.0, 1.08, seed=510 + i)[:n]
+    t = T(d)[:n]; x = x / np.std(x) + 2.2 * filt(noise(n, 515 + i), bp(1500, 4200, 1)) * np.exp(-t / .006) + (1.4 * filt(noise(n, 518), bp(500, 2200, 1)) * np.exp(-np.maximum(0, t - .115) / .008) * (t > .115) if i == 0 else 0)
+    return fade(norm(filt(x, lp(4200, 1))), .002, .03)
+
+
+def mum_mmhm():      # proud: mm-HM
+    d = .95; x = voice(d, [(0, 205), (.2, 198), (.36, 236), (.55, 262), (.9, 214)], [(0, 'm'), (d, 'm')], [(0, 0), (.04, .8), (.18, .7), (.25, .05), (.33, .08), (.40, 1), (.62, .8), (.88, 0), (d, 0)], .06, 1.12, seed=520, wide=1.5, jitter=6, vib=8)
+    return fade(norm(filt(x, lp(2400, 1))), .008, .08)
+
+
+def mum_sigh():      # done in: in through the nose, and all the way out
+    d = 1.75; a = sweepnoise(d, 521, [(0, 900), (.42, 1700), (.5, 1500), (d, 620)], .45) * curve(T(d), [(0, 0), (.3, .55), (.42, .1), (.52, .2), (.62, .9), (1.1, .4), (1.65, 0), (d, 0)])
+    v = voice(d, [(0, 226), (.55, 232), (.8, 206), (1.6, 158)], [(0, 'x'), (.6, 'A'), (1.1, 'x'), (d, 'x')], [(0, 0), (.52, 0), (.62, .8), (.95, .5), (1.4, .1), (1.6, 0), (d, 0)], .35, 1.12, seed=522, jitter=7)
+    return fade(norm(a / np.std(a) * .5 + v), .01, .1)
+
+
+def mum_snore():
+    """The sweetest sound in the game. A small purr going in, a small pyoo coming out, and the pyoo is in tune (A down to F sharp)."""
+    d = 4.1; t = T(d); e = [(0, 0), (.3, .15), (1.0, .7), (1.5, 1), (1.78, .3), (1.88, 0), (d, 0)]
+    a = voice(d, [(0, 178), (1.0, 185), (1.6, 208), (1.9, 196), (d, 190)], [(0, 'm'), (1.0, 'n'), (1.7, 'm'), (d, 'm')], e, .10, 1.12, seed=530, jitter=6, rough=.42, rough_hz=21, wide=1.7, tilt=1.35)
+    b = sweepnoise(d, 531, [(0, 700), (1.7, 1050), (d, 1000)], .32) * curve(t, e)
+    out = [(0, 0), (2.12, 0), (2.24, .8), (2.5, 1), (3.1, .45), (3.8, 0), (d, 0)]
+    c = sweepnoise(d, 532, [(0, 950), (2.2, 950), (3.8, 640)], .30) * curve(t, out)
+    f = curve(t, [(0, 880), (2.25, 880), (2.75, 870), (3.3, 746), (d, 740)]); f = smooth(f, 180) * (1 + .004 * np.sin(TAU * 5.1 * t)); w = np.sin(TAU * np.cumsum(f) / SR) * curve(t, [(0, 0), (2.2, 0), (2.5, 1), (3.2, .55), (3.8, 0), (d, 0)])
+    p = np.sin(TAU * np.cumsum(260 - 90 * np.clip((t - 2.12) / .06, 0, 1)) / SR) * np.exp(-np.maximum(0, t - 2.12) / .03) * (t > 2.12)
+    return fade(norm(filt(a / a.std() * .75 + b / b.std() * .10 + c / c.std() * .22 + w * .75 + p * .5, bp(120, 2600, 1))), .02, .12)
+
+
+def tut():           # tut tut. A neighbour in a nightcap.
+    x = np.zeros(int(round(.5 * SR)))
+    for at, g in ((0, 1), (.21, .8)):
+        t = T(.09); y = filt(noise(len(t), 540), bp(1300, 3600, 1)) * np.exp(-t / .004) * 1.2 + np.sin(TAU * (1500 - 500 * t / .09) * t) * np.exp(-t / .011); place(x, y, at, g)
+    return fade(norm(x), .001, .05)

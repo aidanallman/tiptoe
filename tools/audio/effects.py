@@ -190,3 +190,73 @@ def rail():          # tram on its rails: soft clatter hum. Loops at 2 s.
     w = np.fft.irfft(np.fft.rfft(noise(n, 290, .6)) * bp(130, 700, 1)(f), n); x = w / np.std(w) * .5 + .4 * np.sin(TAU * 220 * t) + .25 * np.sin(TAU * 331 * t)
     for at in (.1, .24, 1.1, 1.24): place(x, woodblock(520), at, .8)
     return norm(x, .7)
+
+
+# --- the opening: one toe, one flowerpot --------------------------------------------
+def toe():           # pop! and a small rubbery wiggle hello
+    d = .62; x = np.zeros(int(round(d * SR))); q = T(.07); place(x, np.sin(TAU * np.cumsum(280 + 720 * (q / .07) ** 1.5) / SR) * np.sin(np.pi * q / .07) ** .7, 0, .9)
+    t = T(.48); f = 420 * (1 + .16 * np.sin(TAU * 7.2 * t)) * (1 + .12 * t); place(x, (np.sin(TAU * np.cumsum(f) / SR) + .22 * np.sin(TAU * 2 * np.cumsum(f) / SR)) * np.clip(np.sin(TAU * 7.2 * t - .6) * .5 + .45, 0, 1) * curve(t, [(0, 0), (.04, .5), (.3, .35), (.48, 0)]), .10, .8)
+    return fade(norm(x), .002, .05)
+
+
+def pot():           # clay rocking on a window sill, deciding to stay
+    x = np.zeros(int(round(1.1 * SR))); at = 0; g = 1; gap = .19
+    while at < .85 and g > .1: place(x, partials(.16, [(1180, 1, .09), (1960, .6, .06), (3100, .25, .035), (560, .5, .05)], phase_seed=int(at * 99)), at, g); at += gap; gap *= .86; g *= .78
+    return fade(norm(x), .001, .1)
+
+
+# --- night two: snow -------------------------------------------------------------------
+def crunch(i=0):     # cold snow, squeezed slowly
+    d = .72; t = T(d); r = rng(600 + i); g = np.zeros(len(t))
+    for _ in range(150): place(g, np.exp(-T(.012) / .0025), min(.6, abs(r.normal(.13, .13))), r.uniform(.1, 1) ** 2)
+    a = filt(noise(len(t), 601 + i), bp(700, 2900, 1)) * g; rate = curve(t, [(0, 150), (.12, 235), (.3, 185), (d, 130)]) * (1.0, .86)[i] * (1 + .05 * smooth(r.standard_normal(len(t)), 8) * 10)
+    imp = np.zeros(len(t)); h = np.diff(np.floor(np.cumsum(rate) / SR), prepend=0) > 0; imp[h] = r.uniform(.4, 1, h.sum()); c = filt(imp, bp(480, 1700, 1)) * curve(t, [(0, 0), (.05, .8), (.18, 1), (.34, .25), (.5, 0), (d, 0)])
+    return fade(norm(a / np.std(a) * .55 + c / np.std(c) * .42), .006, .15)
+
+
+def skid():          # a sock on snow, further than planned. The rules slide it for 0.42 s.
+    d = .95; x = sweepnoise(d, 610, [(0, 1500), (.42, 760), (d, 480)], .42) * curve(T(d), [(0, 0), (.05, .9), (.3, .8), (.44, .3), (.6, .08), (d, 0)]); t = T(d); s = np.sin(TAU * np.cumsum(curve(t, [(0, 690), (.42, 430), (d, 400)])) / SR) * curve(t, [(0, 0), (.08, .5), (.36, .35), (.46, 0), (d, 0)])
+    return fade(norm(x / np.std(x) * .5 + s * .35), .01, .2)
+
+
+def flump(i=0):      # a roofful of snow has had enough
+    d = 1.25; t = T(d); k = (1, 1.22)[i]; o = .24
+    x = sweepnoise(d, 620 + i, [(0, 620 * k), (o, 1100 * k), (o + .05, 520 * k), (d, 300)], .55) * curve(t, [(0, 0), (.08, .16), (o, .45), (o + .03, 1), (o + .2, .35), (.8, .06), (d, 0)]); x /= np.std(x)
+    u = np.maximum(0, t - o); f = (58 + 95 * np.exp(-u / .05)) * k; b = (np.sin(TAU * np.cumsum(f) / SR) + .5 * np.sin(TAU * 3 * np.cumsum(f) / SR)) * np.exp(-u / .13) * np.clip(u / .012, 0, 1)
+    p = filt(noise(len(t), 622 + i), bp(1800, 4600, 1)) * curve(t, [(0, 0), (o, 0), (o + .12, .10), (.9, .02), (d, 0)])
+    return fade(norm(x * .33 + b * 1.25 + p), .01, .3)
+
+
+# --- night three: storm ------------------------------------------------------------------
+def _loopadd(x, y, at): np.add.at(x, (int(at * SR) + np.arange(len(y))) % len(x), y)
+
+
+def rain():          # slates, awnings, the lid of a bin. Loops at 5 s.
+    d = 5.0; n = int(d * SR); r = rng(630); x = np.zeros(n); q = T(.02)
+    for _ in range(1500): f = 10 ** r.uniform(2.75, 3.5); _loopadd(x, np.sin(TAU * f * q + r.uniform(0, 6)) * np.exp(-q / r.uniform(.0015, .005)) * np.clip(q / .0006, 0, 1), r.uniform(0, d)) if r.random() < .75 else _loopadd(x, partials(.05, [(f * .5, 1, .03)]) * r.uniform(.4, 1.3), r.uniform(0, d))
+    f = np.fft.rfftfreq(n, 1 / SR); w = np.fft.irfft(np.fft.rfft(noise(n, 631, .35)) * bp(420, 3600, 1)(f), n); y = x / np.std(x) * .55 + w / np.std(w) * .5
+    return norm(np.fft.irfft(np.fft.rfft(y) * lp(4200, 1)(f), n), .7)
+
+
+def drip():          # gutters talking to drainpipes. Loops at 4 s.
+    d = 4.0; n = int(d * SR); r = rng(640); x = np.zeros(n)
+    for i in range(30):
+        L = r.uniform(.05, .12); q = T(L); f = r.choice([392, 440, 587, 659, 784, 880]) * (1 + .5 * q / L); _loopadd(x, np.sin(TAU * np.cumsum(f) / SR) * np.exp(-q / (L * .3)) * np.clip(q / .002, 0, 1) * r.uniform(.2, 1) ** 1.5, r.uniform(0, d))
+    f = np.fft.rfftfreq(n, 1 / SR); t = np.arange(n) / SR; g = np.fft.irfft(np.fft.rfft(noise(n, 641, .4)) * bp(260, 800, 1)(f), n) * (.55 + .45 * np.sin(TAU * 5.25 * t + 2 * np.sin(TAU * .5 * t))); return norm(x / np.std(x) * .7 + g / np.std(g) * .35, .7)
+
+
+def rumble():        # thunder rolling along the whole sky. Loops at 6 s; the game opens and shuts it exactly with the cover.
+    d = 6.0; n = int(d * SR); f = np.fft.rfftfreq(n, 1 / SR); r = rng(650); t = np.arange(n) / SR; am = sum(np.sin(TAU * k / d * t + r.uniform(0, 6)) / k ** .4 for k in range(2, 22)); am = 1 + .30 * am / am.std()
+    lo = np.fft.irfft(np.fft.rfft(noise(n, 651, .8)) * bp(38, 170, 1)(f), n); mid = np.fft.irfft(np.fft.rfft(noise(n, 652, .7)) * bp(170, 620, 1)(f), n)
+    return norm(lo / lo.std() * np.clip(am, .3, 2) + mid / mid.std() * .95 * np.clip(np.roll(am, 9000), .2, 2.2) ** 1.3, .8)
+
+
+def crack():         # how the roll begins: several soft doors slamming in heaven
+    d = 2.1; t = T(d); x = np.zeros(len(t)); r = rng(660)
+    for at, g in ((0, .8), (.10, 1), (.27, .7), (.46, .85), (.8, .5)):
+        L = .9; y = sweepnoise(L, int(661 + at * 100), [(0, 900), (.15, 380), (L, 150)], [(0, 1.0), (L, .8)], .3) * np.exp(-T(L) / .19) * np.clip(T(L) / .018, 0, 1); place(x, y / np.std(y), at, g)
+    return fade(norm(soft(x * .25, 1)), .01, .5)
+
+
+def slipper():       # Mum's foot, waiting
+    t = T(.2); return fade(norm(partials(.2, [(240, 1, .09), (390, .6, .06), (820, .2, .02)]) + .5 * filt(noise(len(t), 670), bp(400, 1900, 1)) * np.exp(-t / .012)), .002, .05)

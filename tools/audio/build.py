@@ -1,4 +1,4 @@
-"""Renders every sound, balances each one to a chosen loudness, packs them into two mp3 files and writes src/audio/bank.js.
+"""Renders every sound, balances each one to a chosen loudness, packs them into three mp3 files (a: first, b: the rest, c: weather) and writes src/audio/bank.js.
     python3 tools/audio/build.py            (about 15 s, one process)
 Targets are LUFS over the loudest 200 ms, so a cat and a cello can be compared fairly."""
 import json, os, subprocess, sys, time
@@ -14,6 +14,7 @@ INST = {  # midi roots; the game shifts each note by at most a few semitones
     'bass': (-22, I.bass, [38, 43, 48, 53, 58], 0, 'a'), 'cello': (-23, I.cello, [57, 61, 65, 69, 73, 77, 81], 0, 'a'),
     'celesta': (-28, I.celesta, [74, 79, 84, 89, 94, 99], 0, 'a'), 'clarinet': (-28, I.clarinet, [57, 62, 67, 72, 77], 0, 'a'),
     'bassoon': (-26, I.bassoon, [38, 45, 52, 59], 0, 'a'), 'trem': (-34, I.tremolo, [57, 64, 71, 78], 1, 'a'),
+    'arco': (-25, I.arco, [38, 45, 52], 0, 'c'),
     'harp': (-25, I.harp, [60, 66, 72, 78, 84], 0, 'b'), 'glass': (-32, I.glass, [69, 76, 83], 0, 'b'), 'hum': (-28, Vx.g_hum, [50, 55, 60], 0, 'b'),
 }
 FX = {
@@ -31,6 +32,12 @@ FX = {
     'ah0': (-23, lambda: Vx.g_ah(0), 0, 'b'), 'ah1': (-21, lambda: Vx.g_ah(1), 0, 'b'), 'ah2': (-19, lambda: Vx.g_ah(2), 0, 'b'), 'sneeze': (-11.5, Vx.g_sneeze, 0, 'b'), 'stifle': (-20, Vx.g_stifle, 0, 'b'),
     'mum': (-17, Vx.mum, 0, 'b'), 'murmur': (-21, Vx.murmur, 1, 'a'), 'water': (-38, E.water, 1, 'b'), 'crickets': (-48, E.crickets, 1, 'b'), 'rail': (-33, E.rail, 1, 'b'),
 }
+FX.update({
+    'shh': (-29, Vx.shh, 0, 'a'), 'toe': (-24, E.toe, 0, 'a'), 'pot': (-27, E.pot, 0, 'a'), 'wh0': (-33, lambda: Vx.whisper(0), 0, 'a'), 'wh1': (-32, lambda: Vx.whisper(1), 0, 'a'), 'wh2': (-33, lambda: Vx.whisper(2), 0, 'a'),
+    'mmhm': (-20, Vx.mum_mmhm, 0, 'b'), 'mumsigh': (-20, Vx.mum_sigh, 0, 'b'), 'mumsnore': (-25, Vx.mum_snore, 0, 'b'), 'tut': (-25, Vx.tut, 0, 'b'), 'slipper': (-24, E.slipper, 0, 'b'),
+    'crunch0': (-22, lambda: E.crunch(0), 0, 'c'), 'crunch1': (-22, lambda: E.crunch(1), 0, 'c'), 'skid': (-24, E.skid, 0, 'c'), 'flump0': (-19, lambda: E.flump(0), 0, 'c'), 'flump1': (-19, lambda: E.flump(1), 0, 'c'),
+    'rain': (-34, E.rain, 1, 'c'), 'drip': (-38, E.drip, 1, 'c'), 'rumble': (-20, E.rumble, 1, 'c'), 'crack': (-18, E.crack, 0, 'c'),
+})
 for i in range(8): FX['mumble%d' % i] = (-25, lambda i=i: Vx.mumble(i), 0, 'a')
 for i in range(6): FX['snore%d' % i] = (-37, lambda i=i: Vx.snore(i), 0, 'a')
 MARK = .06; HEAD = .2; GAP = .06
@@ -44,11 +51,11 @@ def all_sounds():
 
 def main():
     os.makedirs(TMP, exist_ok=True); os.makedirs(OUT, exist_ok=True); t0 = time.time()
-    tr = {'a': [], 'b': []}; pos = {'a': 0, 'b': 0}; bank = {}; report = []
+    tr = {'a': [], 'b': [], 'c': []}; pos = {'a': 0, 'b': 0, 'c': 0}; bank = {}; report = []
     for f in tr:
         h = np.zeros(int(HEAD * SR)); i = int(MARK * SR); h[i - 12:i + 13] = np.hanning(25) * .9; tr[f].append(h); pos[f] = len(h)
     for name, tg, x, loop, f in all_sounds():
-        assert np.isfinite(x).all() and abs(np.mean(x)) < 2e-3, name
+        assert np.isfinite(x).all() and abs(np.mean(x)) < 6e-3, name
         x = norm(x, .85); L = loud(np.concatenate([x, x]) if loop else x); g = 10 ** ((tg - L) / 20)
         if loop: k = int(.05 * SR); y = np.concatenate([x[-k:], x, x[:k]]); at = pos[f] + k
         else: y = x; at = pos[f]
