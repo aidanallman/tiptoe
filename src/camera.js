@@ -8,7 +8,7 @@ import { reachFrom } from './core/foot.js';
 // rest and held keep the whole giant, face included. fall leans in to the sock. react finds the face again for half a second.
 // Three framings were photographed (low hero, over the rooftops, from the air). Rooftops won: eyes, horizon and a readable print.
 export const SHOTS = {
-  wide: { rest: { d: 136, x: 30, y: 74, ly: 50, lz: -18, fov: 55 }, held: { d: 132, x: 29, y: 74, ly: 47, lz: -16, fov: 61 }, fall: { d: 93, x: 24, y: 69, ly: 38, lz: -12, fov: 59 }, react: { d: 103, x: 25, y: 71, ly: 58, lz: -20, fov: 57 } },
+  wide: { rest: { d: 136, x: 30, y: 74, ly: 50, lz: -18, fov: 55 }, held: { d: 132, x: 29, y: 74, ly: 47, lz: -16, fov: 61 }, fall: { d: 102, x: 25, y: 71, ly: 38, lz: -12, fov: 59 }, react: { d: 103, x: 25, y: 71, ly: 58, lz: -20, fov: 57 } },
   tall: { rest: { d: 148, x: 16, y: 84, ly: 46, lz: -16, fov: 60 }, held: { d: 142, x: 15, y: 82, ly: 44, lz: -16, fov: 61 }, fall: { d: 108, x: 11, y: 78, ly: 37, lz: -12, fov: 60 }, react: { d: 117, x: 12, y: 80, ly: 52, lz: -20, fov: 58 } },
 };
 const KEYS = ['d', 'x', 'y', 'ly', 'lz', 'fov'], mix = (a, b, t) => { const o = {}; for (const k of KEYS) o[k] = lerp(a[k], b[k], t); return o; };
@@ -25,12 +25,13 @@ export function createRig(camera, map) {
     if (on) {
       const dx = l.x - p.x, dz = l.z - p.z, flat = Math.hypot(dx, dz) || 1, ux = dx / flat, uz = dz / flat, now = Math.atan2(l.y - p.y, flat), ahead = (x, z) => Math.max(8, (x - p.x) * ux + (z - p.z) * uz), across = (x, z) => (x - p.x) * -uz + (z - p.z) * ux;
       // It frames everything the leg can do, never the print itself. A camera that follows the print slides the ground away under the pointer.
-      const down = !ideal && s.up && s.falling, R = down ? { x: s.drop.x, z: s.drop.z, rx: 1, rz: 1 } : s.reach, b = s.feet[1 - s.active], half0 = Math.tan(f * DEG / 2) * aspect * SIDE; let low = 9, left = 9, right = -9;
+      const down = !ideal && s.up && s.falling, done = !ideal && beat > 0, R = down ? { x: s.drop.x, z: s.drop.z, rx: 1, rz: 1 } : done ? { x: beatAt.x, z: beatAt.z, rx: 1, rz: 1 } : s.reach, b = s.feet[1 - s.active], half0 = Math.tan(f * DEG / 2) * aspect * SIDE; let low = 9, left = 9, right = -9;
       for (let k = 0; k < 16; k++) { const e = k / 16 * Math.PI * 2, x = R.x + Math.cos(e) * R.rx + Math.sign(Math.cos(e)) * 7, z = R.z + Math.sin(e) * R.rz + Math.sign(Math.sin(e)) * 15.5, h = ahead(x, z); low = Math.min(low, Math.atan2(-p.y, h)); const q = across(x, z) / Math.hypot(h, p.y); left = Math.min(left, q); right = Math.max(right, q); }
       if (right - left > half0 * 2) { left = 9; right = -9; const D = s.up && !ideal ? s.drop : R; for (const u of [-8, 8]) for (const v of [-16.5, 16.5]) { const x = D.x + u, z = D.z + v, q = across(x, z) / Math.hypot(ahead(x, z), p.y); left = Math.min(left, q); right = Math.max(right, q); } }      // a phone is too narrow for that, so there it turns with the foot
       const hair = Math.atan2(HAIR - p.y, ahead(b.x, (R.z + R.rz * 0.6) * 0.3 + b.z * 0.7 + 4)); let half = Math.tan(f * DEG / 2), lo = 0, hi = 0;
       for (let i = 0; i < 24; i++) { lo = hair - Math.atan((1 - 2 * TOP) * half); hi = low + Math.atan((1 - 2 * LOW) * half); if (lo <= hi || wide >= 16) break; wide += 0.5; half = Math.tan((f + wide) * DEG / 2); }
-      const go = lo > hi ? hi : clamp(now, lo, hi); tilt = go - now; const room = half * aspect * SIDE; if (right > room) turn = Math.atan(right) - Math.atan(room); else if (left < -room) turn = Math.atan(left) + Math.atan(room);
+      const go = lo > hi ? (ideal ? hi : lerp(lo, hi, s.up ? smooth(s.airT / 0.7) : 0)) :      // with both feet down his face comes first
+        clamp(now, lo, hi); tilt = go - now; const room = half * aspect * SIDE; if (right > room) turn = Math.atan(right) - Math.atan(room); else if (left < -room) turn = Math.atan(left) + Math.atan(room);
     }
     if (ideal) { ideal.tilt = tilt; ideal.turn = turn; ideal.wide = wide; return; }
     const k = 1 - Math.exp(-(on ? 7 : 2.5) * dt); fix.tilt += (tilt - fix.tilt) * k; fix.turn += (turn - fix.turn) * k; fix.wide += (wide - fix.wide) * k;
