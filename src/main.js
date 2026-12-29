@@ -11,7 +11,7 @@ const canvas = document.getElementById('game'), coarse = matchMedia('(pointer: c
 const saved = (() => { try { return localStorage.getItem('tiptoe.tier'); } catch { return null; } })();
 let quality = ['low', 'mid', 'high'].includes(q.get('q')) ? q.get('q') : ['low', 'mid'].includes(saved) ? saved : coarse ? 'low' : (navigator.hardwareConcurrency || 8) < 6 ? 'mid' : 'high';
 const map = buildMap(num('seed') ?? 7), sim = createSim(map), state = sim.state;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'high', powerPreference: 'high-performance', preserveDrawingBuffer: harness });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: harness });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = quality !== 'low'; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 1, 1600), rig = createRig(camera, map);
 const views = {}, broken = {};
