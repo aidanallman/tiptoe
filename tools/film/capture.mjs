@@ -34,7 +34,7 @@ export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url
     } else {
       const file = path.join(D, `${name}.mp4`), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', scale < 1 ? '16' : '10', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', file], { stdio: ['pipe', 'inherit', 'inherit'] }), N = Math.round(secs * fps);
       for (let i = 0; i < N; i++) { let u = await p.evaluate(([k, hud, q]) => __film.next(k, hud ? 'page' : 'pic', q), [ticks, shot.hud, quality]); u = shot.hud ? await p.screenshot({ type: 'jpeg', quality: 95 }) : Buffer.from(u, 'base64'); if (!ff.stdin.write(u)) await new Promise(r => ff.stdin.once('drain', r)); }
-      ff.stdin.end(); await new Promise(r => ff.on('close', r)); done[name] = { file, frames: N, fps, w, h };
+      ff.stdin.end(); await new Promise(r => ff.on('close', r)); done[name] = { file, frames: N, fps, w, h, load: t1 - t0, ms: Date.now() - t1 };
     }
     done[name].log = await p.evaluate(() => __film.log.slice()); fs.writeFileSync(path.join(D, name + '.json'), JSON.stringify({ name, at: new Date().toISOString(), url, ...done[name], file: undefined }));
     console.log(`${name.padEnd(10)} ${done[name].frames} frames, load ${((t1 - t0) / 1000).toFixed(0)} s, film ${((Date.now() - t1) / 1000).toFixed(0)} s, machine load ${os.loadavg()[0].toFixed(0)}  ${done[name].log.map(e => e.type + '@' + e.t.toFixed(2)).join(' ').slice(0, 420)}`);

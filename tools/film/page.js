@@ -10,13 +10,13 @@
     R.cam(o, R.t, S, R); c.position.copy(o.pos); c.lookAt(o.look); if (o.roll) c.rotateZ(o.roll); c.fov = o.fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
   };
   R.release = () => { R.cam = null; R.focus = null; T.post?.focusOn?.(null); };
-  T.onFrame = (dt, s, ev) => { for (const e of ev) R.log.push({ t: +R.t.toFixed(3), type: e.type, loud: e.loud, silent: e.silent, unheard: e.unheard, people: e.people, surface: e.surface, x: e.x, z: e.z }); };
-  // ---- the hand: a mouse on the canvas
+  T.onFrame = (dt, s, ev) => { const H = T.views?.hud?.cinema?.H; for (const e of ev) if (e.type === 'mum' && H) R.log.push({ t: +(R.t + H.oops - H.click).toFixed(3), type: 'oops' }, { t: +(R.t + H.back - H.click).toFixed(3), type: 'back' }); for (const e of ev) R.log.push({ t: +R.t.toFixed(3), type: e.type, loud: e.loud, silent: e.silent, unheard: e.unheard, people: e.people, surface: e.surface, x: e.x, z: e.z }); };
+  // ---- the hand: a mouse on the canvas. A press means the place it points at, so before a lift it rests where the foot would go by itself.
   let x = innerWidth / 2, y = innerHeight * .7, down = false; const fire = type => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', button: type === 'pointermove' ? -1 : 0, buttons: down ? 1 : 0, clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true }));
-  R.press = () => { if (!down) { down = true; fire('pointerdown'); } }; R.let = () => { if (down) { down = false; fire('pointerup'); } }; R.move = (a, b) => { x = a; y = b; fire('pointermove'); };
-  R.at = (wx, wz, wy = 0) => { v.set(wx, wy, wz).project(T.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; };
-  // Point at a place on the ground. When the lens is somewhere no hand could point from, the same aim goes in without the detour over the screen.
-  R.point = (wx, wz) => { const p = R.at(wx, wz); if (p[2] < 1 && Math.abs(p[0]) < 1e4 && Math.abs(p[1]) < 1e4 && T.camera.position.y > 12) R.move(p[0], p[1]); else if (S.up && down) T.sim.aimTo(wx, wz); };
+  R.press = () => { if (!down) { if (!S.up && S.phase === 'play') { const d = T.sim.defaultSpot(), p = R.at(d.x, d.z); if (p[2] < 1) { x = p[0]; y = p[1]; } } down = true; fire('pointerdown'); } }; R.let = () => { if (down) { down = false; fire('pointerup'); } }; R.move = (a, b) => { x = a; y = b; fire('pointermove'); };
+  R.at = (wx, wz, wy = 0) => { v.set(wx, wy, wz).project(T.rig.aimCamera?.(S) || T.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; };
+  // Point at a place on the ground, on the picture the player would have: the game reads the hand from there too, whatever lens is filming.
+  R.point = (wx, wz) => { const p = R.at(wx, wz); if (p[2] < 1 && Math.abs(p[0]) < 1e4 && Math.abs(p[1]) < 1e4) R.move(p[0], p[1]); else if (S.up && down) T.sim.aimTo(wx, wz); };
   R.wait = function* (s) { for (let i = Math.round(s * 60); i > 0; i--) yield; };
   R.until = function* (f, max = 12) { for (let i = 0; i < max * 60 && !f(S); i++) yield; };
   /** Hold for `secs`, sliding the aim to x,z over `swing` of them. */
