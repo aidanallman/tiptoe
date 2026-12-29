@@ -1,0 +1,35 @@
+// The sleep meter: three Zs breathing with the city. Noise takes bites out of them, quiet grows them back.
+import { stroke } from './ink.js';
+import { BREATH, breath } from '../audio/breath.js';
+const NS = 'http://www.w3.org/2000/svg', el = (n, a = {}, kids = []) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
+const zed = (s, seed) => stroke([[0, 6 * s, 19 * s], [22 * s, 4 * s, 16 * s], [48 * s, 2 * s, 19 * s]], { seed, corner: 3.4 * s, rough: 0.3, step: 5 }) + stroke([[41 * s, 6 * s, 17 * s], [24 * s, 28 * s, 17 * s], [7 * s, 50 * s, 17 * s]], { seed: seed + 1, corner: 3 * s, rough: 0.3, step: 5 }) + stroke([[0, 54 * s, 19 * s], [24 * s, 53 * s, 16 * s], [52 * s, 50 * s, 20 * s]], { seed: seed + 2, corner: 3.4 * s, rough: 0.3, step: 5 });
+const SIZES = [[6, 50, 0.66, -7, 1], [47, 32, 0.86, 4, 4], [101, 8, 1.1, -5, 7]];        // x, y, size, lean, seed
+const BITE = 'M-90 -20H2C-12 -14 -13 12 1 18C-13 24 -13 44 1 49C-10 54 -10 74 2 84H-90Z';
+
+export function createZs(root, still) {
+  const svg = el('svg', { viewBox: '0 0 160 78', class: 'tz', 'aria-hidden': 'true' }), defs = el('defs'); svg.append(defs); const uid = 'z' + Math.random().toString(36).slice(2, 7);
+  const zs = SIZES.map(([x, y, s, r, seed], i) => {
+    const d = zed(s, seed), bite = el('path', { d: BITE }), clip = el('clipPath', { id: uid + i }, [bite]); defs.append(clip);
+    const live = el('path', { d, class: 'live' }), g = el('g', { class: 'z' }, [el('path', { d, class: 'ghost' }), el('g', { 'clip-path': `url(#${uid}${i})` }, [live])]);
+    svg.append(el('g', { transform: `translate(${x} ${y}) rotate(${r})` }, [g])); return { g, bite, s, w: 58 * s, fill: 1, shown: -1, k: 0, kv: 0, x, y };
+  });
+  const crumbs = []; root.append(svg); let calm = 1, last = 0, t = 0, danger = false;
+  function spill(z) { for (let i = 0; i < 4; i++) { const p = el('path', { class: 'crumb', d: 'M0 0L6 1.5L4 6L-1 4Z' }); svg.append(p); crumbs.push({ p, x: z.x + z.w * Math.max(0.15, z.fill) * 0.9, y: z.y + 10 + Math.random() * 30 * z.s, vx: 30 + Math.random() * 60, vy: -60 - Math.random() * 60, r: Math.random() * 360, vr: 300 - Math.random() * 600, t: 0 }); } while (crumbs.length > 12) crumbs.shift().p.remove(); }
+  return {
+    el: svg, reset() { calm = 1; last = 0; },
+    update(dt, state) {
+      t = state.t; const want = 1 - Math.min(100, state.noise) / 100, jump = state.noise - last; last = state.noise;
+      const was = calm; calm += (want - calm) * (1 - Math.exp(-(want < calm ? 13 : 4) * dt)); const d = state.noise > 68; if (d !== danger) { danger = d; svg.classList.toggle('danger', d); }
+      for (let i = 0; i < 3; i++) {
+        const z = zs[i], f = Math.max(0, Math.min(1, calm * 3 - i)), eaten = z.fill - f > 0.0005; z.fill = f;
+        if (jump > 2) { const near = Math.max(0, 1 - Math.abs(want * 3 - 0.5 - i) * 0.4); z.kv += Math.min(9, 2 + jump * 0.22) * (0.35 + near); if (eaten && near > 0.6 && !still.matches) spill(z); }
+        z.kv += (-190 * z.k - 11 * z.kv) * dt; z.k += z.kv * dt;
+        const b = still.matches ? 0 : breath(t - i * 0.22), tr = danger && !still.matches ? Math.sin(t * 47 + i * 2) * (state.noise - 68) / 32 * 2.6 : 0, live = 0.35 + 0.65 * f, K = still.matches ? 0 : z.k;
+        z.g.style.transform = `translate(${tr.toFixed(2)}px,${(-b * 3.2 * live - K * 9).toFixed(2)}px) rotate(${(b * 3 * live + K * 26 * (i - 1.2)).toFixed(2)}deg) scale(${(1 + b * 0.085 * live + K * 0.32).toFixed(3)},${(1 + b * 0.1 * live - K * 0.1).toFixed(3)})`;
+        const q = Math.round(f * 120); if (q !== z.shown) { z.shown = q; z.bite.setAttribute('transform', `translate(${(f >= 0.995 ? z.w + 40 : f <= 0.004 ? -30 : -4 + f * (z.w + 8)).toFixed(1)} 0) scale(1 ${z.s})`); }
+      }
+      for (let i = crumbs.length - 1; i >= 0; i--) { const c = crumbs[i]; c.t += dt; c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; if (c.t > 0.8) { c.p.remove(); crumbs.splice(i, 1); } else { c.p.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(0)})`); c.p.style.opacity = 1 - c.t / 0.8; } }
+    },
+  };
+}
+export { BREATH };

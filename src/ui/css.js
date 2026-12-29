@@ -1,0 +1,97 @@
+// All the styling, injected once so a bundle needs no extra files.
+const url = f => new URL('../../assets/ui/' + f, import.meta.url).href;
+export const css = () => `
+@font-face{font-family:"Tiptoe Hand";src:url("${url('mansalva.woff2')}") format("woff2");font-display:swap}
+@font-face{font-family:"Tiptoe Hand";src:url("${url('shantell-cyrillic.woff2')}") format("woff2");font-display:swap;unicode-range:U+0400-04FF}
+@font-face{font-family:"Tiptoe Note";src:url("${url('aurore.woff2')}") format("woff2");font-display:swap}
+.tui,.tui *{box-sizing:border-box}
+.tui{--cream:#f3e7cd;--ink:#1d2b3a;--red:#c93a32;--gold:#f0b04a;--must:#d9a22b;--deep:#061019;position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--cream);font:400 20px/1.25 "Tiptoe Hand",ui-rounded,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;z-index:5}
+.tui svg{display:block;overflow:visible}
+.tui button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tui button:focus-visible{outline:3px solid var(--must);outline-offset:2px;border-radius:10px}
+.tui .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tui [hidden]{display:none!important}
+
+.tz{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;width:clamp(124px,17vmin,176px);transform:translateX(-50%);transition:opacity .6s}
+.tz .ghost{fill:#8fa7b3;fill-opacity:.2;stroke:var(--deep);stroke-opacity:.5;stroke-width:2.4;paint-order:stroke}
+.tz .z{transform-box:fill-box;transform-origin:45% 90%}
+.tz .live{fill:#e8eef0;transition:fill .5s}
+.tz.danger .live{fill:var(--gold)}
+.tz .crumb{fill:#e8eef0}
+.tcount{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + clamp(68px,9vmin,96px));left:0;right:0;text-align:center;font-size:clamp(17px,2.6vmin,22px);opacity:0;transform:translateY(-4px);transition:opacity .9s,transform .9s;color:var(--gold);text-shadow:0 1px 0 var(--deep),1px 0 0 var(--deep),-1px 0 0 var(--deep),0 -1px 0 var(--deep)}
+.tcount.on{opacity:1;transform:none;transition-duration:.15s}
+
+.tbtns{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;transition:opacity .6s}
+.tbtns button{width:48px;height:48px;padding:12px;opacity:.62;transition:opacity .2s,transform .2s}
+.tbtns button:hover{opacity:1}.tbtns button:active{transform:scale(.9)}
+.tbtns path{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tui.film .tz,.tui.film .tbtns .tpause{opacity:0;pointer-events:none}
+
+.tb{position:absolute;left:0;top:0;will-change:transform}
+.tb .pop{position:relative;transform-origin:var(--tx,50%) 100%;animation:tpop .42s cubic-bezier(.2,1.7,.4,1) both}
+.tb.off .pop{animation:tunpop .22s ease-in both}
+.tb svg{position:absolute;left:0;top:0}
+.tb svg path{fill:var(--cream)}
+.tb span{position:relative;display:block;white-space:nowrap;padding:9px 16px 10px;color:var(--ink);font-size:clamp(17px,2.7vmin,23px);line-height:1.2}
+@keyframes tpop{from{transform:scale(.1) rotate(-12deg)}to{transform:rotate(var(--r,0deg))}}
+@keyframes tunpop{to{transform:scale(.2);opacity:0}}
+
+.tb :lang(ja){font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
+.tcap{position:absolute;left:16px;right:16px;bottom:max(13%,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:clamp(28px,6.2vmin,52px);line-height:1.1;text-wrap:balance;opacity:0;pointer-events:none}
+.tcap b{font-weight:400;display:inline-block;padding:.12em .5em .2em;background:var(--deep);color:var(--cream);transform:rotate(-1.4deg);clip-path:polygon(1% 9%,34% 3%,68% 7%,99% 1%,100% 52%,98.6% 94%,61% 98%,30% 93%,.8% 99%,0 50%)}
+.tcap.on{animation:tcap 1.75s .62s both}
+@keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
+
+.ttitle{position:absolute;left:50%;top:max(7%,calc(env(safe-area-inset-top) + 18px));width:min(86vw,760px,120vh);transform:translateX(-50%);visibility:hidden}
+@media (max-aspect-ratio:1/1){.ttitle{top:max(9%,calc(env(safe-area-inset-top) + 54px));width:min(92vw,680px)}}
+.ttitle.on{visibility:visible}
+.ttitle .tt-l{transform-box:fill-box;transform-origin:50% 100%}
+.ttitle.on .tt-l{animation:tsneak 1.15s calc(var(--i)*.24s + .1s) both cubic-bezier(.35,0,.3,1),tidle 4.4s calc(var(--i)*.24s + 2s + var(--i)*.09s) infinite ease-in-out}
+.ttitle.out{visibility:visible}.ttitle.out .tt-l{animation:tleave .55s calc(var(--i)*.05s) both ease-in}
+.ttitle .tt-toe{transform-box:fill-box;transform-origin:10% 60%;animation:ttoe 5.2s 3s infinite}
+@keyframes tsneak{0%{opacity:0;transform:translate(-120px,0) rotate(-6deg)}8%{opacity:1}22%{transform:translate(-92px,-34px) rotate(9deg)}38%{transform:translate(-64px,0) rotate(-5deg) scale(1.05,.94)}46%{transform:translate(-64px,0) rotate(-3deg)}66%{transform:translate(-26px,-40px) rotate(10deg)}86%{transform:translate(0,0) rotate(-3deg) scale(1.06,.92)}100%{opacity:1;transform:none}}
+@keyframes tidle{0%,100%{transform:none}45%{transform:translateY(-4px) scale(.995,1.018)}}
+@keyframes tleave{to{opacity:0;transform:translate(90px,-24px) rotate(12deg)}}
+@keyframes ttoe{0%,68%,100%{transform:none}72%,80%{transform:rotate(-20deg)}76%,84%{transform:rotate(13deg)}88%{transform:none}}
+
+.tteach{position:absolute;left:50%;bottom:max(5%,calc(env(safe-area-inset-bottom) + 14px));width:132px;height:176px;margin-left:-66px;opacity:0;transition:opacity .35s}
+@media (min-aspect-ratio:1/1){.tteach{left:auto;margin:0;right:max(15%,150px)}}
+@media (max-height:480px){.tteach{transform:scale(.8);transform-origin:50% 100%}}
+.tteach.on{opacity:1}
+.tteach .word{position:absolute;left:-40px;right:-40px;top:-22px;text-align:center;font-size:30px;line-height:1;text-shadow:0 2px 0 var(--deep),2px 0 0 var(--deep),-2px 0 0 var(--deep),0 -2px 0 var(--deep);transition:opacity .2s}
+.tteach .kit{position:absolute;inset:14px 0 0}
+.tteach .ring{fill:none;stroke:var(--cream);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:15 9}
+
+.tveil{position:absolute;inset:0;background:var(--deep);opacity:0}
+.tpanel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(6,16,25,.78);pointer-events:auto;text-align:center}
+.tpanel .tt{width:min(62vw,340px,70vh);margin-bottom:18px}
+.tpanel button{min-height:52px;padding:8px 22px;font-size:28px}
+.tpanel button span,.tnote button span{background:linear-gradient(var(--u,var(--red)),var(--u,var(--red))) 0 100%/0 3px no-repeat;transition:background-size .25s;padding-bottom:3px}
+.tpanel button:hover span,.tpanel button:focus-visible span{background-size:100% 3px}
+
+.tnote:focus{outline:none}
+.tnote{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tnote .paper{position:relative;width:min(100%,452px);padding:34px 34px 22px 42px;color:#22324a;font:400 25px/1.32 "Tiptoe Note","Bradley Hand","Segoe Script",cursive;animation:tslide .8s cubic-bezier(.2,.9,.25,1) both;rotate:-1.6deg}
+.tnote .paper>svg{position:absolute;inset:0;width:100%;height:100%}
+.tnote .paper>*:not(svg){position:relative}
+.tnote h2{font:inherit;font-size:46px;line-height:1.02;margin:0;text-wrap:balance}
+.tnote .me{font-size:36px;line-height:1.1;margin:2px 0 14px;color:#a8322c}
+.tnote p{margin:0}
+.tnote .rank{margin:13px 0 0;font-size:31px;line-height:1.12;text-wrap:balance}
+.tnote .bye{margin-top:12px}.tnote .bye span{display:block}
+.tnote .bye b{display:block;font-weight:400;font-size:38px;line-height:1;text-align:right;padding-right:12%;white-space:nowrap}
+.tnote .acts{display:flex;flex-wrap:wrap;gap:0 14px;margin:14px -10px 0;font-family:"Tiptoe Hand",ui-rounded,system-ui,sans-serif}
+.tnote .acts button{position:relative;min-height:56px;padding:10px 12px;font-size:24px;line-height:36px}
+.tnote .acts .go{color:#f8efdb;padding:10px 24px}
+.tnote .acts .go svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.tnote .acts .go{z-index:0;transition:transform .15s}.tnote .acts .go:hover{transform:rotate(-1.5deg) scale(1.03)}.tnote .acts .go:active{transform:scale(.96)}
+.tnote .acts .sh span{--u:#22324a;background-size:100% 2px}
+@keyframes tslide{from{transform:translateY(70vh) rotate(9deg)}to{transform:none}}
+@media (max-width:380px){.tnote .paper{padding:26px 20px 14px 26px;font-size:22px}.tnote h2{font-size:38px}.tnote .me{font-size:30px}.tnote .rank{font-size:27px}}
+@media (max-height:480px) and (min-width:560px){.tnote .paper{width:min(100%,690px);padding:20px 30px 12px 38px;font-size:21px;line-height:1.24}.tnote .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}.tnote h2{font-size:38px}.tnote .me{font-size:29px;margin-bottom:6px}.tnote .rank{margin:8px 0 0;font-size:26px}.tnote .bye{margin-top:4px}.tnote .acts{margin-top:6px}}
+
+@media (prefers-reduced-motion:reduce){
+.ttitle.on .tt-l{animation:tfade .8s calc(var(--i)*.12s) both}.ttitle.out .tt-l{animation:tfade .4s reverse both}.ttitle .tt-toe{animation:none}
+.tb .pop,.tnote .paper{animation:tfade .3s both}.tcap.on{animation:tcapf 1.9s .5s both}
+@keyframes tfade{from{opacity:0}to{opacity:1}}@keyframes tcapf{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}}
+`;

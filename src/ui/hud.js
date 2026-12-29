@@ -1,0 +1,95 @@
+// Everything drawn on top of the night: title, three Zs, the teaching hand, mumbles, the caught line, Mum's note.
+import { css } from './css.js';
+import { wordmark } from './wordmark.js';
+import { createZs } from './zs.js';
+import { createHand } from './hand.js';
+import { createBubbles } from './bubbles.js';
+import { createNote } from './note.js';
+import { CAUGHT } from './lines.js';
+
+const store = { get(k) { try { return localStorage.getItem('tiptoe.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('tiptoe.' + k, v); } catch {} } };
+const ICON = {
+  pause: '<svg viewBox="0 0 24 24"><path d="M8 4.5C7.6 9 7.8 15 8.2 19.6M16 4.2C16.4 9.5 16.2 14.6 15.8 19.8"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M3 9.4L7 9L12 4.6L12.2 19.4L7 15.2L3.2 15ZM16 8.6C18 10.6 18 13.6 16.1 15.6M18.8 5.8C22.4 9.4 22.4 14.8 18.9 18.4"/></svg>',
+  mute: '<svg viewBox="0 0 24 24"><path d="M3 9.4L7 9L12 4.6L12.2 19.4L7 15.2L3.2 15ZM16.4 9.2L21.8 15M21.6 9L16.6 15.2"/></svg>',
+};
+
+export function createHud(ctx) {
+  const { THREE, sim, state: S0, rig } = ctx, game = () => window.__tiptoe, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const style = document.createElement('style'); style.textContent = css(); document.head.append(style);
+  const root = document.createElement('div'); root.className = 'tui'; root.lang = 'en';
+  root.innerHTML = `<h1 class="sr">Tiptoe</h1><p class="sr" id="tiphow">Hold Space, a mouse button or a finger to lift a foot. Move or use the arrow keys to aim. Let go to step down. Press again to catch the foot before it lands.</p><div class="ttitle">${wordmark()}</div><div class="tcount" aria-hidden="true"></div><div class="tcap" aria-hidden="true"><b></b></div><div class="tbtns"><button type="button" class="tmute"></button><button type="button" class="tpause" aria-label="Pause">${ICON.pause}</button></div><div class="tveil"></div><div class="sr" role="status" aria-live="polite"></div>`;
+  (ctx.root || document.body).append(root); const $ = q => root.querySelector(q), title = $('.ttitle'), count = $('.tcount'), cap = $('.tcap'), live = $('[role=status]'), veil = $('.tveil');
+  document.getElementById('game')?.setAttribute('aria-describedby', 'tiphow');
+  const zs = createZs(root, still), hand = createHand(root, still), bubbles = createBubbles(root, THREE);
+  root.addEventListener('keydown', e => { if (e.target.closest('button')) e.stopPropagation(); }); root.addEventListener('keyup', e => { if (e.target.closest('button')) e.stopPropagation(); });
+  root.addEventListener('tui-say', e => say(e.detail)); let sayT = 0; const say = t => { live.textContent = t; };
+  const press = (b, fn) => b.addEventListener('click', e => { fn(e); if (e.detail) b.blur(); });          // after a mouse or finger, Space belongs to the feet again
+
+  // ---- sound and pause
+  let muted = store.get('muted') === '1', panel = null;
+  const audio = () => game()?.views?.audio; function setMuted(m) { muted = m; store.set('muted', m ? '1' : '0'); try { audio()?.setMuted?.(m); } catch {} const b = $('.tmute'); b.innerHTML = ICON[m ? 'mute' : 'sound']; b.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); }
+  setMuted(muted); press($('.tmute'), () => setMuted(!muted));
+  function setPaused(p) {
+    if (p === !!panel || (p && S0.phase !== 'play' && S0.phase !== 'caught')) return; game()?.pause?.(p); if (!p) { panel.remove(); panel = null; document.activeElement?.blur?.(); return; }
+    panel = document.createElement('div'); panel.className = 'tpanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Paused');
+    panel.innerHTML = `${wordmark({ shadow: false })}<button type="button"><span>Keep sneaking</span></button><button type="button"><span>Start the night again</span></button>`; const [a, b] = panel.querySelectorAll('button'); a.onclick = () => setPaused(false); b.onclick = () => { setPaused(false); again(); }; root.insertBefore(panel, $('.tbtns')); a.focus({ preventScroll: true });
+  }
+  press($('.tpause'), () => setPaused(!panel)); const onKey = e => { if (e.code === 'Escape' || (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey)) setPaused(!panel); else if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey) setMuted(!muted); };
+  addEventListener('keydown', onKey); const onHide = () => { if (document.hidden) setPaused(true); }; document.addEventListener('visibilitychange', onHide);
+
+  // ---- which kind of hand is out there
+  let kind = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'; hand.setKind(kind);
+  const onPtr = e => { kind = e.pointerType === 'mouse' ? 'mouse' : 'touch'; hand.setKind(kind); }, onK = e => { if (/^(Space|Enter|Arrow)/.test(e.code)) { kind = 'keys'; hand.setKind(kind); } };
+  addEventListener('pointerdown', onPtr, true); addEventListener('keydown', onK, true);
+
+  // ---- the night so far
+  let tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
+  const fresh = () => ({ cats: 0, sneezed: false, seconds: 0, caughts: 0, pose: null }); tally = fresh();
+  const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
+  const note = createNote(root, { onAgain: () => again() });
+  function again() { note.hide(); veil.style.opacity = 0; if (sim.restart) sim.restart(); rig?.snap?.(); }
+  function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v); if (v) say('Tiptoe'); }
+
+  function teach(dt, s) {
+    if (s.sneeze > 0) { idle = s.pinch ? 0 : idle + dt; if (idle > 0.5) hand.show('press', 'hold'); else hand.hide(); return; }
+    if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; learned.drop = true; } if (idle > (learned.hold ? 9 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
+    idle = 0; learned.hold = true; if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
+    if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 4) learned.drag = true;
+    if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && learned.drop && tries < 3 && fallT > 0.22 && f.y > 5) { hand.show('tap'); } else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
+    if (wasFalling) { wasFalling = false; learned.catch = true; }
+    if (!learned.drag && s.airT > 0.9 && s.airT < 3.1) hand.show('drag'); else if (!learned.drop && s.airT > (learned.drag ? 1.6 : 3.1)) hand.show('lift', 'let go'); else hand.hide();
+  }
+
+  const api = {
+    root, showTitle, note, hand, bubbles, learned,
+    get titleShown() { return titleOn; },
+    /** The camera is telling a story: keep the meter out of the picture. */
+    setFilm(v) { film = v; }, veil(v) { veil.style.opacity = v; },
+    update(dt, s, events, camera) {
+      if (s.phase !== phase) {
+        if (phase === '' && muted) setMuted(true);
+        if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); veil.style.opacity = 0; }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; if (!titleOn && phase === 'title' && !api.titleSeen) showTitle(true); titleT = Math.max(titleT, titleOn && titleT > 2.4 ? 9 : 0); }
+        if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') hand.hide(); if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
+        phase = s.phase; root.classList.toggle('film', s.phase === 'title' || s.phase === 'home');
+      }
+      if (titleOn) { titleT += dt; if (titleT > 2.6) api.titleSeen = true; if (phase === 'play' && titleT > 3.2) showTitle(false); }
+      if (phase === 'title' && !api.cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
+      if (phase === 'title') { if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
+      if (phase === 'play') { tally.seconds += dt; if (titleOn && titleT < 2) hand.hide(); else teach(dt, s); }
+      for (const e of events || []) {
+        if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
+        else if (e.type === 'cat') tally.cats++; else if (e.type === 'sneeze') tally.sneezed = true;
+        else if (e.type === 'land' && phase === 'play') { if (!learned.catch && learned.drop && fallT > 0) tries++; }
+        else if (e.type === 'caught') { tally.caughts++; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
+        else if (e.type === 'mum') noteT = 3.4;
+      }
+      if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.45; note.show({ woken: s.woken, steps: s.steps, silent: s.silent, keys: kind === 'keys', ...tally }); }
+      if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
+      if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera);
+    },
+    dispose() { removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
+  };
+  return api;
+}
