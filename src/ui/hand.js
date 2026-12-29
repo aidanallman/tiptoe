@@ -23,6 +23,8 @@ export function createHand(root, still) {
       for (const [x, y, like] of [[22, H - h - 34, 40], [W - w - 22, H - h - 34, 40], [22, H * .52, 0], [W - w - 22, H * .52, 0]]) { const d = Math.min(420, Math.hypot(x + w / 2 - sx, y + h / 2 - sy)) + like; if (d > best) { best = d; bx = x; by = y; } }
       box.style.setProperty('--hx', bx.toFixed(0) + 'px'); box.style.setProperty('--hy', by.toFixed(0) + 'px');
     },
+    /** Where it stands on screen right now, with a little air, or null when nobody sees it. */
+    rect() { if (!mode) return null; const r = box.getBoundingClientRect(), o = root.getBoundingClientRect(); return { x: r.left - o.left - 8, y: r.top - o.top - 8, w: r.width + 16, h: r.height + 16 }; },
     hide() { mode = null; box.classList.remove('on'); },
     update(dt) {
       if (!mode && t > 1) return; t += dt; let down = 0, x = 0, y = 0, ringK = 0;

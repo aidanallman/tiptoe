@@ -43,6 +43,13 @@ export function createHud(ctx) {
   press($('.tpause'), () => setPaused(!panel)); const onKey = e => { if (e.code === 'Escape' || (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey)) setPaused(!panel); else if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey) setMuted(!muted); };
   addEventListener('keydown', onKey, true); const onHide = () => { if (document.hidden) setPaused(true); }; document.addEventListener('visibilitychange', onHide);
 
+  // ---- where no bubble may sit: the teaching hand, and the place the foot is about to land
+  const keep = [];
+  function keepOut(s, camera) {
+    keep.length = 0; if (!bubbles.live.length) return keep; const h = hand.rect(); if (h) keep.push(h);
+    if (s.up && s.phase === 'play') { spot.set(s.drop.x, 0, s.drop.z).project(camera); const W = root.clientWidth, H = root.clientHeight, w = Math.max(90, W * (W < H ? .3 : .11)), k = Math.max(70, H * .13); keep.push({ x: (spot.x + 1) / 2 * W - w / 2, y: (1 - spot.y) / 2 * H - k / 2, w, h: k }); }
+    return keep;
+  }
   // ---- which kind of hand is out there
   let kind = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'; hand.setKind(kind);
   const onPtr = e => { kind = e.pointerType === 'mouse' ? 'mouse' : 'touch'; hand.setKind(kind); }, onK = e => { if (/^(Space|Enter|Arrow)/.test(e.code)) { kind = 'keys'; hand.setKind(kind); } };
@@ -113,7 +120,7 @@ export function createHud(ctx) {
       if (s.phase === 'home' && !photoOf && s.phaseT > 7.85) { photoOf = 'home'; photo = snap(s); }
       if (noteT > 0 && (noteT -= dt) <= 0) ending(s);
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
-      if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera); hush.update(dt, camera); if (phase === 'play') posts(dt);
+      if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
     },
     dispose() { cinema?.dispose(); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };

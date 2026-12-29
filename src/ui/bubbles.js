@@ -22,14 +22,18 @@ export function createBubbles(root, THREE) {
     live, pop, clear() { while (live.length) drop(live[0]); },
     wake(e) { if (e.radius > 400 || !(e.people > 0) || (cool > 0 && live.length)) return; const n = e.power > 0.45 ? 2 : 1; for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), r = Math.min(26, e.radius * 0.7); this.queue.push({ t: 0.35 + i * 0.5 + Math.random() * 0.2, x: e.x + Math.cos(a) * r + (i ? 14 : -14), z: e.z + Math.sin(a) * r * 0.6 - 6 }); } cool = 1.1; },
     queue: [],
-    update(dt, camera) {
+    update(dt, camera, avoid = []) {
       cool -= dt; for (let i = this.queue.length - 1; i >= 0; i--) { const q = this.queue[i]; if ((q.t -= dt) <= 0) { this.queue.splice(i, 1); pop(q.x, 9, q.z); } }
       const W = root.clientWidth, H = root.clientHeight; let prev = null;
       for (const b of [...live]) {
         b.t += dt; if (b.t > b.life + 0.22) { drop(b); continue; } if (b.t > b.life && !b.off) { b.off = true; b.el.classList.add('off'); }
         v.set(b.x, b.y, b.z).project(camera); let x = (v.x + 1) / 2 * W - b.tx, y = (1 - v.y) / 2 * H - b.h - 14; if (v.z > 1) { x = W / 2; y = H * 0.4; }
         x = Math.max(12, Math.min(W - b.w - 12, x)); y = Math.max(Math.min(118, H * 0.24), Math.min(H - b.h - 34, y));
-        if (prev && Math.abs(x - prev.x) < Math.max(b.w, prev.w) && Math.abs(y - prev.y) < b.h + 16) y = prev.y > H * 0.45 ? prev.y - b.h - 20 : prev.y + b.h + 20; prev = { x, y, w: b.w };
+        if (prev && Math.abs(x - prev.x) < Math.max(b.w, prev.w) && Math.abs(y - prev.y) < b.h + 16) y = prev.y > H * 0.45 ? prev.y - b.h - 20 : prev.y + b.h + 20; 
+        // never on the hand, never on the landing print: step over it, and if that lands on the other one, step aside
+        const on = r => x < r.x + r.w && x + b.w > r.x && y < r.y + r.h && y + b.h + 13 > r.y;
+        for (let pass = 0; pass < 3 && avoid.some(on); pass++) for (const r of avoid) if (on(r)) { if (pass < 2) y = r.y - b.h - 22 > H * 0.12 ? r.y - b.h - 22 : r.y + r.h + 12; else x = r.x + r.w / 2 > W / 2 ? 12 : W - b.w - 12; }
+        prev = { x, y, w: b.w };
         b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
     },
