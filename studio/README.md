@@ -8,6 +8,7 @@ A doll's house at night with one room per agent. Everything that happens in it r
 
 **Film it**: `node tools/studio-record.mjs --out name.mp4 --secs 24 --fps 30 --size 1080x1920 --query "last=260&speed=9&sock=13"`. Frame by frame from the real log, under the machine lock, into the folder `tools/workdir.sh` prints, under `studio/`.
 **A cut**: `?replay=1&cut=wall` plays one true story, beat by beat. Inside a beat the clock runs evenly, so the speed on the tag is the speed. The final clip: `node tools/studio-record.mjs --out tiptoe-live-view.mp4 --secs 29.2 --query "cut=wall"`.
+Every picture in that cut existed by the minute it is shown: the hole is Kit's own close-up from 02:39, Moss's pictures of the broken wall are from 02:54 and of the mended one from 03:17.
 **Look at it**: `node tools/studio-look.mjs .tmp/name 1080x1920 "replay=1&last=300&speed=4" 2,9,16`.
 
 ## What is real

@@ -37,17 +37,18 @@ export function told(e) { // a message, in plain words: ours if we have them, th
 // the game itself, minute by minute, for the big picture on the roof: [when it looked like this, picture, whose work, words]
 export const PICS = [
   ['03:59:00', '01', 'bramble', 'The game is only grey boxes.'], ['04:01:30', '02', 'bramble', 'A foot! And a city of boxes.'], ['04:15:30', '03', 'tuck', 'The giant has a face.'], ['04:16:40', '04', 'moss', 'The glow shows where his foot will land.'], ['04:24:30', '05', 'tuck', 'He carries his shoes. He is sneaking home.'], ['05:06:53', '07', 'fig', 'Mum waits up, and she writes it all down.'], ['05:07:33', '08', 'moss', 'Wake people up, and the whole town lights up.'], ['05:09:00', '10', 'moss', 'Big feet, small street.'], ['05:23:09', '09', 'moss', 'A canal to step over.'], ['06:19:03', '11', 'moss', 'A whole city to tiptoe across.'], ['07:11:20', '12', 'bramble', 'A dog barks. Hold still!'], ['07:11:37', '13', 'moss', 'Sunrise. He is almost home.'], ['07:19:09', '14', 'fig', 'Mum catches him at the door.'], ['07:45:10', '16', 'tuck', 'He leans into the storm.'], ['07:45:31', '15', 'moss', 'Now it snows.'], ['07:49:30', '17', 'bramble', 'You choose where he steps.'],
-  ['08:41:26', 'hole', 'kit', '', { off: 1, ring: [.505, .885, .085] }], ['09:22:52', 'mended', 'moss', '', { off: 1 }], ['09:22:53', '18', 'moss', 'Mum\'s house is whole again.'], ['09:28:35', '19', 'fig', 'Mum looks at his socks.'], ['09:31:37', '20', 'bramble', 'Pigeons move into his hair.'],
+  ['08:41:26', 'hole', 'kit', '', { off: 1, ring: [.41, .53, .125] }], ['09:22:52', 'mended', 'moss', '', { off: 1 }], ['09:22:53', '18', 'moss', 'Mum\'s house is whole again.'], ['09:28:35', '19', 'fig', 'Mum looks at his socks.'], ['09:31:37', '20', 'bramble', 'Pigeons move into his hair.'],
 ].map(([t, f, who, cap, o]) => ({ ms: Date.parse('2026-12-29T' + t + 'Z'), f, who, cap, ...o }));
 export const picOf = (who, ms, exact) => { let p = null; for (const q of PICS) if (q.who === who && q.ms <= ms + 1500 && (!exact || Math.abs(q.ms - ms) < 1500)) { if (!exact || !p) p = q; } return p; };
 // A cut: a true story picked out of the night. The clock runs from beat to beat at the speed written on the screen, and everything in it happened.
 //   to: when the beat ends, x: how many times faster than life, who: whom we watch, pics: what is shown beside them
+//   every picture existed by the minute it is shown: hole is Kit's own, 08:39; gap and w2 are Moss's, 08:54; w3, w4 and mended are Moss's, 09:17
 export const CUTS = { wall: { from: '08:41:08', keep: ['08:41:26 kit', '08:50:04 moss', '09:22:52 moss'], beats: [
   { to: '08:41:26', x: 6, shot: 'wide' },
   { to: '08:43:56', x: 35, shot: 'close', who: 'kit', act: ['talk', 'front'], say: 'Kit finds a hole in the wall of Mum\'s house.', pics: ['hole'] },
   { to: '08:50:04', x: 120, shot: 'hall', say: 'AI judges are still playing.' },
-  { to: '08:51:34', x: 30, shot: 'close', who: 'moss', act: ['talk', 'front'], say: 'Moss goes to mend it.', pics: ['w1'] },
-  { to: '09:17:11', x: 700, shot: 'close', who: 'moss', act: ['work', 'work'], say: 'Moss works and works.', pics: ['w2'] },
+  { to: '08:51:34', x: 30, shot: 'close', who: 'moss', act: ['talk', 'front'], say: 'Moss goes to mend it.', pics: ['hole'] },
+  { to: '09:17:11', x: 700, shot: 'close', who: 'moss', act: ['work', 'work'], say: 'Moss works and works.', pics: ['gap', 'w2'] },
   { to: '09:22:52', x: 200, on: 1, pics: ['w3', 'w4'] }, // the same shot goes on: these two pictures were made at 09:17, so they wait for it
   { to: '09:23:02', x: 3, shot: 'close', who: 'moss', act: ['cheer', 'show'], say: 'The wall is whole again!', pics: ['mended'] },
   { to: '09:23:15', x: 3, shot: 'follow', say: 'A tiny house for the roof.' },
