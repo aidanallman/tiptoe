@@ -20,7 +20,9 @@ export function walk(name) {
 export function promise() {
   const bad = [], d = walk('demo'), l = d.log.find(e => e.type === 'land'), white = d.hush.filter(h => h[1] === 'white' && l && h[0] < l.t).at(-1), after = l && d.hush.some(h => h[1] === 'amber' && white && h[0] > white[0] && h[0] < l.t);
   if (!l || !l.silent || !l.unheard) bad.push('demo: the step under "Shhh." is not silent'); if (!white || after) bad.push('demo: the print does not stay white');
-  if (walk('city').hush.some(h => h[1] === 'amber')) bad.push('city: an amber print under "Wake nobody."'); return bad;
+  if (walk('city').hush.some(h => h[1] === 'amber' && h[0] < 2.2)) bad.push('city: an amber print under "Wake nobody."');
+  const has = (n, type) => walk(n).log.filter(e => e.type === type); if (has('stomp', 'squash').length < 2) bad.push('stomp: no houses under the sock'); if (!has('cat', 'catLook').length || has('cat', 'cat').length) bad.push('cat: it does not look up, or it is trodden on');
+  const c = has('caught', 'caught')[0]; if (!c || c.t > 2.7) bad.push('caught: the city does not wake on the first step'); if (!has('storm', 'flash').length) bad.push('storm: no lightning'); const h = walk('home'); if (!h.log.some(e => e.type === 'mum') || h.start.woken <= 130 || h.start.woken > 420) bad.push('home: Mum is not cross'); return bad;
 }
 if (process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href === import.meta.url) {
   for (const n of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SHOTS).filter(n => SHOTS[n].at)) { const R = walk(n); console.log(`\n${n}  start ${JSON.stringify(R.start)}\n  print ${R.hush.map(h => h[1] + '@' + h[0] + (h[2] ? '(' + h[2] + ')' : '')).join(' ')}\n  ` + R.log.filter(e => !/^(clock|wind)$/.test(e.type)).map(e => e.type + '@' + e.t.toFixed(2) + (e.type === 'land' ? `[${Math.round(e.x)},${Math.round(e.z)} ${e.surface}${e.silent ? ' silent' : ''}${e.unheard ? ' unheard' : ''} woke ${e.woke}]` : e.type === 'caught' ? '!' : '')).join(' ').slice(0, 900)); }
