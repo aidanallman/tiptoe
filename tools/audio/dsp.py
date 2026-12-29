@@ -99,7 +99,7 @@ def tvfilt(x, H, hop=256, win=1024):
 
 def sweepnoise(dur, seed, fc, width=0.5, tilt=0.0):
     """Noise through a moving band. fc = points (t, Hz), width in octaves (or points)."""
-    x = noise(int(dur * SR), seed, tilt)
+    x = noise(int(round(dur * SR)), seed, tilt)
 
     def H(f, t):
         c = np.interp(t, *np.array(fc, float).T)
@@ -183,7 +183,7 @@ def loud(x, win=0.2, extra=None):
 
 def reverb_ir(dur=2.4, seed=5, bright=3500, pre=0.018):
     """Night street: a few soft early slaps from house fronts, then a dark tail."""
-    n = int(dur * SR)
+    n = int(round(dur * SR))
     t = T(dur)
     out = np.zeros((2, n))
     r = rng(seed)
