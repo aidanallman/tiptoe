@@ -1,0 +1,118 @@
+// The sleeping city. createWorld() builds it once from the map, update() lets it breathe, wake, squash and glow.
+import * as THREE from 'three';
+import { rectsOverlap } from '../map/geom.js';
+import { FOOT } from '../core/foot.js';
+import { makeUniforms, dressForeign, AIR, ACT, RECT } from './world/common.js';
+import { noiseTexture, materialArray, groundMaps, lampMap, footTexture } from './world/bake.js';
+import { windowArrays } from './world/windows.js';
+import { makeGround } from './world/terrain.js';
+import { buildCity } from './world/arch.js';
+import { BLDW, cityMaterial, cityDepth } from './world/city.js';
+import { groundGeometry, groundMaterial, waterMaterial, WATER_Y } from './world/ground.js';
+import { createSky } from './world/sky.js';
+import { createFlow } from './world/flow.js';
+import { createTrees, createLamps, createSmoke, createDust, createTrams, createPets, createWires, createProps } from './world/life.js';
+
+const BREATH = 4.4, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+export function createWorld({ renderer, scene, map, quality = 'high', state: s0 }) {
+  const t00 = performance.now(), U = makeUniforms(), root = new THREE.Group(); root.name = 'world'; scene.add(root); scene.background = null; scene.fog = null;
+  let q = quality; const low = q === 'low', K = { high: { mat: 512, sdf: 2, lamp: 1.6, sh: 2048, ref: .5 }, mid: { mat: 512, sdf: 2, lamp: 1.3, sh: 1536, ref: .34 }, low: { mat: 256, sdf: 1.5, lamp: 1, sh: 1024, ref: 0 } }[q];
+  U.wImp = { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 9, 0)) };
+
+  // ---- paint
+  const groundY = makeGround(map); U.wNoise.value = noiseTexture(renderer); const mat = materialArray(renderer, K.mat), win = windowArrays(renderer), maps = groundMaps(renderer, map, K.sdf);
+  U.wFoot.value = footTexture(renderer); U.wLampTex.value = lampMap(renderer, map, map.lamps, K.lamp, low ? 8 : 16, groundY);
+
+  // ---- light
+  const hemi = new THREE.HemisphereLight('#7fb2cc', '#2a3f48', .62), moon = new THREE.DirectionalLight('#c3dcf0', 2.5); root.add(hemi, moon, moon.target);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; moon.castShadow = true; moon.shadow.mapSize.set(K.sh, K.sh); moon.shadow.bias = -.0006; moon.shadow.normalBias = .10; moon.shadow.radius = 2.2; moon.shadow.intensity = .94;
+  const SHW = 104; Object.assign(moon.shadow.camera, { left: -SHW, right: SHW, top: SHW * .9, bottom: -SHW * .62, near: 10, far: 520 }); moon.shadow.camera.updateProjectionMatrix();
+  const mv = new THREE.Matrix4().lookAt(U.wMoonDir.value, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), mi = mv.clone().invert(), tmp = new THREE.Vector3();
+  function aimMoon(x, z) { const tx = 2 * SHW / K.sh; tmp.set(x, 0, z).applyMatrix4(mi); tmp.x = Math.round(tmp.x / tx) * tx; tmp.y = Math.round(tmp.y / tx) * tx; tmp.applyMatrix4(mv); moon.target.position.copy(tmp); moon.position.copy(tmp).addScaledVector(U.wMoonDir.value, 260); moon.target.updateMatrixWorld(); moon.updateMatrixWorld(); }
+
+  // ---- the state of every building, as a small texture the shaders read
+  const nB = map.buildings.length, iBridge = nB, iBoat = iBridge + map.bridges.length, iCar = iBoat + map.boats.length, iNone = iCar + map.props.length, total = iNone + 1, rows = Math.ceil(total / BLDW), D = new Float32Array(BLDW * 2 * rows * 4), bt = new THREE.DataTexture(D, BLDW * 2, rows, THREE.RGBAFormat, THREE.FloatType); bt.minFilter = bt.magFilter = THREE.NearestFilter;
+  const A = i => i * 8, now = () => U.wT.value; const cx = new Float32Array(total), cz = new Float32Array(total), hsh = i => { const s = Math.sin(i * 91.7 + 3.1) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < total; i++) { const b = i < nB ? map.buildings[i] : i < iBoat ? map.bridges[i - iBridge] : i < iCar ? map.boats[i - iBoat] : i < iNone ? map.props[i - iCar] : { x: 0, z: 0 }; cx[i] = b.x; cz[i] = b.z; D.set([-999, -999, 0, 1, b.x, b.z, 0, i < nB ? 1.2 + .010 * b.z + .006 * b.x + hsh(i) * .7 : -1], A(i)); } bt.needsUpdate = true; U.wBld.value = bt;
+  const cell = 24, grid = new Map(), gk = (x, z) => Math.floor((x + 600) / cell) * 4096 + Math.floor((z + 600) / cell); map.buildings.forEach((b, i) => { const k = gk(b.x, b.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); });
+  const nearB = (x, z, r, fn) => { for (let i = -r; i <= r; i += cell) for (let j = -r; j <= r; j += cell) { const l = grid.get(gk(x + i, z + j)); if (l) for (const b of l) fn(b); } };
+
+  // ---- build
+  const city = buildCity(map, groundY, { detail: low ? 0 : 1 }), cm = cityMaterial(U, { mat, ...win }, low), dm = cityDepth(U);
+  for (const { g } of city.chunks) { const m = new THREE.Mesh(g, cm); m.customDepthMaterial = dm; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'city'; root.add(m); }
+  const gm = groundMaterial(U, { mat }, maps, low), grounds = groundGeometry(map, groundY).map(g => { const m = new THREE.Mesh(g, gm); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'ground'; root.add(m); return m; });
+  const refl = { tex: { value: null }, k: { value: 0 }, m: { value: new THREE.Matrix4() } }, wm = waterMaterial(U, refl, low); let wx0 = 1e9, wz0 = 1e9, wz1 = -1e9; for (const w of map.water) for (const p of w.poly) { wx0 = Math.min(wx0, p[0]); wz0 = Math.min(wz0, p[1]); wz1 = Math.max(wz1, p[1]); }
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(540, wz1 - wz0 + 8, 1, 1).rotateX(-Math.PI / 2), wm); water.position.set(0, WATER_Y, (wz0 + wz1) / 2); water.receiveShadow = true; water.name = 'water'; root.add(water); const wbox = new THREE.Box3(new THREE.Vector3(-150, -1, wz0), new THREE.Vector3(150, 0, wz1));
+  const sky = createSky(U, root); createTrees(U, root, map.trees, groundY, low); const halos = createLamps(U, root, map.lamps, groundY, low), smoke = createSmoke(U, root, city.smoke, low), dust = createDust(U, root);
+  const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
+  const flow = createFlow(renderer, U, city.spill, low);
+
+  // the landing mark seen through whatever hides it
+  const ghost = new THREE.Mesh(new THREE.PlaneGeometry(30, 50).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, toneMapped: false, vertexShader: 'varying vec2 l; void main(){ l = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec2 l; uniform sampler2D wFoot; uniform vec4 wDropB, wHits[6]; uniform highp float wT; void main(){ vec2 q = l; q.x *= wDropB.y; float d = texture2D(wFoot, q / vec2(30., 50.) + .5).r * 16. - 6., bad = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy))); float a = atan(l.y * .5, l.x) * 9., gap = mix(3.4, .35, wDropB.z), r = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), aa = fwidth(d) + .02, w = mix(.30, .42, wDropB.z) + bad * .2; float ln = 1. - smoothstep(w - aa * .5, w + aa, r); ln *= mix(1., smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)), smoothstep(.25, .6, bad)); vec3 c = mix(vec3(.80, .95, 1.06), vec3(1.6, .40, .24), smoothstep(.2, .55, bad)); gl_FragColor = vec4(c * 1.1, ln * .34 * wDropB.x); if (gl_FragColor.a < .004) discard; }` })); ghost.renderOrder = 930; ghost.frustumCulled = false; ghost.visible = false; root.add(ghost);
+
+  // ---- waking, squashing, jiggling
+  let dirty = false, awakeUntil = 0, lastT = -1, phase = 'title', caughtAt = -1, scan = 0, wmT = 0; const sq = new Map(), jig = new Map(), wokeAt = new Float32Array(total).fill(-999);
+  function light(i, on, hold, frac) { const a = A(i), t = now(), cur = D[a] <= t && D[a + 1] > t; if (cur) { D[a + 1] = Math.max(D[a + 1], on + hold); D[a + 2] = Math.max(D[a + 2], frac); } else { D[a] = on; D[a + 1] = on + hold; D[a + 2] = frac; } awakeUntil = Math.max(awakeUntil, D[a + 1] + 9); dirty = true; }
+  function wake(x, z, r, p) { const t = now(), R = r * 1.3 + 4; for (let i = 0; i < nB; i++) { const d = Math.hypot(cx[i] - x, cz[i] - z); if (d > R) continue; const k = d / R; if (hsh(i + 7) > 1.25 - k * .9) continue; light(i, t + .10 + d / 30 + hsh(i) * .28, (5.5 + 8 * p) * (1.15 - .6 * k) + hsh(i + 3) * 4, clamp((.45 + .6 * p) * (1.15 - .75 * k), .16, .92)); } }
+  function wave(x, z) { const t = now(); caughtAt = t; U.wCaught.value.set(x, z, 0, 0); for (let i = 0; i < nB; i++) { const d = Math.hypot(cx[i] - x, cz[i] - z); light(i, t + d / 150 + hsh(i) * .22, 600, .72 + .25 * hsh(i + 1)); } }
+  function allSleep(span) { const t = now(); for (let i = 0; i < nB; i++) { const a = A(i); if (D[a + 1] > t) { if (D[a] > t) D[a] = D[a + 1] = -999; else D[a + 1] = t + hsh(i) * span; } } awakeUntil = t + span + 10; caughtAt = -1; U.wCaught.value.z = -1; dirty = true; }
+  function reset() { for (let i = 0; i < total; i++) { const a = A(i); D[a] = D[a + 1] = -999; D[a + 2] = 0; D[a + 3] = 1; D[a + 6] = 0; } sq.clear(); jig.clear(); caughtAt = -1; U.wCaught.value.z = -1; dirty = true; }
+  const KIND = { building: 0, bridge: iBridge, boat: iBoat }, idx = (type, id) => type === 'building' ? id : type === 'bridge' ? iBridge + map.bridges.findIndex(b => b.id === id) : type === 'boat' ? iBoat + map.boats.findIndex(b => b.id === id) : -1;
+  const size = i => i < nB ? map.buildings[i] : i < iBoat ? { ...map.bridges[i - iBridge], d: map.bridges[i - iBridge].len, h: 1.8 } : { ...map.boats[i - iBoat], d: map.boats[i - iBoat].len, h: 1.6 };
+  const hot = new Map(), hit = (type, id) => hot.get(type + id) || 0; let wasHot = new Set();
+  function springs(dt, s) {
+    for (const f of s.feet) { if (f.y > 40) continue; nearB(f.x, f.z, 24, i => { if (sq.has(i)) return; const b = map.buildings[i]; if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) sq.set(i, { v: 1, s: 0 }); }); }
+    for (const [i, o] of sq) {
+      const b = size(i); let lim = 9; for (const f of s.feet) if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) lim = Math.min(lim, Math.max(i < nB ? .07 : .35, f.y / b.h));
+      let n = 4; const h = Math.min(dt, .05) / n; while (n--) { o.s += ((1 - o.v) * 240 - o.s * 7.5) * h; o.v += o.s * h; if (o.v > lim) { o.v = lim; o.s = Math.min(0, o.s); } if (o.v < .05) { o.v = .05; o.s = Math.max(0, o.s); } }
+      if (lim > 8 && Math.abs(o.v - 1) < .004 && Math.abs(o.s) < .05) { o.v = 1; sq.delete(i); } D[A(i) + 3] = o.v; dirty = true;
+    }
+    const want = new Set(s.up && s.phase === 'play' ? s.hits.map(h => h.type + h.id) : []); for (const h of s.hits) if (want.has(h.type + h.id) && !hot.has(h.type + h.id)) { hot.set(h.type + h.id, 0); const i = idx(h.type, h.id); if (i >= 0) jig.set(h.type + h.id, i); }
+    for (const [k, v] of hot) { const t = want.has(k) ? 1 : 0, n = v + (t - v) * (1 - Math.exp(-dt * (t ? 14 : 5))); if (!t && n < .01) { hot.delete(k); if (jig.has(k)) { D[A(jig.get(k)) + 6] = 0; jig.delete(k); dirty = true; } } else { hot.set(k, n); if (jig.has(k)) { D[A(jig.get(k)) + 6] = n; dirty = true; } } }
+  }
+  const byW = new Map(map.wires.map(w => [w.id, w]));
+  function mark(dt, s) {
+    const on = s.up && s.phase === 'play' ? 1 : 0, B = U.wDropB.value; B.x += (on - B.x) * (1 - Math.exp(-(on ? 13 : 10) * dt)); if (B.x < .004) B.x = 0; ghost.visible = B.x > 0; if (!on) return; const f = s.feet[s.active], c = Math.cos(s.drop.yaw), n = Math.sin(s.drop.yaw);
+    U.wDrop.value.set(s.drop.x, s.drop.z, c, n); B.y = s.active === 0 ? 1 : -1; B.z = 1 - clamp(f.y / 22, 0, 1); ghost.position.set(s.drop.x, .15, s.drop.z); ghost.rotation.y = s.drop.yaw;
+    for (let i = 0; i < 6; i++) { const h = s.hits[i], v = U.wHits.value[i]; if (!h) { v.z = -1; continue; } let x, z, r = 4; const b = idx(h.type, h.id); if (h.type === 'building') { const m = map.buildings[h.id]; x = m.x; z = m.z; r = Math.min(6.5, (m.w + m.d) / 4 + 1); } else if (b >= 0) { x = clamp(cx[b], s.drop.x - 7, s.drop.x + 7); z = clamp(cz[b], s.drop.z - 15, s.drop.z + 15); r = 5; } else if (h.type === 'cat') { const m = s.cats.find(k => k.id === h.id) || s.drop; x = m.x; z = m.z; r = 3.4; } else if (h.type === 'tram') { const m = s.trams.find(k => k.id === h.id) || s.drop; x = clamp(m.x, s.drop.x - 7, s.drop.x + 7); z = m.z; r = 6; } else { const w = byW.get(h.id); if (!w) { v.z = -1; continue; } x = s.drop.x; z = w.az + (w.bz - w.az) * ((x - w.ax) / (w.bx - w.ax || 1)); r = 3.2; }
+      const dx = x - s.drop.x, dz = z - s.drop.z; v.set(dx * c - dz * n, dx * n + dz * c, r, 0); }
+  }
+
+  // ---- mirror for the canals
+  const vc = new THREE.PerspectiveCamera(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), rt = K.ref ? new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 0 }) : null, plane = new THREE.Plane(), cp = new THREE.Vector4(), qv = new THREE.Vector4(), size2 = new THREE.Vector2();
+  function mirror(camera) {
+    refl.k.value = 0; if (!rt || camera.position.y < .5) return; pm.multiplyMatrices(camera.projectionMatrix, tmpM.copy(camera.matrixWorld).invert()); fr.setFromProjectionMatrix(pm); if (!fr.intersectsBox(wbox) || camera.position.z < wz0 - 10 || camera.position.z > wz1 + 260) return;
+    renderer.getDrawingBufferSize(size2); const w = Math.max(2, Math.round(size2.x * K.ref)), h = Math.max(2, Math.round(size2.y * K.ref)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+    const y = WATER_Y, m = camera.matrixWorld.elements, dir = new THREE.Vector3(-m[8], m[9], -m[10]); vc.position.set(camera.position.x, 2 * y - camera.position.y, camera.position.z); vc.up.set(-m[4], m[5], -m[6]).multiplyScalar(1); vc.up.set(m[4], -m[5], m[6]).negate(); const look = vc.position.clone().add(dir); vc.up.set(0, 1, 0); vc.lookAt(look); vc.projectionMatrix.copy(camera.projectionMatrix); vc.updateMatrixWorld(); vc.matrixWorldInverse.copy(vc.matrixWorld).invert();
+    refl.m.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+    plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, y - .02, 0)).applyMatrix4(vc.matrixWorldInverse); cp.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const p = vc.projectionMatrix, e = p.elements; qv.set((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(qv)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w;
+    const hide = [water, ghost, smoke, ...grounds], vis = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; }); const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vc); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; hide.forEach((o, i) => { o.visible = vis[i]; }); refl.tex.value = rt.texture; refl.k.value = 1;
+  } const tmpM = new THREE.Matrix4();
+
+  // the giant's materials get the same street light and mist as everything else
+  function adopt() { for (const o of scene.children) { if (o === root) continue; o.traverse(m => { if (m.isMesh && m.material) for (const k of [].concat(m.material)) if (!k.userData.noAir) dressForeign(k, U, { lamp: .55, mist: 1 }); }); } }
+
+  const api = {
+    U, root, city, stats: { build: 0, tris: city.tris },
+    update(dt, s, events, camera) {
+      const T = U.wT.value += dt; if (s.t < lastT - .5) reset(); lastT = s.t; U.wBreath.value = s.t / BREATH;
+      for (const v of U.wImp.value) v.z += dt;
+      for (const e of events) {
+        if (e.type === 'wake') { if (e.radius < 300) wake(e.x, e.z, e.radius, e.power ?? .4); }
+        else if (e.type === 'caught') wave(e.x ?? s.feet[0].x, e.z ?? s.feet[0].z);
+        else if (e.type === 'squash') { const i = e.kind ? idx(e.kind, e.id) : e.id; if (i >= 0) { const o = sq.get(i) || { v: 1, s: 0 }; o.s = -14; sq.set(i, o); if (i < nB) light(i, T + .05, 9 + 6 * hsh(i), .96); } }
+        else if (e.type === 'land') { const L = e.loud || 0, im = U.wImp.value.reduce((a, b) => a.z > b.z ? a : b); im.set(e.x, e.z, 0, .30 + 1.1 * L); flow.impulse(e.x, e.z, e.yaw || 0, 13 + 26 * L); if (e.surface !== 'water') dust.burst(e.x, e.z, e.yaw || 0, T, e.surface === 'hay' ? .9 : .12 + L, false); }
+        else if (e.type === 'splash') dust.burst(e.x, e.z, 0, T, .5 + (e.loud || 0), true); else if (e.type === 'wire') wires?.twang(e.id, T); else if (e.type === 'settle') { for (let i = 0; i < nB; i++) { const a = A(i); if (D[a + 1] > T + 5) { D[a + 1] = T + 1 + hsh(i) * 4; dirty = true; } } }
+      }
+      if (s.phase !== phase) { if (phase === 'caught') allSleep(2.2); if (s.phase === 'title') reset(); phase = s.phase; } if (caughtAt >= 0) U.wCaught.value.z = (T - caughtAt) * 150; U.wWarm.value += ((caughtAt >= 0 ? 1 : 0) - U.wWarm.value) * (1 - Math.exp(-dt * 1.2));
+      springs(dt, s); mark(dt, s); if (dirty) { bt.needsUpdate = true; dirty = false; }
+      const fx = (s.feet[0].x + s.feet[1].x) / 2, fz = (s.feet[0].z + s.feet[1].z) / 2; aimMoon(fx * .6, fz + 22); trams.update(dt, s, groundY, hit); pets.update(dt, s, events, hit);
+      let n = 0; for (const t of s.trams) { if (Math.abs(t.z - fz) > 150) continue; const q = new THREE.Matrix4().makeRotationY(t.yaw); q.scale(new THREE.Vector3(5, 1, 8)); q.setPosition(t.x + Math.sin(t.yaw) * 4, 0, t.z + Math.cos(t.yaw) * 4); if (n < 24) flow.extra.setMatrixAt(n++, q); } flow.extra.count = n; if (n) flow.extra.instanceMatrix.needsUpdate = true;
+      flow.update(dt, s, fx, fz + 26, T < awakeUntil); if ((scan -= dt) <= 0) { scan = .8; adopt(); } if (camera) mirror(camera);
+    },
+    wake, wave, setQuality(v) { q = v; }, dispose() { scene.remove(root); flow.dispose(); rt?.dispose(); root.traverse(o => { o.geometry?.dispose?.(); }); },
+  };
+  api.stats.build = Math.round(performance.now() - t00); return api;
+}

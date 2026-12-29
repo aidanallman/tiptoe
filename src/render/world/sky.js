@@ -1,0 +1,27 @@
+// The night itself: a soft enormous moon, thin cloud, stars, and the far city fading into haze.
+import * as THREE from 'three';
+import { AIR, HASH } from './common.js';
+export function createSky(U, scene) {
+  const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false,
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; gl_Position.z *= .999999; }',
+    fragmentShader: `varying vec3 vD; ${AIR} ${HASH}
+      float sil(float az, float n, float seed, float lo, float hi, out float c, out float cid) { float x = az * n, i = floor(x), f = fract(x); cid = i; float h = h11(i + seed), w = h11(i * 1.7 + seed + 3.), y = mix(lo, hi, h * h); c = f;
+        float roof = abs(f - .5); if (w > .62) y += (hi - lo) * .32 * (1. - roof * 2.); if (w > .94) y += (hi - lo) * 1.35 * pow(1. - roof * 2., 3.); return y; }
+      void main(){ vec3 rd = normalize(vD); vec3 col = wSky(rd); float md = dot(rd, wMoonVis), px = fwidth(rd.y) * 1.5 + 1e-5;
+        // stars
+        if (rd.y > .02) { vec3 q = rd * 210.; vec3 c = floor(q), f = fract(q) - .5; float h = h21(c.xy + c.z * 17.3); if (h > .984) { vec2 o = (h22(c.yz + c.x) - .5) * .5; float d = length(f - vec3(o, o.x * .5)); float tw = .65 + .35 * sin(wT * (1.5 + h * 9.) + h * 400.); col += mix(vec3(.75, .88, 1.), vec3(1., .86, .7), step(.9965, h)) * smoothstep(.20, .0, d) * tw * (h - .984) * 62. * smoothstep(.02, .32, rd.y) * (1. - smoothstep(.90, .995, md)) * .8; } }
+        // moon
+        vec3 X = normalize(cross(wMoonVis, vec3(0., 1., 0.))), Y = cross(X, wMoonVis); vec2 mp = vec2(dot(rd, X), dot(rd, Y)) / .128; float r = length(mp), disc = md > 0. ? smoothstep(1.012, .985, r) : 0.;
+        if (disc > 0.) { float mz = sqrt(max(0., 1. - r * r)); vec2 su = mp * (1. + .22 * r * r) * .16; float ma = texture2D(wNoise, su + vec2(.31, .12)).r, mb = texture2D(wNoise, su * 2.7 + .4).r, cr = texture2D(wNoise, su * 5. + .1).g; float sea = smoothstep(.44, .66, ma * .7 + mb * .3); vec3 mc = mix(vec3(1.36, 1.38, 1.28), vec3(.72, .86, .93), sea * .72) * (.90 + .16 * smoothstep(.1, .5, cr)); mc *= mix(.74, 1.05, pow(mz, .45)); mc *= .92 + .12 * dot(normalize(vec3(mp, mz)), vec3(-.4, .6, .5)); col = mix(col, mc * 1.12, disc); }
+        float gl = max(r - 1., 0.); if (md > 0.) col += vec3(.56, .70, .74) * (exp(-gl * 2.4) * .20 + exp(-gl * .62) * .085) * (1. - disc);
+        // thin cloud, silver near the moon
+        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.030, .062, .088), vec3(.62, .74, .78), nearM * .85) * mix(1.15, .60, smoothstep(.62, .86, d)); col = mix(col, cc, cl * mix(.62, .72, disc)); }
+        // the far city, three sheets of it, and hills behind
+        float az = atan(rd.x, -rd.z), e = rd.y + .012; vec3 hz = wSky(normalize(vec3(rd.x, .03, rd.z)));
+        float hl = .050 + .034 * texture2D(wNoise, vec2(az * .20, .3)).r + .020 * texture2D(wNoise, vec2(az * .63, .7)).r; col = mix(col, hz * .80 + vec3(.004, .010, .014), smoothstep(px, -px, e - hl));
+        for (int i = 0; i < 3; i++) { float fi = float(i), n = 62. - fi * 15., c, id; float az2 = az + cameraPosition.x * (.00035 + fi * .00025); float y = sil(az2, n, fi * 31. + 5., .030 - fi * .010, .062 - fi * .011, c, id); float s = smoothstep(px, -px, e - y); vec3 lc = mix(hz * (.80 - fi * .17), vec3(.012, .030, .044), .20 + fi * .20);
+          vec2 wv = vec2(az2 * n * 4.5, e * 330. ), wi = floor(wv), wf = abs(fract(wv) - .5); float wh = h21(wi + fi * 40.); float far = 600. - fi * 90., dW = wCaught.z - far; float lit = step(.965, wh) + step(.42, wh) * smoothstep(0., 60., dW - h11(wi.x + wi.y) * 60.); lit *= step(wf.x, .30) * step(wf.y, .30) * step(e, y - .004) * step(.0, e); lc += vec3(1., .56, .20) * lit * (.26 + .14 * fi) * (.6 + .6 * h11(wh * 99.)); col = mix(col, lc, s); }
+        col = mix(col, hz, smoothstep(.030, -.012, e) * .92);
+        gl_FragColor = vec4(col, 1.); }` });
+  const g = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), m); g.frustumCulled = false; g.renderOrder = 900; g.name = 'sky'; scene.add(g); return g;
+}
