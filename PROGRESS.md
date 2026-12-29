@@ -45,3 +45,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 01:18 Fig second shift done (Mum's first note, five moods, neighbours, secret ending, still while loading, names, forecast). Tuck second shift: totter, twitch, pride, side view. Still to ask Pip: unheard streak, totter, snow and storm
 - 01:20 DECISION: round 1 closes with panels A to D (20 people) plus control kite. Round 2 = all 40 people on the improved build once ring, truth check, nights and memory fixes are in (aim about 3 a.m.). Round 3 on a subset if time allows before the 8 a.m. freeze
 - 01:25 Otto: truth bot 2120 landings, 2 lies (wire, bell ending), with Bramble. Memory: phone about 140 MB steady, one leak in Mum's room (Moss fixing), screenshots cause Chrome's growth. Moss fifth shift: snow and storm
+- 01:27 Otto: loading must survive dropped, stalled or missing files (tools/bots/lossy.mjs, notes/LOADING.md). Must be in the next publish
