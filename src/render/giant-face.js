@@ -14,7 +14,12 @@ export const FACE = {
   pleased: { uL: .66, uR: .66, dL: .85, dR: .85, slant: .15, bY: .6, bT: .5, bL: 0, bR: 0, pup: .6, mw: 4.3, mo: .22, mc: .95, mk: 0, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .18, nos: 1, blush: .5 },
   sorry:   { uL: .72, uR: .72, dL: .15, dR: .15, slant: .9, bY: 1.0, bT: 1.15, bL: 0, bR: 0, pup: .62, mw: 2.4, mo: .9, mc: -.5, mk: .2, mz: 0, teeth: .5, tongue: .5, mx: 0, chk: 0, nos: 1, blush: .5 },
   shh:     { uL: .72, uR: .69, dL: .15, dR: .15, slant: .6, bY: .7, bT: .95, bL: 0, bR: .3, pup: .54, mw: 1.3, mo: .45, mc: 0, mk: .9, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .08, nos: 1, blush: .15 },
-  panic:   { uL: 1, uR: 1, dL: 0, dR: 0, slant: .2, bY: 1.3, bT: .9, bL: 0, bR: 0, pup: .30, mw: 3.0, mo: 2.1, mc: -.35, mk: .15, mz: .12, teeth: .5, tongue: .4, mx: 0, chk: 0, nos: 1.02, blush: .1 },
+  panic:   { uL: 1.1, uR: 1.1, dL: 0, dR: 0, slant: .2, bY: 1.6, bT: .9, bL: 0, bR: 0, pup: .24, mw: 3.2, mo: 2.6, mc: -.35, mk: .15, mz: .12, teeth: .5, tongue: .4, mx: 0, chk: 0, nos: 1.02, blush: .1 },
+  uhoh:    { uL: .97, uR: .95, dL: .05, dR: .05, slant: .3, bY: 1.0, bT: 1.0, bL: 0, bR: .15, pup: .38, mw: 2.2, mo: .8, mc: -.5, mk: .1, mz: .3, teeth: .9, tongue: 0, mx: 0, chk: .35, nos: 1, blush: .25 },
+  smug:    { uL: .46, uR: .54, dL: .55, dR: .5, slant: .05, bY: .25, bT: .1, bL: -.15, bR: .85, pup: .56, mw: 3.7, mo: .13, mc: .8, mk: 0, mz: 0, teeth: 0, tongue: 0, mx: 1.1, chk: .2, nos: 1.02, blush: .35 },
+  bliss:   { uL: .12, uR: .12, dL: 1.15, dR: 1.15, slant: -.15, bY: 1.25, bT: .5, bL: 0, bR: 0, pup: .6, mw: 5.2, mo: 1.25, mc: 1.05, mk: 0, mz: 0, teeth: .95, tongue: .7, mx: 0, chk: .45, nos: 1.05, blush: 1 },
+  hmm:     { uL: .60, uR: .78, dL: .3, dR: .15, slant: .3, bY: .3, bT: .5, bL: -.35, bR: .7, pup: .5, mw: 2.0, mo: .12, mc: -.35, mk: .35, mz: .2, teeth: 0, tongue: 0, mx: 1.0, chk: .2, nos: .97, blush: .1 },
+  gust:    { uL: .24, uR: .20, dL: .75, dR: .8, slant: .2, bY: -.35, bT: .45, bL: 0, bR: 0, pup: .46, mw: 3.2, mo: .14, mc: -.55, mk: .2, mz: .35, teeth: 0, tongue: 0, mx: .2, chk: .4, nos: .97, blush: .4 },
   caught:  { uL: 1.08, uR: 1.08, dL: -.1, dR: -.1, slant: 0, bY: 1.5, bT: .75, bL: 0, bR: 0, pup: .24, mw: 1.5, mo: .7, mc: -.2, mk: .6, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: 0, nos: 1, blush: 0 },
   statue:  { uL: .92, uR: .92, dL: 0, dR: 0, slant: .1, bY: 1.0, bT: .5, bL: .0, bR: .5, pup: .32, mw: 2.5, mo: .16, mc: -.15, mk: 0, mz: .8, teeth: 0, tongue: 0, mx: 0, chk: .1, nos: 1, blush: .2 },
   tickle:  { uL: .52, uR: .22, dL: .6, dR: .8, slant: .7, bY: 1.35, bT: 1.3, bL: .2, bR: 0, pup: .5, mw: 2.7, mo: 1.7, mc: -.1, mk: .2, mz: .2, teeth: .5, tongue: .5, mx: 0, chk: .1, nos: 1.16, blush: .7 },
@@ -29,11 +34,11 @@ export const FACE_KEYS = Object.keys(FACE.calm);
 export class Face {
   constructor() { this.v = { ...FACE.calm }; this.d = {}; for (const k of FACE_KEYS) this.d[k] = 0; this.blink = 0; this.nextBlink = 1.5; this.blinkT = -1; }
   // goal: plain object of numbers. Lids and brows are quick, cheeks and blush are lazy.
-  step(goal, dt, snap) {
+  step(goal, dt, snap, quick = 1) {
     const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
     for (const k of FACE_KEYS) {
       if (snap) { this.v[k] = goal[k]; this.d[k] = 0; continue; }
-      const w = k === 'blush' ? 5 : k[0] === 'u' || k[0] === 'd' ? 26 : k[0] === 'b' ? 19 : k === 'chk' ? 15 : 21, z = k === 'chk' ? 0.42 : k[0] === 'b' ? 0.55 : k[0] === 'u' || k[0] === 'd' ? 0.8 : 0.62;
+      const w = quick * (k === 'blush' ? 5 : k[0] === 'u' || k[0] === 'd' ? 26 : k[0] === 'b' ? 19 : k === 'chk' ? 15 : 21), z = k === 'chk' ? 0.42 : k[0] === 'b' ? 0.55 : k[0] === 'u' || k[0] === 'd' ? 0.8 : 0.62;
       for (let i = 0; i < n; i++) { this.d[k] += (w * w * (goal[k] - this.v[k]) - 2 * z * w * this.d[k]) * h; this.v[k] += this.d[k] * h; }
     }
     this.nextBlink -= dt; if (this.nextBlink < 0) { this.blinkT = 0; this.nextBlink = 2.2 + 3.1 * Math.abs(Math.sin(this.v.bY * 91 + dt * 7919)) + (Math.abs(this.d.bY) > 1 ? 1 : 0); }
@@ -53,7 +58,7 @@ export function createMouth(THREE, face) {
   const O = REST.head, loop = Array.from({ length: COLS * 2 }, () => [0, 0, 0]); const CY = 88.0;
   // everything lives in head space, relative to the head pivot
   function update(f) {
-    const w = f.mw * (1 - .25 * f.mk), o = Math.max(f.mo, .1), cy = CY - Math.max(0, o - .6) * .55, puck = f.mk * 1.1;
+    const w = f.mw * (1 - .25 * f.mk), o = Math.max(f.mo, .1), cy = CY - Math.max(0, o - .6) * .55, puck = f.mk * .65;
     const line = (t, up) => { const q = 2 * t - 1, e = Math.pow(Math.max(0, 1 - q * q), f.mk > .4 ? .5 : .62); const mid = cy + f.mc * (q * q - .35) * 1.9 + f.mz * Math.sin(q * 6.5 + 1.2) * .42 + f.mx * q * .55; return mid + (up ? o * .85 : -o * 1.1) * e; };
     let a = 0; for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++, a += 3) { const t = i / COLS, x = f.mx * .7 + (2 * t - 1) * w, y = line(t, 0) + (line(t, 1) - line(t, 0)) * j / ROWS; P[a] = x - O[0]; P[a + 1] = y - O[1]; P[a + 2] = Z(x, y) + .18 + puck - O[2]; N[a] = x * .05; N[a + 1] = -.1; N[a + 2] = 1; }
     for (let i = 0; i < COLS * 2; i++) { const up = i < COLS, t = up ? i / COLS : 1 - (i - COLS) / COLS, x = f.mx * .7 + (2 * t - 1) * w, y = line(t, up), L = loop[i]; L[0] = x; L[1] = y; L[2] = Z(x, y) + .2 + puck; }
