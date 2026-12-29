@@ -3,11 +3,11 @@
 //     --scale .5     half size (default 1)         --ss 1.5    drawn bigger, then shrunk (default 1)     --fps 30
 //     --stills .5    no film: one picture every .5 s, laid out in a contact sheet
 //     --url http://127.0.0.1:5220/   which build     --dir name   subfolder of the big disk (default film)
-// Holds the shared browser for two minutes at most, then lets others in and carries on.
+//     --hold 110     keep the shared browser that many seconds (default 0: give it up after every shot, so nobody waits for us)
 import { chromium } from 'playwright-core'; import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import os from 'node:os'; import { lock, unlock } from '../browser-lock.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; };
 export const workdir = sub => { const d = path.join(execFileSync('sh', [path.join(root, 'tools/workdir.sh')], { encoding: 'utf8' }).trim(), sub); fs.mkdirSync(d, { recursive: true }); return d; };
-const MAXHOLD = 110000, src = fs.readFileSync(path.join(here, 'shots.mjs'), 'utf8'), page_ = fs.readFileSync(path.join(here, 'page.js'), 'utf8');
+const MAXHOLD = +opt('hold', 0) * 1000, src = fs.readFileSync(path.join(here, 'shots.mjs'), 'utf8'), page_ = fs.readFileSync(path.join(here, 'page.js'), 'utf8');
 
 /** Film a list of shots. Returns { name: { file, frames, log } }. */
 export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url = 'http://127.0.0.1:5220/', dir = 'film', quality = .95, photos = '' } = {}) {
@@ -15,7 +15,7 @@ export async function film(names, { scale = 1, ss = 1, fps = 30, stills = 0, url
   let b = null, c = null, p = null, open = '', since = 0; const close = async () => { await b?.close().catch(() => {}); b = c = p = null; open = ''; unlock(); };
   for (const name of names) {
     const shot = SHOTS[name]; if (!shot) throw new Error('no shot called ' + name); const [W, H] = shot.size || [1080, 1920], w = Math.round(W * scale / 2) * 2, h = Math.round(H * scale / 2) * 2, view = shot.view || (W < H ? [432, 768] : [1280, 720]);
-    if (b && Date.now() - since > MAXHOLD) { await close(); await new Promise(r => setTimeout(r, 6000)); }
+    if (b && Date.now() - since > MAXHOLD) { await close(); await new Promise(r => setTimeout(r, 2500)); }
     if (!b) { await lock({ quiet: true, maxWaitMs: 2400000, maxHoldMs: 300000 }); since = Date.now(); b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }); }
     const q = new URLSearchParams({ harness: 1, q: 'high', ...(shot.at || {}) }), key = q + '|' + view + '|' + w, t0 = Date.now();
     await c?.close(); c = await b.newContext({ viewport: { width: view[0], height: view[1] }, deviceScaleFactor: w / view[0], reducedMotion: 'no-preference' }); p = await c.newPage(); open = key;

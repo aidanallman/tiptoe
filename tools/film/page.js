@@ -25,11 +25,14 @@
   R.drop = function* (soft = 0, x, z) { R.let(); for (let i = 0; i < 600 && S.up; i++) { if (soft && S.falling && S.landIn < soft) { R.press(); if (x !== undefined) R.point(x, z); } else R.let(); yield; } R.let(); };
   /** The roof nearest the middle of what the foot can reach. */
   R.roof = (dx = 0, dz = 0) => { const r = S.reach, d = b => Math.hypot((b.x - r.x - dx) / r.rx, (b.z - r.z - dz) / r.rz); return T.map.buildings.reduce((a, b) => d(b) < d(a) ? b : a); };
+  /** The place in reach where the sock comes down on the most houses with somebody in bed. */
+  R.crush = () => { const r = S.reach, B = T.map.buildings; let best = R.roof(), top = -1; for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) { const x = r.x + i / 12 * r.rx, z = r.z + j / 12 * r.rz, q = T.sim.nearest(x, z); if (Math.hypot(q.x - x, q.z - z) > .1) continue; const n = T.sim.hitsAt(x, z).filter(h => h.type === 'building').reduce((a, h) => a + .1 + Math.min(4, B[h.id].people || 0), 0); if (n > top) { top = n; best = { x, z }; } } return best; };
   R.step = function* (x, z, { hold = 1.1, soft = .13, swing = .7 } = {}) { yield* R.until(s => !s.up); yield* R.hold(hold, x, z, swing); yield* R.drop(soft, x, z); };
   /** Walk the route the town was built around. */
   R.walk = function* (n, opt) { while (n-- > 0 && S.phase === 'play') { const st = S.feet[1 - S.active], q = T.map.route.find(q => q.z > st.z + 12 && q.foot === S.active); if (S.sneeze > 0) { R.press(); yield* R.until(s => s.sneeze <= 0); R.let(); } if (!q) return; yield* R.step(q.x, q.z, opt); yield* R.wait(.12); } };
   R.go = d => { R.let(); T.teleport(d); }; R.skip = g => { for (const _ of g) frame(false); };
-  function frame(draw) { if (R.focus) { const f = R.focus(S, R.t); f && T.post?.focusOn?.(f.p || f, f.r ?? 40); } T.step(DT, draw); }
+  function frame(draw) { const C = T.views?.hud?.cinema, was = C?.t; frame_(draw); if (C?.mode === 'opening' && C.T && R.t >= 0) for (const k of ['land', 'toe', 'rise', 'face']) if (was < C.T[k] && C.t >= C.T[k]) R.log.push({ t: +R.t.toFixed(3), type: 'film ' + k }); }
+  function frame_(draw) { if (R.focus) { const f = R.focus(S, R.t); f && T.post?.focusOn?.(f.p || f, f.r ?? 40); } T.step(DT, draw); }
   // ---- filming
   const out = document.createElement('canvas'), g = out.getContext('2d', { alpha: false }); let run = null, anims = new Map();
   R.size = (w, h, ss) => { out.width = w; out.height = h; const p = w * ss / innerWidth; T.renderer.setPixelRatio(p); T.renderer.setSize(innerWidth, innerHeight, false); T.post?.setSize?.(innerWidth, innerHeight, p); };
