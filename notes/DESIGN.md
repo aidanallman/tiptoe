@@ -119,3 +119,13 @@ It must be true. It ends up on a public screen.
 **Bulky files live off the Desktop** (the Desktop syncs to iCloud and the disk is nearly full). `node_modules`, `.tmp` and `deliverables/work` are links to `~/.tiptoe-build/`. Keep every screenshot, frame dump, raw render, .blend and wav behind `.tmp/` or `deliverables/work/`, never loose in the repo, and delete frame dumps as soon as the video made from them is checked. Do not run `npm install` (it would replace the link); ask Juno for packages.
 
 **Big output** (frame dumps, raw video, renders): write to the folder printed by `tools/workdir.sh`. It is an external drive when mounted, else `deliverables/work`. Ask again before each capture, quote the path (it has spaces), use numbered patterns like `frame-%05d.png` (that drive grows `._` files), and never put source there.
+
+## Nights (Bramble, shift 4). The contract for weather
+- `state.night` (1, 2, 3 ...), `map.night`, `map.mirror` (true on even nights: every x is flipped, feet swap sides; the cottage and the camera stay as they were). `?night=n`. Night 1 is unchanged.
+- "Sneak out again" calls `sim.nextNight()`. It reopens the page with `?night=n+1`, so every view simply builds the new town. Being caught and "Start the night again" stay on the same night.
+- `state.weather = { kind: 'clear' | 'snow' | 'storm', wind, gustIn, gustDir, gust, flash, rollIn, rumble }`
+  - `wind`: signed push along x right now, units. `gustIn`: seconds until the next gust while it can be seen coming (0 when none is). `gustDir`: -1 or 1. `gust`: strength now, 0 to 1.
+  - `flash`: 1 at the lightning, fading in half a second. `rollIn`: seconds until the thunder after a flash (0 when none is due). `rumble`: 0 to 1 while it rolls. `state.mask` follows it, so anything that already listens to the clock works.
+- Snow: `state.prints = [{ x, z, yaw, foot, depth }]`, oldest first, at most 80, emptied at a new start. `foot.slide` runs 1 to 0 while a landed foot slides to the print.
+- Storm: `map.puddles = [{ x, z, r }]` on the squares. A foot in one is a small splash and squelches for two steps (the usual `splash` and `squelch` events).
+- Events: `slide {foot, x, z}`, `flump {ids}` (these roofs drop their snow, once each), `flash {in, dur}` (thunder follows after `in` seconds and rolls for `dur`), `thunder {dur}`, `gustSoon {in, dir, dur}`, `gust {dir, dur, power}`.
