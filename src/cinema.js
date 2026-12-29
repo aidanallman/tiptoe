@@ -12,12 +12,11 @@ export function track(keys) {
 }
 
 // ---- the opening, second by second
-// The film clock runs quicker than the wall clock: the first press is waited for within seven seconds on a phone, eight on a desk.
-const PACE = [[2.1, 1.7, 1.45], [4.65, 1.34, 1.24], [6.1, 1.2, 1.1], [9.4, 1.62, 1.4], [1e9, 1.3, 1.15]];      // until film time, speed tall, speed wide
-const START = .1;
-export const T = { dim: 2.2, down: 2.45, hover: 4.65, land: 5.0, toe: 5.55, pot: 5.3, rise: 6.35, face: 9.0, title: 9.0, end: 11 };
-const WIDE = track([[0, -6.2, 2.1, 61.5, 7.0, 6.0, 12, 48], [4.4, -3.4, 1.75, 55.4, 4.2, 7.4, 8, 47], [6.35, -2.6, 1.6, 52.0, 4.0, 7.0, 12, 45], [7.3, 7, 30, 74, 9.5, 34, 20, 52], [8.2, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
-const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.4, 1.8, 57.2, 2.6, 10.6, 14, 60], [6.35, -0.9, 1.75, 54.6, 2.7, 10.2, 14, 58], [7.3, 5, 32, 84, 7, 33, 16, 60], [8.2, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
+// The sock is in the very first picture, hanging over the square. Film seconds are wall seconds on a phone; a desk takes it a touch slower.
+const PACE = [.93, 1], START = 0;                                    // speed wide, speed tall
+export const T = { dim: 0, down: .05, hover: 1.65, land: 2.0, pot: 2.2, toe: 2.45, rise: 3.05, face: 4.35, title: 4.35, end: 6.3 };
+const WIDE = track([[0, -5.0, 1.95, 58.6, 5.4, 8.6, 10, 50], [1.75, -3.4, 1.75, 55.4, 4.2, 7.4, 8, 47], [3.05, -2.6, 1.6, 52.0, 4.0, 7.0, 12, 45], [3.62, 7, 30, 74, 9.5, 34, 20, 52], [4.12, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
+const TALL = track([[0, -2.6, 1.95, 60.4, 3.4, 11.4, 18, 64], [1.75, -1.4, 1.8, 57.2, 2.6, 10.6, 14, 60], [3.05, -0.9, 1.75, 54.6, 2.7, 10.2, 14, 58], [3.62, 5, 32, 84, 7, 33, 16, 60], [4.12, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
 
 /** Which Mum is waiting. Wake nobody at all and she never knows. */
 export const moodFor = s => s.woken <= 0 ? 'asleep' : s.woken <= 25 ? 'proud' : s.woken <= 130 ? 'raised' : s.woken <= 420 ? 'cross' : 'done';
@@ -34,6 +33,11 @@ function cloudBank() {
   for (const [x, y, z, w, o] of [[-18, 60, 58, 70, .5], [36, 66, 54, 70, .5], [6, 76, 66, 74, .5], [-34, 82, 52, 70, .45], [50, 80, 50, 80, .45], [4, 56, 54, 66, .4]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .42), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(.20, .31, .38), transparent: true, depthWrite: false, opacity: 0, toneMapped: false })); m.material.userData.noAir = true; m.position.set(x, y, z); m.userData = { o, x }; m.renderOrder = 940; group.add(m); }
   return group;
 }
+// What the square sees first: something soft and enormous between it and the moon.
+function shade() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); g.translate(32, 64); g.scale(1, 2); const k = g.createRadialGradient(0, 0, 2, 0, 0, 31); k.addColorStop(0, 'rgba(0,0,0,1)'); k.addColorStop(.62, 'rgba(0,0,0,.92)'); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(-32, -32, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#02060a', transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.material.userData.noAir = true; m.renderOrder = 5; m.name = 'cinema-shade'; return m;
+}
 function flowerpot() {
   const g = new THREE.Group(), P = (r, pts, c) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), r), new THREE.MeshStandardMaterial({ color: c, roughness: .9 }));
   const clay = P(14, [[0, 0], [.20, 0], [.27, .42], [.32, .43], [.32, .55], [.26, .55], [.25, .48], [0, .48]], '#a4583a'); g.add(clay); const leaf = new THREE.MeshStandardMaterial({ color: '#4f7a4a', roughness: .9 }), pet = new THREE.MeshStandardMaterial({ color: '#efe6d0', roughness: .8 }), sun = new THREE.MeshStandardMaterial({ color: '#d9a22b', roughness: .8 });
@@ -48,13 +52,14 @@ export function createCinema(ctx, hud) {
   const tallness = () => clamp((1.15 - innerWidth / innerHeight) / 0.55), A = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, B = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50 }, focus = new THREE.Vector3();
 
   // ---- pretend state
-  const drop = u => 1.3 + 122 * Math.pow(1 - u, 2.1), lift = () => t < T.hover ? drop(clamp((t - T.down) / (T.hover - T.down))) : 1.3 * (1 - ss(T.hover, T.land, t));
+  // It hangs, thinks about it, and comes down slower and slower.
+  const drop = u => 1.3 + lerp(11, 15, tallness()) * Math.pow(1 - u * u * (1.6 - .6 * u), 1.35), lift = () => t < T.hover ? drop(clamp((t - T.down) / (T.hover - T.down))) : 1.3 * (1 - ss(T.hover, T.land, t));
   const poke = () => { const j = t - T.toe; return j < 0 ? 1 : Math.exp(-j * 7) * Math.cos(j * 13); };                 // the big toe hides in the sock, then pops out
   // The film puts the foot down a little back from the houses, then eases to the real spot while only the face is in frame.
-  const away = () => 1 - ss(7.7, 8.6, t), off = (f, z = 0) => ({ ...f, x: f.x - 9 * away(), z: f.z - 13 * away() + z });
+  const away = () => 1 - ss(3.85, 4.4, t), off = (f, z = 0) => ({ ...f, x: f.x - 9 * away(), z: f.z - 13 * away() + z });
   const staged = () => mode === 'opening';
-  function fakeGiant(s) { const k = ss(T.rise + .1, T.rise + 1.5, t), up = k < 1, f = s.feet; return Object.assign(Object.create(s), { phase: t < T.land + .15 ? 'play' : 'title', up, held: up, falling: false, active: 1, wobble: 0, noise: 0, cats: [], feet: [{ ...off(f[0]), y: 0, planted: true }, { ...off(f[1], -16 * (1 - k)), y: 24 * (1 - k), planted: !up }] }); }
-  function fakeWorld(s) { const u = clamp(t / 4.2), trams = s.trams.slice(); if (trams.length) trams[0] = { ...trams[0], x: lerp(-44, 66, u), z: -11, yaw: Math.PI / 2, braking: false }; return Object.assign(Object.create(s), { trams, feet: [{ ...off(s.feet[0]), y: lift(), planted: t >= T.land }, { ...s.feet[1], y: 40, planted: false }] }); }
+  function fakeGiant(s) { const k = ss(T.rise + .05, T.rise + .9, t), up = k < 1, f = s.feet; return Object.assign(Object.create(s), { phase: t < T.land + .15 ? 'play' : 'title', up, held: up, falling: false, active: 1, wobble: 0, noise: 0, cats: [], feet: [{ ...off(f[0]), y: 0, planted: true }, { ...off(f[1], -16 * (1 - k)), y: 24 * (1 - k), planted: !up }] }); }
+  function fakeWorld(s) { const u = clamp(t / 3), trams = s.trams.slice(); if (trams.length) trams[0] = { ...trams[0], x: lerp(-44, 66, u), z: -11, yaw: Math.PI / 2, braking: false }; return Object.assign(Object.create(s), { trams, feet: [{ ...off(s.feet[0]), y: lift(), planted: t >= T.land }, { ...s.feet[1], y: 40, planted: false }] }); }
   function install() {
     const v = G().views; if (installed || !v?.giant || !v.world) return; installed = true;
     import('./render/giant-rig.js').then(r => { const B = v.giant.body?.bones; if (B) { v.giant.body.toeA = B[r.BI.toe]; v.giant.body.toeB = B[r.BI.toeTip]; } }).catch(() => {});
@@ -62,20 +67,20 @@ export function createCinema(ctx, hud) {
     v.giant.update = (dt, s, e, c) => {
       if (mode === 'home') return g(dt, fakeHome(s), e, c);
       if (!staged() || !v.giant.body) { if (v.giant.group) v.giant.group.position.y = 0; return g(dt, s, e, c); }
-      const Y = t < T.down ? 200 : lift(); g(dt, fakeGiant(s), e, c); const pk = poke(); for (const b of v.giant.body.bones) { const m = b.matrixWorld.elements; if (pk && (b === v.giant.body.toeA || b === v.giant.body.toeB)) { for (let i = 0; i < 11; i++) if (i % 4 < 3) m[i] *= 1 - .34 * pk; m[14] -= 6.5 * pk; m[13] -= .5 * pk; } m[13] += Y; } v.giant.headPos.y += Y; v.giant.toePos.y += Y; v.giant.group.position.y = Y; v.giant.group.visible = t >= T.down - .05;
+      const Y = lift(); g(dt, fakeGiant(s), e, c); const pk = poke(); for (const b of v.giant.body.bones) { const m = b.matrixWorld.elements; if (pk && (b === v.giant.body.toeA || b === v.giant.body.toeB)) { for (let i = 0; i < 11; i++) if (i % 4 < 3) m[i] *= 1 - .34 * pk; m[14] -= 6.5 * pk; m[13] -= .5 * pk; } m[13] += Y; } v.giant.headPos.y += Y; v.giant.toePos.y += Y; v.giant.group.position.y = Y;
     };
     let told = [false, false]; const tell = (i, e, s) => { if (!staged()) { told[i] = false; return i && hush && e.some(x => x.type === 'mum') ? e.filter(x => x.type !== 'mum') : e; } if (t < T.land || told[i]) return e; told[i] = true; return [...e, { type: 'land', foot: 0, x: off(s.feet[0]).x, z: off(s.feet[0]).z, yaw: 0, surface: 'square', loud: i ? 0 : .12, silent: true, hits: [], speed: 4 }]; };
     v.world.update = (dt, s, e, c) => w(dt, staged() ? fakeWorld(s) : s, tell(0, e, s), c); if (a) v.audio.update = (dt, s, e, c) => a(dt, s, tell(1, e, s), c);
   }
   function dress(on) {
-    if (on && !props) { props = { clouds: cloudBank(), pot: flowerpot() }; props.pot.position.set(2.35, .99, 48.9); scene.add(props.clouds, props.pot); }
-    if (!on && props) { scene.remove(props.clouds, props.pot); props.clouds.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); props = null; }
+    if (on && !props) { props = { clouds: cloudBank(), pot: flowerpot(), shade: shade() }; scene.add(props.shade); props.pot.position.set(2.35, .99, 48.9); scene.add(props.clouds, props.pot); }
+    if (!on && props) { scene.remove(props.clouds, props.pot, props.shade); props.shade.geometry.dispose(); props.shade.material.map.dispose(); props.shade.material.dispose(); props.clouds.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); props = null; }
   }
 
   // ---- the camera
   function shoot(dt, s, o) {
     if (mode === 'opening') {
-      const k = tallness(), pace = PACE.find(p => t < p[0]); t += dt * (t < T.end ? lerp(pace[2], pace[1], k) : 1); WIDE(Math.min(t, T.end), A); TALL(Math.min(t, T.end), B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k);
+      const k = tallness(); t += dt * (t < T.end ? lerp(...PACE, k) : 1); WIDE(Math.min(t, T.end), A); TALL(Math.min(t, T.end), B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k);
       const n = still.matches ? 0 : 1, w = G().state?.t ?? t, sway = o.pos.y > 40 ? 1 : .07; o.pos.x += Math.sin(w * .31) * 1.3 * sway * n; o.pos.y += Math.sin(w * .43 + 1) * .9 * sway * n; o.look.y += Math.sin(w * .43 + 1) * .5 * sway * n;
       const j = t - T.land; if (j > 0 && j < .8) o.pos.y -= Math.sin(j / .8 * Math.PI) * .10 * Math.exp(-j * 2);
     }
@@ -123,9 +128,9 @@ export function createCinema(ctx, hud) {
   function begin(from = 0) { mode = 'opening'; t = from; landed = false; rig.setOverride(shoot, 0); dress(from < T.title); hud.showTitle(false); try { G().views?.audio?.setCinema?.('opening'); } catch {} }
   // Skipping the film is a blink: eyes shut first, the heavy frame happens in the dark, and they open once the picture runs smoothly again.
   let blink = false;
-  function toTitle() {
+  function toTitle(play = false) {
     if (blink) return; blink = true; hud.veil(1, .09);
-    setTimeout(() => { t = T.end; let was = performance.now(), calm = 0; const late = was + 1200; requestAnimationFrame(function open() { const now = performance.now(); calm = now - was < 45 ? calm + 1 : 0; was = now; if (calm < 3 && now < late) return requestAnimationFrame(open); blink = false; hud.veil(0, .45); }); }, 100);
+    setTimeout(() => { t = T.end; if (play) G().start?.(); let was = performance.now(), calm = 0; const late = was + 1200; requestAnimationFrame(function open() { const now = performance.now(); calm = now - was < 45 ? calm + 1 : 0; was = now; if (calm < 3 && now < late) return requestAnimationFrame(open); blink = false; hud.veil(0, .45); }); }, 100);
   }
 
   // Straight to the letter, eyes shut on the way. If tonight has no photograph yet, it is taken in the dark.
@@ -134,33 +139,35 @@ export function createCinema(ctx, hud) {
     setTimeout(() => { const go = () => { if (S0.phase === 'home') S0.phaseT = Math.max(S0.phaseT, H.letter); blink = false; hud.veil(0, .4); }; if (hud.photoless && S0.phaseT < H.photo) { S0.phaseT = H.photo + .01; setTimeout(go, 120); } else go(); }, 100);
   }
 
-  // Any press while the film runs jumps to the title. The next press plays.
+  // Any press while the film runs goes straight to the game.
   const jump = e => {
     if (mode === 'home' && S0.phase === 'home') {                 // a press on the way to the letter opens it. Beside the letter it does nothing.
       if (e.target?.closest?.('button,.tnote') || (e.type === 'keydown' && !/^(Space|Enter|Arrow)/.test(e.code))) return; e.stopPropagation(); e.preventDefault?.(); if (!e.repeat && !hud.note.open && S0.phaseT > H.click + .6 && S0.phaseT < H.letter - .3) toLetter(); return;
     }
     if (e.type === 'keydown' && (e.repeat || !/^(Space|Enter|Escape|Arrow)/.test(e.code))) return; if (e.target?.closest?.('button')) return;
-    if (mode !== 'opening' || S0.phase !== 'title' || t > T.title + .35) return; e.stopPropagation(); e.preventDefault?.(); try { G().views?.audio?.unlock?.(); } catch {} toTitle();
+    if (mode !== 'opening' || S0.phase !== 'title' || (t > T.title && !blink)) return; e.stopPropagation(); e.preventDefault?.(); try { G().views?.audio?.unlock?.(); } catch {} toTitle(true);
   };
   addEventListener('pointerdown', jump, true); addEventListener('keydown', jump, true);
 
   const api = {
     get mode() { return mode; }, get t() { return t; }, T, H, begin, seek(v) { t = v; }, toTitle,
     update(dt, s, events) {
-      install(); const post = G().post;
+      if (!installed) { install(); if (installed && mode === 'opening') for (let i = 0; i < 24; i++) G().views.giant.update(.05, s, [], ctx.camera); }      // he is on screen from the first picture, so he takes his pose before it
+      const post = G().post;
       if (!room && s.phase === 'play' && s.district >= 3 && !s.up && !s.held) prepare();
       if (mode === 'home' && s.phase !== 'home') endHome();
       if (s.phase === 'caught' && mode !== 'caught' && !still.matches) { mode = 'caught'; rig.setOverride(shootCaught, 0); }
       if (mode === 'caught' && s.phase !== 'caught') { mode = null; rig.clearOverride(.7); }
-      if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
+      if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); if (!blink) hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
       if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s, events); return; }
       if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches || S0.night > 1 ? T.end : START);
       if (mode === 'opening') {
-        if (t < T.title && !blink) hud.veil(.2 * ss(T.dim, T.dim + 1.1, t) * (1 - ss(T.hover - .2, T.land + .5, t)), 0);
+        if (t < T.title && !blink) hud.veil(.22 * ss(T.dim, T.dim + 1.2, t) * (1 - ss(T.hover, T.land + .5, t)), 0);
         if (t >= T.title && !hud.titleShown) { hud.showTitle(true); if (!blink) hud.veil(0, .4); try { G().views?.audio?.setCinema?.(null); } catch {} seen = true; }
         if (t > T.end + 1 && props) dress(false);
-        if (props) { const a = ss(6.6, 7.2, t) * (1 - ss(9.4, T.end, t)); props.clouds.children.forEach((m, i) => { m.material.opacity = a * m.userData.o; m.position.x = m.userData.x + (t - 7) * (i % 2 ? 2.4 : -2); m.quaternion.copy(ctx.camera.quaternion); }); const j = t - T.pot; props.pot.rotation.z = j > 0 && j < 3 ? .42 * Math.exp(-j * 2.1) * Math.sin(j * 8.5) * Math.min(1, j * 5) : 0; props.pot.position.y = .99 + Math.abs(props.pot.rotation.z) * .2; }
-        const g = G().views?.giant; if (post?.focusOn && g) { if (t < T.down + .6) post.focusOn(focus.set(4, 2, 40), 30); else if (t < 7.4) post.focusOn(focus.copy(g.toePos), 0); else post.focusOn(focus.copy(g.headPos), 26); }
+        if (props) { const f = off(s.feet[0]), u = ss(0, T.land, t), q = props.shade; q.position.set(f.x + lerp(-7, .5, u), .14, f.z + lerp(37, 7, u)); q.scale.set(lerp(13, 19, u), 1, lerp(15, 37, u)); q.material.opacity = lerp(.9, .95, u) * (1 - ss(T.rise, T.rise + .5, t));      // the shadow gets there before he does
+          const a = ss(3.2, 3.5, t) * (1 - ss(3.95, 4.7, t)); props.clouds.children.forEach((m, i) => { m.material.opacity = a * m.userData.o; m.position.x = m.userData.x + (t - 3.5) * (i % 2 ? 2.4 : -2); m.quaternion.copy(ctx.camera.quaternion); }); const j = t - T.pot; props.pot.rotation.z = j > 0 && j < 3 ? .42 * Math.exp(-j * 2.1) * Math.sin(j * 8.5) * Math.min(1, j * 5) : 0; props.pot.position.y = .99 + Math.abs(props.pot.rotation.z) * .2; }
+        const g = G().views?.giant; if (post?.focusOn && g) { if (t < 3.65) post.focusOn(focus.copy(g.toePos), 0); else post.focusOn(focus.copy(g.headPos), 26); }
       }
     },
     dispose() { removeEventListener('pointerdown', jump, true); removeEventListener('keydown', jump, true); dress(false); if (mode === 'home') endHome(); },

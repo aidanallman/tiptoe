@@ -110,7 +110,7 @@ export const css = () => `
 .tnote .snap canvas{display:block;width:100%}.tnote .snap figcaption{font:400 20px/1.15 "Tiptoe Hand",ui-rounded,system-ui,sans-serif;text-align:center;padding-top:5px}
 /* The small print is plain: big round letters anybody can read without their glasses. The joined-up hand is for the big lines. */
 .tnote .list,.tnote .bye span,.tnote .last{font-family:"Tiptoe Hand",ui-rounded,system-ui,sans-serif;font-size:21px;line-height:1.28}
-.tnote .told{font:400 20px/1.3 "Tiptoe Hand",ui-rounded,system-ui,sans-serif;color:#a8322c;padding:6px 0 4px}.tnote .told input{display:block;width:100%;margin-top:6px;padding:9px 10px;border:2px solid #22324a;border-radius:4px;background:#fbf5e6;color:#22324a;font:400 14px/1.3 system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.tnote .told{font:400 20px/1.3 "Tiptoe Hand",ui-rounded,system-ui,sans-serif;color:#a8322c;padding:4px 0 16px;min-height:3.4em}.tnote .told input{display:block;width:100%;margin-top:6px;padding:9px 10px;border:2px solid #22324a;border-radius:4px;background:#fbf5e6;color:#22324a;font:400 14px/1.3 system-ui,sans-serif;user-select:text;-webkit-user-select:text}
 .tnote .snap::before{content:"";position:absolute;left:34%;top:-11px;width:46px;height:20px;background:#d9b96a;opacity:.8;rotate:-5deg;clip-path:polygon(0 8%,4% 0,8% 9%,96% 0,100% 12%,97% 95%,92% 100%,3% 94%)}
 .tnote .him{font-family:"Tiptoe Hand",ui-rounded,system-ui,sans-serif;color:#b8332b;font-size:27px;line-height:1.16;margin:10px 0 0;rotate:-1.6deg}
 .tnote.secret .snap{display:none}
