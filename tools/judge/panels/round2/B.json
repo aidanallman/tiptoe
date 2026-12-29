@@ -1,0 +1,194 @@
+{
+ "panel": "B",
+ "device": "laptop",
+ "runs": [
+  {
+   "ending": "Woke the city once at 1:21 in Tram Town ('Just a statue.'), restarted in the same district, then got home at 2:53. Mum's note: 221 people woken, 27 steps, eight silent.",
+   "notes": "Clear night. First half played as a newcomer: let go wherever the foot happened to be, stood on a church, a wire and a car park. Second half aimed carefully. Two clean white landings came easily on the avenue; the Hills were the only stretch with real trouble (dog, sneeze, no gap within reach)."
+  },
+  {
+   "ending": "Stopped on purpose after five steps in the Old Town, no ending reached.",
+   "notes": "Snow night. Waited out a cat (it walked off, and it worked), held one foot up until he toppled, took one step by keyboard, opened pause and resumed. Snow, breath and Mum's capitals (TEN) make the second night feel new."
+  }
+ ],
+ "people": [
+  {
+   "name": "Priya",
+   "age": 29,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 8,
+   "would_share": 8,
+   "overall": 8,
+   "best": "The knitted jumper, the town as a depth-of-field miniature, and the light going from blue night to pink dawn as you walk. The doorstep reveal at 2:44 is a studio-grade shot.",
+   "worst": "Up close it slips: a hard white pixel line around the hair and brows on the title, smeary noise in the cottage windows, stretched thatch, and shoes that go ghostly when they swing.",
+   "would_quit_at": "never",
+   "says": "I would freeze-frame that jumper in our Monday review, then ask who left the white fringe on the hair."
+  },
+  {
+   "name": "Marcus",
+   "age": 38,
+   "stop_scrolling": 8,
+   "beauty": 9,
+   "fun": 6,
+   "clear_without_help": 6,
+   "original": 9,
+   "finished": 8,
+   "would_share": 7,
+   "overall": 7,
+   "best": "The outline is a superb piece of design: calm white foot, spikes, rings, all read before you commit. Failing into a statue is the best fail state I have seen in ages.",
+   "worst": "Aiming fights me. The camera moves when the foot lifts, so the spot I pressed is no longer under the foot, and at full reach the print sits up to 100 pixels from the pointer. Depth is thin: patience beats most of it.",
+   "would_quit_at": "1:10, tired of correcting the aim, if the statue had not made me laugh right after",
+   "says": "Brilliant toy, and one honest aiming fix away from being a brilliant game."
+  },
+  {
+   "name": "Elena",
+   "age": 45,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 8,
+   "would_share": 9,
+   "overall": 8,
+   "best": "He acts. The glance down, the held breath, the wobble, the statue pose, Mum in curlers with the little gnomes glaring. Staging and colour script are confident.",
+   "worst": "The wince. He screws up his face after a perfectly silent step exactly as he does after waking a street, so the acting contradicts the result.",
+   "would_quit_at": "never",
+   "says": "A real character with a real mother, and I believed both of them."
+  },
+  {
+   "name": "Yusuf",
+   "age": 26,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 9,
+   "would_share": 9,
+   "overall": 8,
+   "best": "Loads straight into a film, one button, a three-minute story, and an ending card made to be screenshotted. Strangers muttering in Korean, Catalan and Scots is a great detail.",
+   "worst": "Nothing tells you how far home is, and nothing says the keyboard works. I only found Space and the arrows by guessing.",
+   "would_quit_at": "never",
+   "says": "I am posting the statue clip and nobody will believe it runs in a tab."
+  },
+  {
+   "name": "Greta",
+   "age": 52,
+   "stop_scrolling": 8,
+   "beauty": 9,
+   "fun": 6,
+   "clear_without_help": 6,
+   "original": 9,
+   "finished": 8,
+   "would_share": 8,
+   "overall": 8,
+   "best": "The writing. 'You woke 221 people. And me.' and 'Dinner is in the oven. It was hot at ten.' A whole family in one note.",
+   "worst": "For the first minute I did not know why people woke: the outline, the zzz and the number are three measures, and nobody relates them. Three woke when I stood on a lawn, one when I stood on a wire, yet the wire cost far more.",
+   "would_quit_at": "0:50, unsure what I was being punished for, though the voices kept me",
+   "says": "It is rare that a game this small has a last line worth quoting."
+  }
+ ],
+ "live_view": [
+  {
+   "name": "Priya",
+   "fun_to_watch": 7,
+   "understood": 7,
+   "charm": 9,
+   "overall": 7,
+   "worst": "Name plates crop at the screen edge and collide with the caption when the camera is between rooms (frame 2)."
+  },
+  {
+   "name": "Marcus",
+   "fun_to_watch": 6,
+   "understood": 7,
+   "charm": 8,
+   "overall": 7,
+   "worst": "Half the workers are asleep in most frames, so there is little to follow between deliveries."
+  },
+  {
+   "name": "Elena",
+   "fun_to_watch": 8,
+   "understood": 8,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The purple balloon covers Juno's name plate (frame 6), and there are often four or five signs on screen at once."
+  },
+  {
+   "name": "Yusuf",
+   "fun_to_watch": 8,
+   "understood": 8,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The real work is tiny pictures on the walls; I want one of them held up big enough to read."
+  },
+  {
+   "name": "Greta",
+   "fun_to_watch": 6,
+   "understood": 6,
+   "charm": 8,
+   "overall": 7,
+   "worst": "Pip makes the music, yet Pip's finished piece is a jumper. The symbol needs explaining, and 'finished piece' says nothing about what was made."
+  }
+ ],
+ "top_fixes": [
+  {
+   "what": "Make the foot go where the pointer was pressed: hold the camera still while the foot lifts, or keep the target pinned to the pressed spot on the ground as the camera moves.",
+   "where": "Every step; clearest at 0:39 and 1:12",
+   "why": "I pressed on an empty square and the print ended on the houses beyond it. New players wake streets they were trying to avoid.",
+   "severity": 3
+  },
+  {
+   "what": "When the reach limit is hit, show it: a stretched leg, a faint edge on the ground, or a print that stays on the line toward the pointer.",
+   "where": "1:52, 2:20 and 2:28",
+   "why": "The print stops up to 100 pixels from the pointer with no reason given, and pulling further down-left moved it right.",
+   "severity": 3
+  },
+  {
+   "what": "Give silent landings their own face: a relieved smile straight away, with the wince kept for noisy ones, and a bigger 'shh'.",
+   "where": "1:35, 1:39 and 1:43",
+   "why": "After perfect steps he shuts his eyes and grits his teeth just as he does after waking 33 people, so players cannot learn from him.",
+   "severity": 2
+  },
+  {
+   "what": "Make the sneeze read as a sneeze, and say when to let go. Then lift the foot if the button is still down.",
+   "where": "2:15 to 2:22 in the Hills",
+   "why": "The prompt was only 'hold'. I held for about six seconds after pressing to step; he stood still, a dog kept barking and more people woke, and it looked like a dead button.",
+   "severity": 3
+  },
+  {
+   "what": "Say why people woke at the moment it happens, and make the zzz loss agree with the number.",
+   "where": "1:07 lawn (+3), 1:17 wire (+1 and most of a Z)",
+   "why": "The player sees one person wake and a large part of the sleep meter vanish.",
+   "severity": 2
+  },
+  {
+   "what": "Show how far home is, even a tiny lit cottage on the horizon he glances toward.",
+   "where": "From 0:12 to 2:40",
+   "why": "The goal is on the title note only. In the middle there is no sense of getting closer until the wall suddenly appears.",
+   "severity": 2
+  },
+  {
+   "what": "Add pressure to the easy middle: more trams, cats or narrower gaps on the wide avenue.",
+   "where": "1:33 to 1:48, Tram Town",
+   "why": "Five steps in a row down an empty avenue came out white with almost no thought.",
+   "severity": 2
+  },
+  {
+   "what": "Clean the close-ups: white fringe on hair and brows, noisy cottage windows, ghosting shoes.",
+   "where": "Title at 0:09, doorstep at 2:50 to 2:56",
+   "why": "These are the frames people will screenshot.",
+   "severity": 1
+  }
+ ],
+ "bugs": [
+  "2:16 to 2:22 (0127, 0129, 0131.jpg): button pressed and kept down for about six seconds, foot never lifted. He covered his nose first, so this may be the sneeze, but after his hand dropped at about 2:18 the held button still did nothing, no prompt was showing, and the dog's barking raised the count from 185 to 188.",
+  "0:34 and 2:07 (0028, 0114.jpg): the carried shoes turn into a pale see-through smear while the leg swings past them.",
+  "0:09 (0004.jpg): broken white pixel outline along the hair and eyebrows on the title close-up.",
+  "2:47 and 2:56 (0156, 0162.jpg): the cottage window panes show a smeared noisy texture."
+ ]
+}
