@@ -40,7 +40,7 @@ function sockD(p, k) {
 // TROUSERS
 function trouserD(p) {
   const q = mir(p), [x, y, z] = q;
-  let leg = Math.min(cone(q, [8.0, 49, 0], [HIP_X, 30, 0], 9.6, 8.1), cone(q, [HIP_X, 30, 0], [HIP_X, 20.5, 0], 8.1, 7.5));
+  let leg = Math.min(cone(q, [8.0, 49, 0], [HIP_X, 30, 0], 8.7, 8.1), cone(q, [HIP_X, 30, 0], [HIP_X, 20.5, 0], 8.1, 7.5));
   const a = Math.atan2(x - HIP_X, z);
   leg -= 0.42 * Math.sin(y * 0.95 + Math.sin(a * 1 + 0.8) * 1.9) * sstep(20, 24, y) * sstep(39, 29, y); // knee and shin folds
   leg -= 0.3 * Math.sin(y * 1.5 - a * 1.5) * sstep(31, 25, y) * sstep(21, 23, y);
@@ -66,7 +66,7 @@ function torsoD(p) {
   d -= 0.85 * Math.sin(y * 0.62 + Math.cos(a * 2) * 1.3 + 0.7 * Math.sin(a * 3 + 0.6)) * sstep(46, 50, y) * sstep(74, 62, y);
   d -= 0.5 * Math.sin(a * 5 + y * 0.18) * sstep(62, 50, y) * sstep(45, 48, y);
   d = smax(d, 46.4 - y, 2.4);
-  const rr = Math.hypot(x / 1.13, z - 0.6); d = smin(d, Math.max(rr - 15.3, Math.abs(y - 48.5) - 3.6) , 2.2);
+  const rr = Math.hypot(x / 1.13, z - 0.6); d = smin(d, Math.max(rr - 16.3, Math.abs(y - 49) - 4.0) , 2.2);
   const dx = Math.abs(rr - 14.6) - 1.0, dy = Math.abs(y - 45.4 - 0.4 * Math.sin(a * 2)) - 2.6;
   d = smin(d, Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - 0.9, 1.6);
   return d;
@@ -111,14 +111,14 @@ function headD(p) {
 }
 // HAND, left. a = along, n = back of the hand, z = thumb side
 const Nn = [0.643, 0.766, 0];
-const HB = [0, 1, 2].map(i => ({ b: J['f' + i + 'L'], m: J['g' + i + 'L'], r: [1.95, 1.85, 1.65][i], tip: add(J['g' + i + 'L'], add(mul(A, [3.7, 4.2, 3.2][i]), mul(Nn, -0.35))) }));
+const HB = [0, 1, 2].map(i => ({ b: J['f' + i + 'L'], m: J['g' + i + 'L'], r: [1.82, 1.75, 1.55][i], tip: add(J['g' + i + 'L'], add(mul(A, [3.7, 4.2, 3.2][i]), mul(Nn, -0.35))) }));
 const TH = { b: J.f3L, m: J.g3L, tip: add(J.g3L, [A[0] * 1.75 - 0.2, A[1] * 1.75, 2.55]) };
 function handD(p) {
   const q = mir(p), r = sub(q, J.handL), t = dot(r, A), u = dot(r, Nn), z = r[2];
-  let d = ellipsoid([t, u, z], [5.3, 0.1, 0], [5.4, 2.5, 5.1]);
+  let d = ellipsoid([t, u, z], [5.2, 0.1, 0], [5.3, 2.5, 5.7]);
   d = smin(d, cone(q, add(J.handL, mul(A, -4)), add(J.handL, mul(A, 3)), 2.9, 3.0), 2.2);
-  let f = 1e9; for (const h of HB) f = smin(f, Math.min(cone(q, h.b, h.m, h.r + 0.1, h.r), cone(q, h.m, h.tip, h.r, h.r + 0.12)), 0.35);
-  d = smin(d, f, 1.5);
+  let f = 1e9; for (const h of HB) f = smin(f, Math.min(cone(q, h.b, h.m, h.r + 0.1, h.r), cone(q, h.m, h.tip, h.r, h.r + 0.12)), 0.12);
+  d = smin(d, f, 1.1);
   d = smin(d, Math.min(cone(q, TH.b, TH.m, 2.3, 1.95), cone(q, TH.m, TH.tip, 1.95, 1.85)), 1.8);
   return d;
 }
@@ -159,7 +159,7 @@ const CL = (() => {
   // under layer, close and full
   for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.2, 1.3, -1.6, f ? 0.6 : 1.6 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(1.0) + (i % 2 ? 1.0 : -0.8) : J2(1.6)); }
   // top layer, bolder, with opinions
-  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 1.0, 0.4, fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', ex);
+  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 1.0, 0.4, fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', az > -1 && az < 0.2 ? ex - 2.2 : ex);
   // the cowlick
   cl([9, 117, -3], [11, 127, -3], [9.5, 135, -1], [16.0, 134.6, 1.5], 3.9, 0.9, 'tuft'); cl([7, 117, -6], [6, 126, -8], [3, 131.5, -8], [-2.2, 130.0, -7], 3.9, 0.9, 'tuft');
   return L;

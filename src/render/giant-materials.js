@@ -106,7 +106,7 @@ export const KNIT_SOCK = /* glsl */`{
   // stripes follow the knitted rows, with the little jog where a new colour begins
   float jog = (atan(vK1.x, vK1.y) / 6.2831853 + .5) * .74, vv = v + jog - 1.2, per = 6.4, s = fract(vv / per);
   float aa = max(fwidth(vv) / per, .012), red = smoothstep(.0, aa, s) * (1. - smoothstep(.5, .5 + aa, s));
-  float foot = 0., heel = smoothstep(.2, .0, length(vec2((v - 24.) / 7., vK1.y + .95)) - .62); red = mix(red, 1., smoothstep(45.6, 45.75, v)); red *= 1. - smoothstep(43.6, 43.75, v) * (1. - smoothstep(45.6, 45.75, v)); red = max(red, heel);
+  float foot = 0., heel = smoothstep(.03, .0, length(vec2((v - 24.) / 7., vK1.y + .95)) - .70); red = mix(red, 1., smoothstep(45.6, 45.75, v)); red *= 1. - smoothstep(43.6, 43.75, v) * (1. - smoothstep(45.6, 45.75, v)); red = max(red, heel);
   float n = vnoise(vRest * .9); vec3 cr = mix(vec3(.80,.72,.57), vec3(.93,.87,.73), n), rd = mix(vec3(.56,.050,.042), vec3(.74,.095,.070), n), base = mix(cr, rd, red);
   vec2 sl = y.slope * .62; float h = y.h, dark = 1.;
   // the darn: somebody's gran, blue wool, a proper woven patch on the right foot
@@ -129,7 +129,7 @@ export const CORDUROY = /* glsl */`{
 
 export const SKIN = /* glsl */`{
   float n = vnoise(vRest * 1.7) * .5 + vnoise(vRest * 5.) * .5, bl = saturate(vM.y * (1. + uBlush * .7) + uBlush * .15), nail = step(.4, vM.w) * step(vRest.y, 40.), lash = vM.w * step(80., vRest.y);
-  vec3 base = mix(vec3(.860,.550,.420), vec3(.925,.625,.485), n); base = mix(base, vec3(.820,.310,.250), bl * .55);
+  vec3 base = mix(vec3(.900,.560,.415), vec3(.955,.635,.480), n); base = mix(base, vec3(.820,.310,.250), bl * .55);
   vec2 fq = vec2(abs(vRest.x) - 9.4, vRest.y - 96.6); vec3 cell = vec3(floor(vRest.xy * 1.05), 1.); vec2 fo = fract(vRest.xy * 1.05) - .5 - (vec2(hash3(cell), hash3(cell + 7.)) - .5) * .6;
   float fr = step(.52, hash3(cell + 3.)) * smoothstep(.24, .10, length(fo)) * smoothstep(5.2, 2.6, length(fq * vec2(.8, 1.1))) * step(8., vRest.z) * step(lash, .01); base = mix(base, vec3(.52,.235,.150), fr * .62);
   base = mix(base, vec3(.93,.70,.62), nail * .7); base = mix(base, vec3(.105,.050,.045), smoothstep(.55, .92, lash)); 
@@ -140,8 +140,8 @@ export const SKIN_LIGHT = /* glsl */`
 
 export const HAIR = /* glsl */`{
   vec2 cs = normalize(vK1.xy + 1e-4); float brow = step(.9, vM.w), nest = step(.3, vM.w) * (1. - brow); vec3 q = vec3(cs + .10 * sin(vK1.z * .9 + cs.yx * 2.), vK1.z * .06);
-  float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = s1 * .30 + mix(s2, .5, far * .5) * .34 + mix(s3, .5, far) * .36;
-  vec3 base = mix(vec3(.155,.066,.028), vec3(.365,.170,.072), st * .85 + vM.z * .15); base = mix(base, vec3(.50,.255,.115), vM.y * vM.y * .55); base = mix(base, base * .72, brow);
+  float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = s1 * .20 + .05 + mix(s2, .5, far * .5) * .34 + mix(s3, .5, far) * .36;
+  vec3 base = mix(vec3(.190,.076,.030), vec3(.390,.172,.068), st * .75 + vM.z * .25); base = mix(base, vec3(.50,.255,.115), vM.y * vM.y * .55); base = mix(base, base * .72, brow);
   base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.80, 1.10, smoothstep(.22, .70, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st); }`;
 export const HAIR_LIGHT = /* glsl */`outgoingLight += alb * uFillCol * .55 * pow(saturate(Nw.y * .6 + .4), 2.) * gAO * mix(.5, 1.3, gHairS);`;
 

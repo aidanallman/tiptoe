@@ -83,8 +83,9 @@ export class Body {
 
     // ---- what is the giant doing?
     const lx = st.drop ? st.drop.x : M.x, lz = st.drop ? st.drop.z : M.z;
-    if (up) { goal.L = wob > .08 ? null : ARM.out; goal.shrug = .62; goal.hunch = .13; goal.rise = 1; goal.face = 'breath'; goal.breath = 0; goal.armW = 9; goal.R = ARM.shoesUp; }
-    else { goal.face = this.noise > 55 ? 'sneak' : 'calm'; }
+    const fwd = clamp(((M.x - G.x) * Math.sin(G.yaw) + (M.z - G.z) * Math.cos(G.yaw)) / 40, -1, 1.3);
+    if (up) { goal.L = wob > .08 ? null : ARM.out; goal.shrug = .72; goal.hunch = fwd < 0 ? .24 - fwd * .10 : lerp(.24, -.07, Math.min(fwd, 1)); if (st.falling) goal.hunch += .10; goal.rise = 1; goal.face = 'breath'; goal.breath = 0; goal.armW = 9; goal.R = ARM.shoesUp; }
+    else { goal.face = this.noise > 55 ? 'sneak' : 'calm'; goal.hunch = .30 - .12 * ss(.3, 1.4, fx.land); goal.hp = -.14 + .1 * ss(.3, 1.4, fx.land); }
     this.lookW.set(lx, 0, lz);
     if (!goal.L) { // balance: fingers spread, then windmills
       const w = ss(.35, .85, wob), ph = t * (6.5 + 5 * wob), W = this._wm ||= { p: [0, 0, 0], a: [0, 0, 0], n: [0, 0, 0], c: [-.1, -.05, 0, -.2], s: .6, pole: [1, -.4, -.4] };
@@ -148,11 +149,11 @@ export class Body {
     else { const g = this.glance; if (g.t < 0) { const r = Math.abs(Math.sin(t * 77.7)) , r2 = Math.sin(t * 41.3); g.t = .7 + 1.6 * r; g.x = r2 * .42; g.y = r < .3 ? .22 : -.12 * r; g.bird = r > .86; } ex = g.x; ey = g.y; hy += g.x * .5; hp -= g.y * .2; }
     const hyaw = s.hyaw.to(hipYaw * .8 + hy, pose === 'lighthouse' ? 9 : 7.5, .62, dt, snap), hpit = s.hpitch.to(hp - (goal.hitch ? .06 * Math.max(0, Math.sin(t * 7)) : 0), 10, .55, dt, snap), hrol = s.hroll.to(goal.hr - cr * .55 + (up ? -side * .05 : 0), 8, .5, dt, snap);
     this.euler(Q.head, hpit, hyaw, hrol); Q.neck.copy(Q.chest).slerp(Q.head, .5);
-    P.neck.set(0, 13 - Math.max(0, shr) * 1.2, 1).applyQuaternion(Q.chest).add(P.chest); P.head.set(0, 3 - Math.max(0, shr) * 1.6, 0).applyQuaternion(Q.neck).add(P.neck);
+    P.neck.set(0, 13 - Math.max(0, shr) * 1.4, 1 + Math.max(0, shr) * .8).applyQuaternion(Q.chest).add(P.chest); P.head.set(0, 3 - Math.max(0, shr) * 2.2, 0).applyQuaternion(Q.neck).add(P.neck);
 
     // ---- arms
     for (let i = 0; i < 2; i++) { const S_ = i ? 'R' : 'L', k = i ? -1 : 1, A = this.arm[i], R = this.armRest[i], sh = i ? shR : shL; let g = i ? goal.R : goal.L, p = v[3], a = v[4], n = v[5], po = v[6];
-      P['clav' + S_].copy(rest['clav' + S_]).sub(rest.chest); P['clav' + S_].y += sh * 4.6; P['clav' + S_].x -= k * sh * 1.6; P['clav' + S_].z += Math.max(sh, 0) * 1.2; P['clav' + S_].applyQuaternion(Q.chest).add(P.chest); Q['clav' + S_].copy(q[0].setFromAxisAngle(this.Z, k * sh * .30)).premultiply(Q.chest);
+      P['clav' + S_].copy(rest['clav' + S_]).sub(rest.chest); P['clav' + S_].y += sh * 6.8; P['clav' + S_].x -= k * sh * 2.0; P['clav' + S_].z += Math.max(sh, 0) * 1.2; P['clav' + S_].applyQuaternion(Q.chest).add(P.chest); Q['clav' + S_].copy(q[0].setFromAxisAngle(this.Z, k * sh * .30)).premultiply(Q.chest);
       const shoulder = P['arm' + S_].copy(rest['arm' + S_]).sub(rest['clav' + S_]).applyQuaternion(Q['clav' + S_]).add(P['clav' + S_]);
       if (typeof g === 'string') { // goals pinned to the face, turned into chest space
         const bob = Math.sin(t * 3.1) * .25; if (g === 'shh') { a.set(-.30, .95, .02).normalize(); n.set(.80, .22, .55).normalize(); p.set(-.6, 91.0 + bob, 22.6).sub(rest.head).addScaledVector(a, -16.3); v[7].crossVectors(a, n); p.addScaledVector(v[7], -3.4); this._c = [.02, 1.65, 1.75, 1.0]; po.set(1, -.8, .1); }
@@ -211,7 +212,7 @@ export class Body {
       eyeM('eye' + S_, -eyy, exx, 0, 1); const open = lerp(f[i ? 'uR' : 'uL'], -.02, bl), low = lerp(f[i ? 'dR' : 'dL'], 1, bl * .7), sl = -k * f.slant * .30;
       eyeM('lidU' + S_, -(lerp(-.34, 1.02, open) + eyy * .35), 0, sl, 1.0); eyeM('lidD' + S_, -(lerp(-.80, -.24, low) + eyy * .15) , 0, sl * .4, 1.0);
       const by = f.bY + f[i ? 'bR' : 'bL'], yi = by * 1.9 + f.bT * 1.7 - .8, yo = by * 1.5 - f.bT * 1.5 + .1, ang = Math.atan2(yo - yi, 6.4) * k; const Qb = Q['browI' + S_].copy(Q.head).multiply(q[0].setFromAxisAngle(this.Z, ang)); rel('browI' + S_, 0, yi, -.16 * Math.max(yi, 0)); rel('browO' + S_, 0, yo, -.18 * Math.max(yo, 0)); this.set('browI' + S_, P['browI' + S_], Qb, 1, 1.05, 1); Q['browO' + S_].copy(Qb); this.set('browO' + S_, P['browO' + S_], Qb);
-      const co = J('cheek' + S_, 'head', .5, 1.6), pf = f.chk; P['cheek' + S_].add(co).add(v[8].set(k * pf * 1.5, pf * .3, pf * 1.5).applyQuaternion(Q.head)); this.set('cheek' + S_, P['cheek' + S_], Q.head, 1 + pf * .26, 1 + pf * .20, 1 + pf * .24);
+      const co = J('cheek' + S_, 'head', .5, 1.6), pf = f.chk; P['cheek' + S_].add(co).add(v[8].set(k * pf * 2.4, pf * .2, pf * 2.0).applyQuaternion(Q.head)); this.set('cheek' + S_, P['cheek' + S_], Q.head, 1 + pf * .40, 1 + pf * .34, 1 + pf * .36);
       const eo = J('ear' + S_, 'head', .6, 1.5); P['ear' + S_].addScaledVector(eo, .2); Q['ear' + S_].copy(Q.head).multiply(q[0].setFromAxisAngle(this.Y, k * (v[8].copy(eo).applyQuaternion(q[1].copy(Q.head).invert()).z * .16))); this.set('ear' + S_, P['ear' + S_], Q['ear' + S_]); }
     rel('nose'); const ns = f.nos * (1 + .05 * Math.max(0, breathe)); Q.nose.copy(Q.head); this.set('nose', P.nose, Q.head, ns, ns, ns); this.set('jaw', rel('jaw'), Q.head);
     // hair and birds

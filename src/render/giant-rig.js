@@ -21,7 +21,7 @@ for (const [s, k] of [['L', 1], ['R', -1]]) {
   const sh = [15, 74.5, 0], el = at(sh, A, UPPER_ARM), wr = at(el, A, FOREARM);
   J['arm' + s] = m(sh); J['elbow' + s] = m(el); J['fore' + s] = m(el); J['hand' + s] = m(wr);
   for (let i = 0; i < 3; i++) { // fingers: front to back
-    const b = at(wr, A, 8.6 - (i === 1 ? -0.4 : 0.3)); b[2] = 3.5 - i * 3.4;
+    const b = at(wr, A, 8.6 - (i === 1 ? -0.4 : 0.3)); b[2] = 4.1 - i * 4.0;
     J['f' + i + s] = m(b); J['g' + i + s] = m(at(b, A, 4.2));
   }
   const tb = at(wr, A, 2.6); tb[2] = 3.4; const td = [A[0] * 0.55, A[1] * 0.55, 0.835];
