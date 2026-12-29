@@ -43,7 +43,7 @@ vec3 wLocal(vec3 p, vec3 n) {
 vec3 wAir(vec3 col, vec3 P, float mistK) {
   vec3 d = P - cameraPosition; float dist = length(d); vec3 rd = d / max(dist, 1e-3);
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
-  float od = .0030 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 1.5e-6 * wHazeAmt;
+  float od = .0024 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 5.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
@@ -96,7 +96,7 @@ float gGloss = 0., gSpecK = 0.;
 struct WMat { vec3 diffuseColor; float specularStrength; };
 void RE_W(const in IncidentLight L, const in vec3 gp, const in vec3 n, const in vec3 v, const in vec3 cc, const in LambertMaterial m, inout ReflectedLight o) {
   float nl = dot(n, L.direction); o.directDiffuse += saturate(nl) * L.color * BRDF_Lambert(m.diffuseColor);
-  if (gSpecK > 0.) { vec3 h = normalize(L.direction + v); float a = mix(.55, .09, gGloss), a2 = a * a, nh = saturate(dot(n, h)), q = nh * nh * (a2 - 1.) + 1.; o.directSpecular += L.color * smoothstep(-.02, .2, nl) * gSpecK * min(a2 / (3.14159 * q * q), 14.) * (.25 + .75 * pow(1. - saturate(dot(h, v)), 3.)) * .25; }
+  if (gSpecK > 0.) { vec3 h = normalize(L.direction + v); float a = mix(.55, .09, gGloss), a2 = a * a, nh = saturate(dot(n, h)), q = nh * nh * (a2 - 1.) + 1.; o.directSpecular += L.color * smoothstep(-.02, .2, nl) * gSpecK * min(a2 / (3.14159 * q * q), 2.2) * (.25 + .75 * pow(1. - saturate(dot(h, v)), 3.)) * .25; }
 }
 #undef RE_Direct
 #define RE_Direct RE_W`;

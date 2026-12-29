@@ -46,16 +46,17 @@ class Geo {
   }
 }
 
-export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 } = {}) {
+export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0, lite = false } = {}) {
   const extraLamps = [], CZ = 72, chunks = new Map(), smoke = [], spill = [], anchors = { signs: [], awnings: [] };
   const chunkFor = (b) => { const band = b.x < -92 ? 0 : b.x > 92 ? 2 : 1, k = band + ':' + Math.floor((b.z + 288) / CZ); if (!chunks.has(k)) chunks.set(k, new Geo()); return chunks.get(k); };
   const dist = z => z < 260 ? 'oldtown' : z < 520 ? 'canals' : z < 780 ? 'tramtown' : z < 1040 ? 'hills' : 'home';
 
-  function chimney(G, R, x, y0, z, top, b) { const w = .32 + R() * .14, d = .26 + R() * .1; G.box(x - w, y0, z - d, x + w, top, z + d, lin2(.52, .30, .24), M.BRICK); G.box(x - w - .06, top - .16, z - d - .06, x + w + .06, top, z + d + .06, STONE, M.PLASTER); const n = R() < .5 ? 2 : 1; for (let i = 0; i < n; i++) { const px = x + (n > 1 ? (i - .5) * w : 0); G.box(px - .11, top, z - .11, px + .11, top + .34, z + .11, POT, M.PLASTER); } if (R() < .45) { const wx = G.x + x * G.c + z * G.s, wz = G.z - x * G.s + z * G.c; smoke.push([wx, G.y + top + .4, wz, b.id]); } }
+  function chimney(G, R, x, y0, z, top, b) { const w = .32 + R() * .14, d = .26 + R() * .1; G.box(x - w, y0, z - d, x + w, top, z + d, lin2(.52, .30, .24), M.BRICK, lite ? 'b' : ''); if (!lite) G.box(x - w - .06, top - .16, z - d - .06, x + w + .06, top, z + d + .06, STONE, M.PLASTER); const n = R() < .5 ? 2 : 1; if (!lite) for (let i = 0; i < n; i++) { const px = x + (n > 1 ? (i - .5) * w : 0); G.box(px - .11, top, z - .11, px + .11, top + .34, z + .11, POT, M.PLASTER); } if (R() < .45) { const wx = G.x + x * G.c + z * G.s, wz = G.z - x * G.s + z * G.c; smoke.push([wx, G.y + top + .4, wz, b.id]); } }
   const lin2 = (r, g, b) => [Math.sqrt(r), Math.sqrt(g), Math.sqrt(b)];
   function gable(G, w, d, y, rh, ov, col, mat, trim, along = 'x', xo = 0, zo = 0, rich = true) {           // ridge along x or z
     const s = along === 'x', a = (s ? w : d) / 2 + ov * .5, b = (s ? d : w) / 2, k = rh / b, e = b + ov, ye = y - ov * k, T = .16, V = (u, v, h) => s ? [xo + u, h, zo + v] : [xo + v, h, zo - u];
     G.q(V(-a, e, ye + T), V(a, e, ye + T), V(a, 0, y + rh + T), V(-a, 0, y + rh + T), col, mat, G.bid * 1.37 % 7); G.q(V(a, -e, ye + T), V(-a, -e, ye + T), V(-a, 0, y + rh + T), V(a, 0, y + rh + T), col, mat, G.bid * 2.11 % 7);
+    if (lite) return;
     G.q(V(-a, e, ye), V(a, e, ye), V(a, e, ye + T), V(-a, e, ye + T), trim, M.PLASTER); G.q(V(a, -e, ye), V(-a, -e, ye), V(-a, -e, ye + T), V(a, -e, ye + T), trim, M.PLASTER);
     for (const q of [1, -1]) { const A = a * q; const f = (p, r, m, n) => q > 0 ? G.q(p, r, m, n, trim, M.PLASTER) : G.q(r, p, n, m, trim, M.PLASTER); f(V(A, e, ye), V(A, 0, y + rh), V(A, 0, y + rh + T), V(A, e, ye + T)); f(V(A, 0, y + rh), V(A, -e, ye), V(A, -e, ye + T), V(A, 0, y + rh + T)); }
     if (rich) { const r = .11; G.q(V(-a, r, y + rh + T - .02), V(a, r, y + rh + T - .02), V(a, 0, y + rh + T + .13), V(-a, 0, y + rh + T + .13), col, M.PLASTER); G.q(V(a, -r, y + rh + T - .02), V(-a, -r, y + rh + T - .02), V(-a, 0, y + rh + T + .13), V(a, 0, y + rh + T + .13), col, M.PLASTER); }
@@ -67,10 +68,10 @@ export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 }
   function hip(G, w, d, y, rh, ov, col, mat, trim, xo = 0, zo = 0, inset = null) {
     const a = w / 2 + ov, b = d / 2 + ov, r = inset ?? Math.max(0, Math.max(a, b) - Math.min(a, b)), T = .14, top = y + rh, X1 = a >= b ? r : 0, Z1 = a >= b ? 0 : r, p = (x, h, z) => [xo + x, h, zo + z];
     G.q(p(-a, y, b), p(a, y, b), p(X1, top, Z1), p(-X1, top, Z1), col, mat, G.bid % 5); G.q(p(a, y, -b), p(-a, y, -b), p(-X1, top, -Z1), p(X1, top, -Z1), col, mat, G.bid % 3); G.q(p(a, y, b), p(a, y, -b), p(X1, top, -Z1), p(X1, top, Z1), col, mat); G.q(p(-a, y, -b), p(-a, y, b), p(-X1, top, Z1), p(-X1, top, -Z1), col, mat);
-    G.box(xo - a, y - T, zo - b, xo + a, y, zo + b, trim, M.PLASTER, 't');
+    if (!lite) G.box(xo - a, y - T, zo - b, xo + a, y, zo + b, trim, M.PLASTER, 't');
   }
-  function cornice(G, w, d, y, t, o, col, all = true) { G.box(-w / 2 - o, y, all ? -d / 2 - o : d / 2, w / 2 + o, y + t, d / 2 + o, col, M.PLASTER, all ? '' : 'b'); }
-  function dormer(G, R, x, zf, yb, w, h, wallC, roofC, roofM, depth, seed) {
+  function cornice(G, w, d, y, t, o, col, all = true) { if (lite) return; G.box(-w / 2 - o, y, all ? -d / 2 - o : d / 2, w / 2 + o, y + t, d / 2 + o, col, M.PLASTER, all ? '' : 'b'); }
+  function dormer(G, R, x, zf, yb, w, h, wallC, roofC, roofM, depth, seed) { if (lite) return;
     const a = w / 2, zb = zf - depth; G.poly([[x - a, yb, zf], [x + a, yb, zf], [x + a, yb + h, zf], [x - a, yb + h, zf]], [[1 - a, 1.03 - h * .5], [1 + a, 1.03 - h * .5], [1 + a, 1.03 + h * .5], [1 - a, 1.03 + h * .5]], wallC, M.PLASTER, [1, 1, 40, 44], [WIN.ATTIC, 0, 255, seed]);
     G.t([x + a, yb, zf], [x + a, yb + h, zb], [x + a, yb + h, zf], wallC, M.PLASTER); G.t([x - a, yb, zf], [x - a, yb + h, zf], [x - a, yb + h, zb], wallC, M.PLASTER); const o = .14, rh = w * .42, zr = zb - .35;
     G.q([x + a + o, yb + h - .06, zf + o], [x + a + o, yb + h - .06, zr], [x, yb + h + rh, zr - .3], [x, yb + h + rh, zf + o], roofC, roofM); G.q([x - a - o, yb + h - .06, zr], [x - a - o, yb + h - .06, zf + o], [x, yb + h + rh, zf + o], [x, yb + h + rh, zr - .3], roofC, roofM); G.t([x - a - o, yb + h - .06, zf + o], [x + a + o, yb + h - .06, zf + o], [x, yb + h + rh, zf + o], TRIM, M.PLASTER);
@@ -79,9 +80,9 @@ export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 }
     const t = .34, n = bell ? 5 : 4, zf = z, zb = z - t; let px = w / 2;
     for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, f = bell ? (k) => .5 * (1 - Math.pow(k, .62)) * .92 + .10 : (k) => .5 * (1 - k * .86); const a = w * f(k0), ya = y + rh * 1.12 * k0, yb = y + rh * 1.12 * k1;
       if (i === 1) G.poly([[-a, ya, zf], [a, ya, zf], [a, yb, zf], [-a, yb, zf]], [[1 - a, .5], [1 + a, .5], [1 + a, .5 + yb - ya], [1 - a, .5 + yb - ya]], col, mat, [1, 1, 40, 44], [WIN.ATTIC, 0, 255, seed]); else G.q([-a, ya, zf], [a, ya, zf], [a, yb, zf], [-a, yb, zf], col, mat);
-      G.q([a, ya, zb], [-a, ya, zb], [-a, yb, zb], [a, yb, zb], col, mat); G.q([a, ya, zf], [a, ya, zb], [a, yb, zb], [a, yb, zf], col, mat); G.q([-a, ya, zb], [-a, ya, zf], [-a, yb, zf], [-a, yb, zb], col, mat); const c = .09; G.box(-a - c, yb, zb - c, a + c, yb + .13, zf + c, TRIM, M.PLASTER, ''); }
+      G.q([a, ya, zb], [-a, ya, zb], [-a, yb, zb], [a, yb, zb], col, mat); G.q([a, ya, zf], [a, ya, zb], [a, yb, zb], [a, yb, zf], col, mat); G.q([-a, ya, zb], [-a, ya, zf], [-a, yb, zf], [-a, yb, zb], col, mat); const c = .09; if (!lite) G.box(-a - c, yb, zb - c, a + c, yb + .13, zf + c, TRIM, M.PLASTER, ''); }
   }
-  function awning(G, x0, x1, y, z, col) { const o = 1.05, dr = .5; G.poly([[x0, y - dr, z + o], [x1, y - dr, z + o], [x1, y, z], [x0, y, z]], [[0, 0], [x1 - x0, 0], [x1 - x0, 1], [0, 1]], col, X.AWNING); G.poly([[x0, y - dr - .26, z + o], [x1, y - dr - .26, z + o], [x1, y - dr, z + o], [x0, y - dr, z + o]], [[0, 0], [x1 - x0, 0], [x1 - x0, .1], [0, .1]], col, X.AWNING); }
+  function awning(G, x0, x1, y, z, col) { if (lite) return; const o = 1.05, dr = .5; G.poly([[x0, y - dr, z + o], [x1, y - dr, z + o], [x1, y, z], [x0, y, z]], [[0, 0], [x1 - x0, 0], [x1 - x0, 1], [0, 1]], col, X.AWNING); G.poly([[x0, y - dr - .26, z + o], [x1, y - dr - .26, z + o], [x1, y - dr, z + o], [x0, y - dr, z + o]], [[0, 0], [x1 - x0, 0], [x1 - x0, .1], [0, .1]], col, X.AWNING); }
 
   function house(G, b, R, x0, w, d, h, kind, near, D, ends) {
     // one house front, w wide, centred at local x0. ends: [left wall seen, right wall seen]
@@ -90,11 +91,11 @@ export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 }
     const style = cottage ? 'gable' : D === 'canals' ? (r < .5 ? 'step' : r < .75 ? 'gable' : 'mansard') : D === 'tramtown' ? (r < .55 ? 'mansard' : r < .8 ? 'gable' : 'hip') : (r < .58 ? 'gable' : r < .72 ? 'cross' : r < .88 ? 'mansard' : 'hip');
     const frac = style === 'mansard' ? .36 : cottage ? .52 : style === 'step' ? .38 : style === 'hip' ? .34 : .40, rh = Math.max(1.2, h * frac), y = h - rh, ch = Math.max(1.35, Math.min(1.95, y / Math.max(1, Math.round(y / 1.65)))), win = R.pick(cottage ? [WIN.CROSS, WIN.BOX, WIN.SHUT, WIN.SHUT] : D === 'canals' ? [WIN.SASH, WIN.SASH, WIN.ARCH, WIN.CROSS] : D === 'tramtown' ? [WIN.SASH, WIN.BALC, WIN.ARCH, WIN.SASH] : [WIN.SHUT, WIN.SHUT, WIN.BOX, WIN.CROSS, WIN.SASH, WIN.CLOSED]);
     const cw = win === WIN.SHUT ? 1.75 : 1.4, cols = Math.floor((w - .4) / cw), door = Math.floor(R() * cols), hx = w / 2, hz = d / 2, L = x0 - hx, Q = x0 + hx, wall = (a, c, e, f, o) => G.wall(a, c, e, f, -3 * (G.y > .2 ? 1 : 0), y, wallC, mat, o), deep = G.y > .2 ? 3 : 0;
-    const shop = kind === 'shop';
+    const shop = kind === 'shop', cols2 = Math.max(1, Math.floor((w - .4) / cw));
     wall(L, hz, Q, hz, { win, cw, ch, from: deep, ground: shop ? 2 : 1, door, seed, pad: .4 }); wall(Q, -hz, L, -hz, { win: WIN.CROSS, cw: 1.7, ch, from: deep, seed: seed ^ 91, ground: 1, door: 0 });
     if (ends[1]) wall(Q, hz, Q, -hz, { win: WIN.CROSS, cw: 2.1, ch, from: deep, seed: seed ^ 33, pad: 1.4 }); if (ends[0]) wall(L, -hz, L, hz, { win: WIN.CROSS, cw: 2.1, ch, from: deep, seed: seed ^ 57, pad: 1.4 });
     const ox = G.x, oz = G.z; G.x += x0 * G.c; G.z -= x0 * G.s;          // roof pieces are centred on this unit
-    if (near && !cottage && R() < .7) G.box(-hx, ch - .08, hz, hx, ch + .08, hz + .13, trim, M.PLASTER, 'b');
+    if (near && !cottage && R() < .7 && !lite) G.box(-hx, ch - .08, hz, hx, ch + .08, hz + .13, trim, M.PLASTER, 'b');
     if (style === 'gable' || style === 'cross') {
       const al = style === 'cross' || (cottage && R() < .35) ? 'z' : 'x', ov = cottage ? .42 : .24; gable(G, w, d, y, rh, ov, roofC, roofM, cottage ? WOOD : trim, al, 0, 0, near); gableEnds(G, w, d, y, rh, wallC, mat, al, 0, 0, R() < .75 ? (R() < .3 ? WIN.ROUND : WIN.ATTIC) : -1, seed ^ 7);
       if (al === 'x' && detail && (near || Math.abs(b.x) < 150) && R() < .55) { const n = w > 6 ? 2 : 1, k = rh / hz; for (let i = 0; i < n; i++) { const dw = 1.05, dx = n > 1 ? (i - .5) * w * .48 : (R() - .5) * w * .3, zf = hz * .62, yb = y + (hz - zf) * k + .1; dormer(G, R, dx, zf, yb, dw, .95, wallC, roofC, roofM, .95 / k, seed ^ (i + 40)); } }
@@ -103,17 +104,18 @@ export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 }
       if (near && R() < .5) { G.box(-.08, y + rh * .92, hz, .08, y + rh * .92 + .1, hz + .7, WOOD, M.PLASTER, 'b'); }
     } else if (style === 'mansard') {
       const lo = rh * .66, i = .62; cornice(G, w, d, y - .12, .24, .16, trim); const o = .05, a = hx + o, c = hz + o, a2 = hx - i, c2 = hz - i, y2 = y + .1 + lo, s = (p, q, r2, t) => G.q(p, q, r2, t, roofC, M.SLATE, seed % 7);
-      s([-a, y + .1, c], [a, y + .1, c], [a2, y2, c2], [-a2, y2, c2]); s([a, y + .1, -c], [-a, y + .1, -c], [-a2, y2, -c2], [a2, y2, -c2]); s([a, y + .1, c], [a, y + .1, -c], [a2, y2, -c2], [a2, y2, c2]); s([-a, y + .1, -c], [-a, y + .1, c], [-a2, y2, c2], [-a2, y2, -c2]); G.box(-a2 - .08, y2 - .05, -c2 - .08, a2 + .08, y2 + .08, c2 + .08, LEAD, M.PLASTER, 't'); hip(G, a2 * 2, c2 * 2, y2 + .08, rh - lo, .02, roofC.map(v => v * .92), M.SLATE, LEAD);
+      s([-a, y + .1, c], [a, y + .1, c], [a2, y2, c2], [-a2, y2, c2]); s([a, y + .1, -c], [-a, y + .1, -c], [-a2, y2, -c2], [a2, y2, -c2]); s([a, y + .1, c], [a, y + .1, -c], [a2, y2, -c2], [a2, y2, c2]); s([-a, y + .1, -c], [-a, y + .1, c], [-a2, y2, c2], [-a2, y2, -c2]); if (!lite) G.box(-a2 - .08, y2 - .05, -c2 - .08, a2 + .08, y2 + .08, c2 + .08, LEAD, M.PLASTER, 't'); hip(G, a2 * 2, c2 * 2, y2 + .08, rh - lo, .02, roofC.map(v => v * .92), M.SLATE, LEAD);
       if (near || Math.abs(b.x) < 170) { const n = Math.max(1, Math.floor(w / 2.4)); for (let k = 0; k < n; k++) dormer(G, R, (k - (n - 1) / 2) * w / n, hz - .06, y + .2, 1, Math.min(1.05, lo * .8), TRIM, roofC, M.SLATE, .55, seed ^ (k + 80)); }
       chimney(G, R, (R() < .5 ? 1 : -1) * (hx - .7), y + .5, 0, h + .6, b); if (R() < .4) chimney(G, R, -(hx - .7) * .3, y + .5, -hz * .5, h + .5, b);
     } else { hip(G, w, d, y, rh, .3, roofC, roofM, trim); chimney(G, R, w * .22, y + rh * .4, -d * .1, y + rh + .6, b); }
+    if (near && !shop && !lite) { const cwq = Math.floor(Math.min(3.2, (w - .24) / Math.max(1, cols2)) * 20) / 20, dx = (door + .5 - cols2 / 2) * cwq; G.box(dx - .55, 0, hz, dx + .55, .16, hz + .5, STONE, M.PLASTER, 'b'); }
     if (shop && near) awning(G, -hx + .3, hx - .3, ch + .02, hz + .02, paint);
     G.x = ox; G.z = oz; return paint;
   }
   function tower(G, b, R, D) {
     const { w, d, h } = b, seed = R() * 255 | 0, wallC = R.pick(WALLS[D === 'oldtown' ? 'tramtown' : D]).map(v => v * .95), mat = R() < .45 ? M.ASHLAR : R() < .5 ? M.BRICK : M.PLASTER, rh = Math.min(5, h * .2), y = h - rh, ch = 1.75, hx = w / 2, hz = d / 2, dp = G.y > .2 ? 3 : 0, roofC = R.pick(ROOFS.tramtown)[0], win = R.pick([WIN.SASH, WIN.BALC, WIN.ARCH]);
     const o = { win, cw: 1.45, ch, from: dp, seed, ground: 1, door: 1 }; G.wall(-hx, hz, hx, hz, -dp, y, wallC, mat, { ...o, ground: 2 }); G.wall(hx, -hz, -hx, -hz, -dp, y, wallC, mat, { ...o, seed: seed ^ 9 }); G.wall(hx, hz, hx, -hz, -dp, y, wallC, mat, { ...o, seed: seed ^ 19, ground: 0 }); G.wall(-hx, -hz, -hx, hz, -dp, y, wallC, mat, { ...o, seed: seed ^ 29, ground: 0 });
-    cornice(G, w, d, ch + .02, .22, .18, STONE); cornice(G, w, d, Math.floor(y / ch / 2) * ch, .16, .12, STONE); cornice(G, w, d, y - .2, .34, .3, STONE); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) G.box(x * hx - .22, 0, z * hz - .22, x * hx + .22, y, z * hz + .22, wallC.map(v => v * 1.05), M.ASHLAR, 't');
+    cornice(G, w, d, ch + .02, .22, .18, STONE); cornice(G, w, d, Math.floor(y / ch / 2) * ch, .16, .12, STONE); cornice(G, w, d, y - .2, .34, .3, STONE); if (!lite) for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) G.box(x * hx - .22, 0, z * hz - .22, x * hx + .22, y, z * hz + .22, wallC.map(v => v * 1.05), M.ASHLAR, 't');
     const r = R(); if (r < .5) { hip(G, w, d, y + .14, rh * 1.15, .1, roofC, M.SLATE, STONE, 0, 0, 0); G.box(-.09, h + .2, -.09, .09, h + 1.7, .09, LEAD, M.PLASTER); }
     else if (r < .8) { const lo = rh * .7, i = 1; const s = (p, q, a, t) => G.q(p, q, a, t, roofC, M.SLATE); const a2 = hx - i, c2 = hz - i, Y = y + .14, y2 = Y + lo; s([-hx, Y, hz], [hx, Y, hz], [a2, y2, c2], [-a2, y2, c2]); s([hx, Y, -hz], [-hx, Y, -hz], [-a2, y2, -c2], [a2, y2, -c2]); s([hx, Y, hz], [hx, Y, -hz], [a2, y2, -c2], [a2, y2, c2]); s([-hx, Y, -hz], [-hx, Y, hz], [-a2, y2, c2], [-a2, y2, -c2]); hip(G, a2 * 2, c2 * 2, y2, rh * .4, .08, roofC, M.SLATE, LEAD); for (let k = -1; k <= 1; k++) dormer(G, R, k * w * .3, hz - .1, Y + .15, 1.1, 1.2, TRIM, roofC, M.SLATE, .8, seed ^ (k + 7)); }
     else { G.box(-hx, y + .1, -hz, hx, y + .12, hz, LEAD, M.PLASTER, 'fblr'); for (const s of [[-hx, y, hz - .2, hx, y + .75, hz], [-hx, y, -hz, hx, y + .75, -hz + .2], [hx - .2, y, -hz, hx, y + .75, hz], [-hx, y, -hz, -hx + .2, y + .75, hz]]) G.box(...s, wallC, mat); const c = 1.1; for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.box(x * c - .08, y, z * c - .08, x * c + .08, y + 1.7, z * c + .08, DARK, M.PLASTER, 't'); prism(G, 0, y + 1.6, 0, 1.5, 1.5, 1.7, 8, WOOD, M.BOARD); cone(G, 0, y + 3.3, 0, 1.75, .9, 8, LEAD, M.SLATE); }

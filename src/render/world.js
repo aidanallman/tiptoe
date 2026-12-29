@@ -11,6 +11,7 @@ import { BLDW, cityMaterial, cityDepth } from './world/city.js';
 import { groundGeometry, groundMaterial, waterMaterial, WATER_Y } from './world/ground.js';
 import { createSky } from './world/sky.js';
 import { createFlow } from './world/flow.js';
+import { createHero } from './world/hero.js';
 import { createTrees, createLamps, createSmoke, createDust, createTrams, createPets, createWires, createProps } from './world/life.js';
 
 const BREATH = 4.4, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -39,13 +40,15 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
   const nearB = (x, z, r, fn) => { for (let i = -r; i <= r; i += cell) for (let j = -r; j <= r; j += cell) { const l = grid.get(gk(x + i, z + j)); if (l) for (const b of l) fn(b); } };
 
   // ---- build
-  const city = buildCity(map, groundY, { detail: low ? 0 : 1, bidNone: iNone }), cm = cityMaterial(U, { mat, ...win }, low), dm = cityDepth(U);
-  for (const { g } of city.chunks) { const m = new THREE.Mesh(g, cm); m.customDepthMaterial = dm; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'city'; root.add(m); }
+  const city = buildCity(map, groundY, { detail: low ? 0 : 1, bidNone: iNone }), cm = cityMaterial(U, { mat, ...win }, low), dm = cityDepth(U), lod = [];
+  for (const { g } of city.chunks) { const m = new THREE.Mesh(g, cm); m.customDepthMaterial = dm; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'city'; root.add(m); lod.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius }); }
+  { const lite = new Map(buildCity(map, groundY, { detail: 0, bidNone: iNone, lite: true }).chunks.map(c => [c.key, c.g])); city.chunks.forEach((c, i) => { const g = lite.get(c.key); if (!g) return; const m = new THREE.Mesh(g, cm); m.customDepthMaterial = dm; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; m.name = 'cityFar'; root.add(m); lod[i].f = m; }); }
   const gm = groundMaterial(U, { mat }, maps, low), grounds = groundGeometry(map, groundY).map(g => { const m = new THREE.Mesh(g, gm); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'ground'; root.add(m); return m; });
   const refl = { tex: { value: null }, k: { value: 0 }, m: { value: new THREE.Matrix4() } }, wm = waterMaterial(U, refl, low); let wx0 = 1e9, wz0 = 1e9, wz1 = -1e9; for (const w of map.water) for (const p of w.poly) { wx0 = Math.min(wx0, p[0]); wz0 = Math.min(wz0, p[1]); wz1 = Math.max(wz1, p[1]); }
   const water = new THREE.Mesh(new THREE.PlaneGeometry(540, wz1 - wz0 + 8, 1, 1).rotateX(-Math.PI / 2), wm); water.position.set(0, WATER_Y, (wz0 + wz1) / 2); water.receiveShadow = true; water.name = 'water'; root.add(water); const wbox = new THREE.Box3(new THREE.Vector3(-150, -1, wz0), new THREE.Vector3(150, 0, wz1));
   const sky = createSky(U, root); createTrees(U, root, map.trees, groundY, low); const halos = createLamps(U, root, [...map.lamps, ...city.extraLamps.map(([x, z]) => ({ x, z, h: 4.2 }))], groundY, low), smoke = createSmoke(U, root, city.smoke, low), dust = createDust(U, root);
   const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
+  const hero = low ? null : createHero(U, root, map);
   const flow = createFlow(renderer, U, city.spill, low);
 
   // the landing mark seen through whatever hides it
@@ -110,7 +113,7 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
       springs(dt, s); mark(dt, s); if (dirty) { bt.needsUpdate = true; dirty = false; }
       const fx = (s.feet[0].x + s.feet[1].x) / 2, fz = (s.feet[0].z + s.feet[1].z) / 2; aimMoon(fx * .6, fz + 22); trams.update(dt, s, groundY, hit); pets.update(dt, s, events, hit);
       let n = 0; for (const t of s.trams) { if (Math.abs(t.z - fz) > 150) continue; const q = new THREE.Matrix4().makeRotationY(t.yaw); q.scale(new THREE.Vector3(5, 1, 8)); q.setPosition(t.x + Math.sin(t.yaw) * 4, 0, t.z + Math.cos(t.yaw) * 4); if (n < 24) flow.extra.setMatrixAt(n++, q); } flow.extra.count = n; if (n) flow.extra.instanceMatrix.needsUpdate = true;
-      flow.update(dt, s, fx, fz + 26, T < awakeUntil); if ((scan -= dt) <= 0) { scan = .8; adopt(); } if (camera) mirror(camera);
+      flow.update(dt, s, fx, fz + 26, T < awakeUntil); if ((scan -= dt) <= 0) { scan = .8; adopt(); } if (camera) { const D1 = low ? 90 : 180, D2 = low ? 330 : 470; if (hero) hero.moths.visible = camera.position.z < 190; for (const l of lod) if (l.f) { const d = Math.hypot(l.c.x - camera.position.x, l.c.y - camera.position.y, l.c.z - camera.position.z) - l.r * .35, far = d > D1; l.m.visible = !far; l.f.visible = far && d < D2; } mirror(camera); }
     },
     wake, wave, setQuality(v) { q = v; }, dispose() { scene.remove(root); flow.dispose(); rt?.dispose(); root.traverse(o => { o.geometry?.dispose?.(); }); },
   };
