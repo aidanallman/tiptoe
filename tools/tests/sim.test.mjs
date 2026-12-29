@@ -9,6 +9,13 @@ test('every hop on the route is reachable and lands clear of houses', () => {
   const st = [map.spawn[0], map.spawn[1]];
   for (const r of map.route) { const c = clampReach(st[1 - r.foot], r.foot, r.x, r.z); assert.ok(Math.hypot(c.x - r.x, c.z - r.z) < 0.6, r.pad + ' out of reach'); for (const b of map.buildings) assert.ok(!rectsOverlap(r.x, r.z, FOOT.hitHalfW, FOOT.hitHalfL, 0, b.x, b.z, b.w / 2, b.d / 2, b.yaw), r.pad + ' has a house on it'); st[r.foot] = r; }
 });
+test('every fork can be reached from the step before and leads on to the step after, even when you stood a little off', () => {
+  let from = [map.spawn[0]]; const forks = {};
+  for (const r of map.route) { const here = [r, ...r.alts]; if (r.alts.length) { const d = map.districts.find(d => r.z < d.z1 + 3).id; forks[d] = (forks[d] || 0) + 1; }
+    for (const p of from) for (const h of here) for (const [ox, oz] of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) { const c = clampReach({ x: p.x + ox, z: p.z + oz }, r.foot, h.x, h.z), off = Math.hypot(c.x - h.x, c.z - h.z); assert.ok(off < 5, `${p.pad || 'spawn'} to ${h.pad} misses by ${off.toFixed(1)}`); }
+    from = here; }
+  for (const d of ['oldtown', 'canals', 'tramtown', 'hills', 'home']) assert.ok(forks[d] >= 2, d);
+});
 test('a careful player gets home without being caught', () => { const s = fresh(), { log, seconds } = play(s, careful(), 400); assert.equal(s.state.phase, 'home'); assert.equal(s.state.caughts, 0); assert.ok(seconds < 230, seconds + 's'); assert.ok(log.filter(e => e.type === 'checkpoint').length === 4); });
 test('a feathering player gets home nearly unheard', () => { const s = fresh(); play(s, careful({ feather: true }), 400); assert.equal(s.state.phase, 'home'); assert.ok(s.state.silent >= s.state.steps * 0.8, s.state.silent + ' of ' + s.state.steps); assert.ok(s.state.woken < 60, s.state.woken + ' woken'); });
 test('a careless player gets caught and restarts at a checkpoint', () => { const s = fresh(), { log } = play(s, careless(rng(3)), 120); assert.ok(log.some(e => e.type === 'caught')); assert.equal(s.state.feet.some(f => Number.isNaN(f.x + f.y + f.z)), false); });

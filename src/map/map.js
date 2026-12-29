@@ -1,7 +1,7 @@
 // buildMap(seed): the whole sleeping city as plain data. Pure and deterministic.
 // Building yaw follows three.js rotation.y: w runs along local x, d along local z, and the front door faces local +z.
 // Beyond the contract: boats [{id,x,z,yaw,len,w}], bridges [{id,x,z,yaw,len,w,main}] (also listed in props), rails [{path,w}],
-// route [{pad,foot,x,z}], people (total), sneezeZ, clock.building (index into buildings), wires[].kind 'power' | 'washing',
+// route [{pad,foot,x,z,alts:[{pad,x,z}]}], people (total), sneezeZ, clock.building (index into buildings), wires[].kind 'power' | 'washing',
 // home {x,z,w,d,h,doorX,doorZ,doorW,doorH}: the cottage as big as a mountain. Pads also carry x,z,w,l,yaw. Pad type 'step' is the doorstep.
 import { rng, inPoly, rectPoly, pathLength, alongPath, clamp, rectsOverlap } from './geom.js';
 import { DISTRICTS } from './route.js';
@@ -11,7 +11,7 @@ const FREE = 0, STREET = 1, PAD = 2, WATER = 3, BUILT = 4;
 const NEAR = 74;                      // inside this the houses are toy-town small, outside they are bigger blocks
 
 export function buildMap(seed = 7) {
-  const R = rng(seed), grid = new Uint8Array(W * H);
+  let R = rng(seed); const local = (i, j = 0) => { R = rng((seed * 7919 + i * 104729 + j * 1299709) >>> 0); }, grid = new Uint8Array(W * H);
   const length = DISTRICTS[DISTRICTS.length - 1].z1;
   const map = { seed, length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };
 
@@ -53,8 +53,8 @@ export function buildMap(seed = 7) {
   // 1. Pads, water, rails: the authored bones.
   let foot = 1;
   for (const D of DISTRICTS) {
-    const cp = [], start = map.route.length;
-    if (D.spawn) { const [t, x, z, w, l, yaw] = D.spawn; map.pads.push({ id: 'spawn', type: t, poly: rectPoly(x, D.z0 + z, w, l, yaw), x, z: D.z0 + z, w, l, yaw }); }
+    local(1, D.z0); const cp = [], start = map.route.length;
+    if (D.spawn) { const [t, x, z, w, l, yaw] = D.spawn, poly = rectPoly(x, D.z0 + z, w, l, yaw); map.pads.push({ id: 'spawn', type: t, poly, x, z: D.z0 + z, w, l, yaw }); stampPoly(poly, PAD, true, 0.6); }
     for (const c of D.canals || []) {
       const pts = c.pts.map(p => [p[0], p[1] + D.z0]), left = [], right = [];
       pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l; left.push([p[0] + nx * c.w / 2, p[1] + nz * c.w / 2]); right.unshift([p[0] - nx * c.w / 2, p[1] - nz * c.w / 2]); });
@@ -64,7 +64,7 @@ export function buildMap(seed = 7) {
       const z = lz + D.z0, id = D.id + n, pad = { id, type, poly: rectPoly(x, z, w, l, yaw), x, z, w, l, yaw, district: D.id, main: role === 'at' };
       map.pads.push(pad);
       if (type !== 'water') stampPoly(pad.poly, PAD, true, 0.6);
-      if (role === 'at') { map.route.push({ pad: id, foot, x: x + (ex.at?.[0] || 0), z: z + (ex.at?.[1] || 0) }); foot = 1 - foot; }
+      if (role === 'at') { map.route.push({ pad: id, foot, x: x + (ex.at?.[0] || 0), z: z + (ex.at?.[1] || 0), alts: [] }); foot = 1 - foot; } else map.route[map.route.length - 1].alts.push({ pad: id, x, z });
       if (ex.cat) map.cats.push({ id: 'cat' + map.cats.length, x: x + ex.cat[0], z: z + ex.cat[1] });
       if (ex.dog) map.dogs.push({ id: 'dog' + map.dogs.length, x: x + ex.dog[0], z: z + ex.dog[1] });
       if (type === 'carpark') for (let r = 0; r < 2; r++) for (let k = 0; k < Math.floor(l / 4.2); k++) if (R() < 0.8) map.props.push({ kind: 'car', x: +(x + (r ? 1 : -1) * (w / 2 - 2.4)).toFixed(2), z: +(z - l / 2 + 2.6 + k * 4.2).toFixed(2), yaw: 1.5708, hue: +R().toFixed(2) });
@@ -84,6 +84,7 @@ export function buildMap(seed = 7) {
     for (let k = 0; k < r.trams; k++) map.trams.push({ id: 'tram' + map.trams.length, rail: railId, path, len: r.len, speed: r.speed, phase: +(k / r.trams).toFixed(3), gap: +(L / r.trams / r.speed).toFixed(2) });
   }
 
+  local(5);
   // 3. Streets: a main street strung through the squares, then a hand-wobbled lattice.
   const wob = (a, b) => { const p1 = R() * 6.28, p2 = R() * 6.28; return (t) => Math.sin(t * 0.021 + p1) * a + Math.sin(t * 0.057 + p2) * b; };
   const street = (pts, w, kind) => { const clean = pts.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]); map.streets.push({ pts: clean, w, kind }); stampLine(clean, w + 1, STREET); };
@@ -122,6 +123,7 @@ export function buildMap(seed = 7) {
 
   // 5. Houses: rows shoulder to shoulder, facing whatever they stand beside.
   function row(pts, off, side) {
+    local(2, Math.round(pts[0][0] * 3 + pts[0][1] * 7) * 4 + side);
     const L = pathLength(pts); let s = R.range(0, 3);
     while (s < L - 3) {
       const p0 = alongPath(pts, s), far = Math.abs(p0.x) > NEAR || p0.z < -20 || p0.z > length + 20, dist = districtAt(p0.z);
@@ -141,12 +143,14 @@ export function buildMap(seed = 7) {
   for (const s of [...rails, ...near]) for (const side of [1, -1]) row(s.pts, s.w / 2 + 0.7, side);
   // Leftover pockets: small back houses or a tree in the courtyard.
   for (let z = Z0 + 6; z < Z1 - 6; z += 6.5) for (let x = X0 + 6; x < X1 - 6; x += 6.5) {
+    local(3, Math.round(z * 1000 + x));
     const px = x + R.range(-1.6, 1.6), pz = z + R.range(-1.6, 1.6), far = Math.abs(px) > NEAR || pz < -20 || pz > length + 20, hills = pz > 780;
     if (Math.abs(px) < 118 && pz > length + 10 && pz < length + 175) continue;                  // room for the cottage
     if (!far && !hills && R() < 0.75 && build('house', px, pz, R.range(4.6, 5.6), R.range(4.6, 5.6), R.range(3.8, 5.4), R.pick([0, 1.5708]) + R.range(-0.12, 0.12))) continue;
     if (cellAt(px, pz) === FREE && R() < (hills ? 0.4 : 0.34)) { const r = R.range(1.1, 2.3) * (hills ? 1.15 : 1); map.trees.push({ x: +px.toFixed(2), z: +pz.toFixed(2), r: +r.toFixed(2), h: +(r * R.range(2.1, 3.1)).toFixed(2) }); }
   }
 
+  local(4);
   // 6. Dressing: lamps on kerbs, trees at park edges, benches, bales, bridges.
   for (const s of map.streets) {
     if (s.w < 3) continue; const L = pathLength(s.pts); let k = 0;
