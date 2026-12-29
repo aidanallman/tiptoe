@@ -23,6 +23,15 @@ export const CAUGHT = {
   mountain: ['Just a mountain.', 'Lovely views. Go back to bed.', 'It has always been there.'],
 };
 
+/** What Mum has to say about it, once the town has had a good look. # is how many are awake. She works through the whole list before she repeats herself. */
+export const SCOLDS = [
+  'Somebody rang me. # awake.', 'I knitted that jumper. # awake.', '# awake, and one of them is the vicar.', 'I can see you from the window. # awake.',
+  'Very good, dear. # awake.', '# awake. I am putting the kettle on.', 'Stand up straight, at least. # awake.', 'I know my own son. # awake.',
+  'The whole street has seen your socks. # awake.', '# awake. I counted twice.', 'I can hear you blushing. # awake.', '# awake. Try again, love.',
+  'Your aunt is on the phone. # awake.', '# awake. Gary is on the landing.', 'You get this from your father. # awake.', '# awake. The baby had only just gone down.',
+];
+export const scold = (k, n) => SCOLDS[((k % SCOLDS.length) + SCOLDS.length) % SCOLDS.length].replace('#', n.toLocaleString('en'));
+
 /** The third statue of a night. The pigeons take him at his word, and he wears it home. */
 export const NEST = 'The pigeons have moved in.';
 

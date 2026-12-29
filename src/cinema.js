@@ -107,13 +107,16 @@ export function createCinema(ctx, hud) {
   let room = null, layered = false, keep = null;
   function layers(on) { if (on === layered) return; layered = on; ctx.camera.layers.set(on ? LAYER : 0); const g = G().views?.giant?.group; g?.traverse(m => on ? m.layers.enable(LAYER) : m.layers.disable(LAYER)); if (room) room.group.visible = on;
     const v = G().views?.giant, x = v?.group?.getObjectByName('giant-extras'); x?.children.slice(0, -1).forEach(m => { m.visible = !on; });          // no clouds in the hall
-    if (v?.uniforms) { if (on) { keep = [v.uniforms.uRim.value, v.uniforms.uCity.value.clone()]; v.uniforms.uRim.value = .22; } else if (keep) v.uniforms.uRim.value = keep[0]; } }
+    if (v?.uniforms) { if (on) { keep = [v.uniforms.uRim.value, v.uniforms.uHazeAmt.value]; v.uniforms.uRim.value = .22; } else if (keep) [v.uniforms.uRim.value, v.uniforms.uHazeAmt.value] = keep; }
+    const o = G().views?.world?.U; if (o?.wHazeAmt) { if (on) airs = [o.wHazeAmt.value, o.wMistAmt.value]; else if (airs) [o.wHazeAmt.value, o.wMistAmt.value] = airs; } }
+  // Indoors: no street lamps, no morning mist, no glow of home on his front. Only Mum's hall light, so his cheeks and his knitting can be seen.
+  let airs = null; function indoors() { const o = G().views?.world?.U, g = G().views?.giant?.uniforms; if (o?.wHazeAmt) for (const k of ['wHazeAmt', 'wMistAmt', 'wLampAmt', 'wHome']) o[k].value = 0; if (g) { g.uHazeAmt.value = 0; g.uCity.value.multiplyScalar(.35); } }
   function home(dt, s, events) {
     const h = s.phaseT, W = G().views?.world, post = G().post; room ||= makeRoom();
-    if (!set) { set = true; const m = moodFor(s); hush = m === 'asleep'; room.setMood({ mood: m, people: s.woken, minutes: 167 + (s.stats?.seconds || 0) / 60, look: H.back - H.click }); }
+    if (!set) { set = true; const m = moodFor(s); hush = m === 'asleep'; room.setMood({ mood: m, people: s.woken, minutes: 167 + (s.stats?.seconds || 0) / 60, look: H.back - H.click, away: H.oops - H.click }); }
     if (hush && events) for (const [i, at, line] of [[0, H.click + .6, 'mm… Gary?'], [1, H.back + 1.1, 'zzzzz']]) if (h >= at && !(murmured & 1 << i)) { murmured |= 1 << i; const b = hud.bubbles?.pop(room.headPos.x + 6, room.headPos.y + 14, room.headPos.z + 14, ['en', line]); if (b) b.life = i ? 12 : 1.7; if (!i) try { G().views?.audio?.update?.(0, s, [{ type: 'settle' }], ctx.camera); } catch {} } W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
     if (h < H.click) hud.veil(ss(H.dark, H.black - .05, h), 0); else if (!layered || !lit) { lit = true; hud.veil(0, 0); }
-    layers(h >= H.black); if (layered) room.update(dt, h - H.click);
+    layers(h >= H.black); if (layered) { room.update(dt, h - H.click); indoors(); }
     post?.focusOn?.(h < 1.4 ? focus.set(s.feet[0].x, 4, s.feet[0].z + 8) : h < H.black ? focus.set(0, 60, 1190) : h >= H.oops && h < H.back ? focus.copy(DOOR).setY(80) : focus.copy(room.headPos), h < H.black ? 60 : 70);
   }
   let lit = false, set = false, hush = false, murmured = 0; function makeRoom() { const r = createRoom({ quality: ctx.quality }); r.group.visible = false; scene.add(r.group); return r; }
