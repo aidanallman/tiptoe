@@ -44,15 +44,14 @@ export const picOf = (who, ms, exact) => { let p = null; for (const q of PICS) i
 //   to: when the beat ends, x: how many times faster than life, who: whom we watch, pics: what is shown beside them
 //   on: the same shot goes on, only the clock, the words or the picture change
 //   every picture existed by the minute it is shown: hole is Kit's own, 08:39; gap and mended are Moss's, one spot, 09:00 and 09:17
-export const CUTS = { wall: { from: '08:35:46', keep: ['08:50:04 moss', '09:22:52 moss', '10:07:16 panel-f'], away: ['judge', 'panel-e'], beats: [
+export const CUTS = { wall: { from: '08:35:46', keep: ['08:50:04 moss', '09:22:52 moss', '10:07:16 panel-f'], away: ['judge', 'panel-e', 'panel-h'], beats: [
   { to: '08:41:26', x: 170, shot: 'wide' },
   { to: '08:50:04', x: 170, shot: 'close', who: 'kit', act: ['talk', 'front'], say: 'Kit finds a hole in the wall of Mum\'s house.', pics: ['hole'] },
   { to: '09:00:02', x: 400, shot: 'close', who: 'moss', act: ['talk', 'front'], say: 'Moss goes to mend it.' },
-  { to: '09:17:25', x: 400, on: 1, act: ['work', 'work'], pics: ['gap'] },
-  { to: '09:22:52', x: 400, on: 1, say: 'The wall is whole again!', pics: ['mended'] },
-  { to: '09:23:02', x: 3, on: 1, act: ['cheer', 'show'], pics: ['mended'] },
+  { to: '09:22:52', x: 400, on: 1, act: ['work', 'work'], pics: ['gap'] },
+  { to: '09:23:02', x: 3, on: 1, act: ['cheer', 'show'], say: 'The wall is whole again!', pics: ['mended'] },
   { to: '09:23:14', x: 3, shot: 'follow', say: 'A tiny house for the roof.' },
-  { to: '09:23:22', x: 3, shot: 'board', say: 'Now it is in the game.' },
-  { to: '10:07:14', x: 700, shot: 'hall', say: 'Now AI judges play the game.' }, // panel F, who began after the repair; two others were in and out and are left out here
-  { to: '10:07:28', x: 3, on: 1, bare: 1, say: 'They give it points out of ten.' },
-  { to: '10:07:33', x: 3, shot: 'wide' } ] } };
+  { to: '09:41:00', x: 400, shot: 'board', say: 'Now it is in the game.' }, // meanwhile the judges find their seats downstairs
+  { to: '10:07:16', x: 400, shot: 'hall', say: 'Now AI judges play the game.' }, // panel F, who began after the repair; the others who came and went are left out here
+  { to: '10:07:32', x: 3, on: 1, bare: 1, say: 'They give it points out of ten.' },
+  { to: '10:07:37', x: 3, shot: 'wide' } ] } };
