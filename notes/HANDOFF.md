@@ -9,7 +9,7 @@ Read this, then the last 40 lines of `PROGRESS.md`. Everything is committed; wor
 - Frame rate read at 06:31 on the build before it: 60 on every shape (`PROGRESS.md`).
 - `deliverables/`: fact sheet written, live view clip final and checked frame by frame (29.2 s), 20 screenshots, trailer being recut by Kit for the mended roof.
 
-## Done, 07:55
+## Done, 07:45
 Trailer final: all 1046 frames checked twice. Live view clip final: all 876 frames checked. All five deliverables are in `deliverables/`, which stays out of git. Only a person's ears and a real phone are still missing.
 
 ## Rules that bite
