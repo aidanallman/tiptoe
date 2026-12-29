@@ -9,17 +9,22 @@ export function createInput(el, camera, sim, { onPress, aim: aimCam } = {}) {
   const at = (x, y, out) => { const r = el.getBoundingClientRect(); ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2); ray.setFromCamera(ndc, eye()); return ray.ray.intersectPlane(ground, out); };
   const p2 = { x: 0, y: 0 }, p3 = { x: 0, y: 0 }, want = { x: 0, z: 0 };
   const scr = (x, z, out) => { const r = el.getBoundingClientRect(), v = a.set(x, 0, z).project(eye()); out.x = r.left + (v.x + 1) / 2 * r.width; out.y = r.top + (1 - v.y) / 2 * r.height; return out; };
-  // The place a pointer means. Inside the reach that is the place under it. Past the edge the foot stops on the straight line from the middle of the reach to the pointer,
-  // so there is one answer for every pointer, it never jumps, and pulling further changes nothing.
-  const free = (x, y) => { if (!at(x, y, hit)) return false; const q = sim.nearest(hit.x, hit.z); return Math.hypot(q.x - hit.x, q.z - hit.z) < 0.05; };
+  // The place a pointer means. Inside the reach that is the place under it. Outside it is the reachable place that lies nearest to the pointer on the glass.
+  // The reach has no dents, on the ground or on the glass, so that place never jumps and never moves against the pointer.
+  let ringKey = '', ringPx = [];
+  function edge() { const s = sim.state, st = s.feet[1 - s.active], r = el.getBoundingClientRect(), e = eye(), k = [st.x, st.z, s.active, r.left, r.top, r.width, r.height, e === camera ? sim.state.t : 0].join(); if (k !== ringKey) { ringKey = k; ringPx = sim.ring().map(q => scr(q.x, q.z, { x: 0, y: 0 })); } return ringPx; }
+  const free = (x, y) => { if (!at(x, y, hit)) return false; const q = sim.nearest(hit.x, hit.z); return Math.hypot(q.x - hit.x, q.z - hit.z) < 0.12; };
   function find(x, y) {
     if (free(x, y)) { want.x = hit.x; want.z = hit.z; return want; }
-    const s = sim.state, st = s.feet[1 - s.active], o = sim.nearest(st.x + (s.active ? -27 : 27), st.z + 42), m = scr(o.x, o.z, p3), mx = m.x, my = m.y; let lo = 0, hi = 1;
-    for (let k = 0; k < 13; k++) { const u = (lo + hi) / 2; if (free(mx + (x - mx) * u, my + (y - my) * u)) lo = u; else hi = u; }
-    if (lo > 0 && at(mx + (x - mx) * lo, my + (y - my) * lo, hit)) { const q = sim.nearest(hit.x, hit.z); want.x = q.x; want.z = q.z; } else { want.x = o.x; want.z = o.z; }
-    return want;
+    const P = edge(); let far = 1e12, bx = x, by = y; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b.x - a.x, dy = b.y - a.y, u = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1), qx = a.x + dx * u, qy = a.y + dy * u, d = (qx - x) ** 2 + (qy - y) ** 2; if (d < far) { far = d; bx = qx; by = qy; } }
+    if (at(bx, by, hit)) { const q = sim.nearest(hit.x, hit.z); want.x = q.x; want.z = q.z; } return want;
   }
-  function point(x, y) { const o = find(x, y); sim.aimTo(o.x, o.z); }
+  // A finger drags the print along. At the limit it stops dead on the finger's line, and only slides on along the edge when that is where the finger is really going.
+  function drag(dx, dy) {
+    scr(sim.aim.x, sim.aim.z, p2); const x0 = p2.x, y0 = p2.y, l = Math.hypot(dx, dy); if (!(l > 0)) return; let o = find(x0 + dx, y0 + dy); const gx = o.x, gz = o.z; scr(gx, gz, p3); const mx = p3.x - x0, my = p3.y - y0, m = Math.hypot(mx, my);
+    if (m < 0.02 || (mx * dx + my * dy) / (m * l) > 0.8) { sim.aimTo(gx, gz); return; }
+    let lo = 0, hi = 1; for (let k = 0; k < 9; k++) { const u = (lo + hi) / 2; if (free(x0 + dx * u, y0 + dy * u)) lo = u; else hi = u; } if (lo > 0 && at(x0 + dx * lo, y0 + dy * lo, hit)) sim.aimTo(hit.x, hit.z);
+  }
   el.addEventListener('pointerdown', e => {
     if (pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); pid = e.pointerId; type = e.pointerType; try { el.setPointerCapture(pid); } catch {}
     sx = px = e.clientX; sy = py = e.clientY; steering = false; blend = 0; fresh = true; st.kind = type === 'mouse' ? 'mouse' : 'touch'; if (onPress?.() === false) return; pointer = true; push();
@@ -28,7 +33,7 @@ export function createInput(el, camera, sim, { onPress, aim: aimCam } = {}) {
     if (e.pointerId !== pid || !pointer) return; const x = e.clientX, y = e.clientY;
     if (!steering && Math.hypot(x - sx, y - sy) > (type === 'mouse' ? 5 : 7)) { steering = true; if (type !== 'mouse') { const l = Math.hypot(x - sx, y - sy); px = sx + (x - sx) * 7 / l; py = sy + (y - sy) * 7 / l; } }   // only the slack is lost, however big the first move
     // Touch: the print moves exactly as far across the glass as the finger does. The aim itself stops at the edge of the reach, so a finger that turns round moves the foot at once.
-    if (steering && type !== 'mouse') { scr(sim.aim.x, sim.aim.z, p2); const n = Math.min(10, Math.ceil(Math.hypot(x - px, y - py) / 14)); for (let i = 1; i <= n; i++) { scr(sim.aim.x, sim.aim.z, p2); point(p2.x + (x - px) / n, p2.y + (y - py) / n); } }
+if (steering && type !== 'mouse') { const n = Math.min(10, Math.ceil(Math.hypot(x - px, y - py) / 14)); for (let i = 0; i < n; i++) drag((x - px) / n, (y - py) / n); }
     px = x; py = y;
   });
   const up = e => { if (e.pointerId !== pid) return; pid = null; pointer = false; push(); };

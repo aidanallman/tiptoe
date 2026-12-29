@@ -4,10 +4,10 @@ export const FOOT = {
   hitHalfL: 13.6, hitHalfW: 6.0,          // forgiving footprint, 80 percent of the sock
   reachAhead: 28, reachSide: 12, reachX: 28, reachZ: 26,          // from almost on the spot to a great stride
   apart: 15.5,                             // side by side the feet never overlap
-  corridor: 58,
+  corridor: 46,
 };
 // How far a noise carries past the sock: HEAR times the light sleep of the district times the root of the noise.
-export const HEAR = 1.95, LIGHT = { oldtown: 0.8, canals: 1, tramtown: 1.2, hills: 1.3, home: 1.15 };
+export const HEAR = 3, STEADY = 0.7, LIGHT = { oldtown: 0.8, canals: 1, tramtown: 1.2, hills: 1.3, home: 1 };
 /** The ring of a plain let-go on clear ground. Level design needs it to leave room for a quiet landing. */
 export const plainRing = (surface, district) => HEAR * LIGHT[district] * Math.sqrt(['park', 'grass', 'field'].includes(surface) ? 2.6 : surface === 'sand' ? 9.1 : surface === 'step' ? 13.8 : ['hay', 'mattress'].includes(surface) ? 0.6 : surface === 'water' ? 4.4 : surface === 'carpark' ? 17.3 : 7.3);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -15,20 +15,28 @@ export const sideOf = (foot) => (foot === 0 ? 1 : -1);
 export function reachFrom(stance, foot) {
   return { x: stance.x + sideOf(foot) * FOOT.reachSide, z: stance.z + FOOT.reachAhead, rx: FOOT.reachX, rz: FOOT.reachZ };
 }
+// The reach is one plump round shape with its inner corner cut off along a straight line, where the foot would tread on the other one.
+// It has no dents, and that matters: only then does the nearest place in reach always move the way the finger moves.
+const LEAN = 2.3, EDGE_A = 23 + LEAN * 64 / 31, EDGE_X = FOOT.apart * (1 - ((EDGE_A - 23) / 8) ** 2), EDGE_L = Math.hypot(1, LEAN);
+const inside = (across, ahead) => (across - EDGE_X + LEAN * (ahead - EDGE_A)) / EDGE_L;          // how far inside the cut, below 0 is outside
+/** Cuts a ring of ground points along straight lines [a, b, c]: what stays has a * x + b * z <= c. */
+export function cutRing(p, lines) {
+  for (const [a, b, c] of lines) { const o = []; p.forEach((q, i) => { const w = p[(i + p.length - 1) % p.length], d = c - a * q.x - b * q.z, e = c - a * w.x - b * w.z; if ((d < 0) !== (e < 0)) { const u = e / (e - d); o.push({ x: w.x + (q.x - w.x) * u, z: w.z + (q.z - w.z) * u }); } if (d >= 0) o.push(q); }); if (o.length > 2) p = o; }
+  return p;
+}
+/** The outline of the reach as a ring of points on the ground, all the way round. */
+export function reachRing(stance, foot, n = 72) {
+  const side = sideOf(foot), out = [];
+  for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, c = Math.cos(t), q = Math.sin(t), f = 1 / Math.cbrt(Math.abs(c) ** 3 + Math.abs(q) ** 3); out.push({ x: stance.x + side * (FOOT.reachSide + c * f * FOOT.reachX), z: stance.z + FOOT.reachAhead + q * f * FOOT.reachZ }); }
+  return cutRing(out, [[-side, -LEAN, -side * stance.x - LEAN * stance.z - EDGE_X - LEAN * EDGE_A], [1, 0, FOOT.corridor], [-1, 0, FOOT.corridor]]);
+}
 // Clamp a wanted spot into the reach of the moving foot. Writes to out.
 export function clampReach(stance, foot, x, z, out = { x: 0, z: 0 }) {
-  const side = sideOf(foot), r = reachFrom(stance, foot);
-  for (let i = 0; i < 2; i++) {
-    let dx = (x - r.x) / r.rx, dz = (z - r.z) / r.rz; const d = Math.hypot(dx, dz);
-    if (d > 1) { x = r.x + (dx / d) * r.rx; z = r.z + (dz / d) * r.rz; }
-    const ahead = z - stance.z, across = (x - stance.x) * side;
-    if (ahead < 31 && across < FOOT.apart) {            // would tread on the other foot: slide outward
-      const ease = clamp01((ahead - 23) / 8);               // toes may tuck in once nearly a foot ahead
-      const need = FOOT.apart * (1 - ease * ease);
-      if (across < need) x = stance.x + side * need;
-    }
-  }
-  if (x > FOOT.corridor) x = FOOT.corridor; if (x < -FOOT.corridor) x = -FOOT.corridor;
+  const side = sideOf(foot); let u = (x - stance.x) * side, a = z - stance.z;
+  const into = () => { const du = (u - FOOT.reachSide) / FOOT.reachX, da = (a - FOOT.reachAhead) / FOOT.reachZ, d = Math.cbrt(Math.abs(du) ** 3 + Math.abs(da) ** 3); if (d <= 1) return false; u = FOOT.reachSide + du / d * FOOT.reachX; a = FOOT.reachAhead + da / d * FOOT.reachZ; return true; };
+  const wall = FOOT.corridor, lane = () => { const v = stance.x + u * side; if (Math.abs(v) <= wall) return false; u = (Math.sign(v) * wall - stance.x) * side; return true; };
+  for (let i = 0; i < 16; i++) { let moved = into(); const d = inside(u, a); if (d < -1e-6) { u -= d / EDGE_L; a -= d * LEAN / EDGE_L; moved = true; } if (lane()) moved = true; if (!moved) break; }
+  x = stance.x + u * side; z = stance.z + a;
   out.x = x; out.z = z; return out;
 }
 

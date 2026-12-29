@@ -18,7 +18,7 @@ export const DISTRICTS = [
       ['at', 'square', -20, 190, 21, 39, -0.1],                     // tense: narrow, church on one side
       ['at', 'square', -7, 224, 21, 38, 0],                         // fork: the easy little square
       ['opt', 'hay', 16, 227, 18, 38, 0],                           //   or the hay cart yard: narrow, silent, a long reach
-      ['at', 'park', -21, 258, 34, 40, 0],                          // relief: soft grass
+      ['at', 'park', -21, 260, 34, 42, 0, { at: [-2, 3] }],                          // relief: soft grass
     ],
     cats: [], dogs: [],
     buildings: [['church', 36, 200, 13, 24, 15, -1.57], ['tower', -34, 156, 8, 8, 20, 0.1], ['tower', 40, 66, 7, 7, 18, 0], ['church', -48, 92, 12, 22, 13, 1.57]],
@@ -84,7 +84,7 @@ export const DISTRICTS = [
       ['opt', 'hay', 32, 146, 20, 38, 0],                           //   or one great stride to the haystacks
       ['at', 'grass', 19, 184, 20, 39, 0, { dog: [14, 6] }],        // tense: long step, washing line, dog again
       ['at', 'grass', -16, 218, 20, 39, 0.06, { cat: [0, 3] }],
-      ['at', 'hay', 0, 257, 30, 42, 0],                             // relief
+      ['at', 'hay', 0, 258, 30, 42, 0, { at: [0, 1] }],                             // relief
     ],
     cats: [], dogs: [], sneezeAt: 128,
     wires: [[2, 164.5, 34, 165.5, 5], [-32, 197.5, -2, 198.5, 5], [16, 85.5, 56, 84.5, 5]],
@@ -110,9 +110,9 @@ export const DISTRICTS = [
 // cats, dogs: pad id to a place in it, or null for a night off. strays: dogs who live between the pads.
 export const NIGHTS = {
   1: { weather: 'clear', mirror: false },
-  2: { weather: 'snow', mirror: true, deal: 1, hard: 0.1, shut: ['oldtown3', 'canals3', 'hills2', 'home4'], open: [['oldtown6', 'park', -35, 223, 18, 38, 0], ['hills7', 'hay', 16, 219, 18, 38, 0]], kinds: { oldtown5: 'park', canals4: 'park', tramtown3: 'square' },
+  2: { weather: 'snow', mirror: true, deal: 1, hard: 0.1, shut: ['oldtown3', 'canals3', 'hills2', 'home4'], open: [['oldtown6', 'park', -32, 227, 19, 38, 0], ['hills7', 'hay', 16, 219, 18, 38, 0]], kinds: { oldtown5: 'park', canals4: 'park', tramtown3: 'square' },
     cats: { oldtown4: null, oldtown1: [5, 8], canals6: null, canals4: [4, 2], tramtown0: [-6, 6], hills6: [4, 9], hills7: null, home2: [1, 6] }, dogs: { canals8: null, hills3: null, hills0: [-17, 6], home0: [18, 4] }, strays: { tramtown: [[-40, 60]] } },
-  3: { weather: 'storm', mirror: false, deal: 2, hard: 0.18, shut: ['oldtown7', 'canals8', 'tramtown3', 'hills5', 'home2'], open: [['hills8', 'grass', -31, 250, 18, 38, 0]], kinds: { oldtown1: 'square', canals9: 'square', tramtown9: 'carpark', hills1: 'hay' },
+  3: { weather: 'storm', mirror: false, deal: 2, hard: 0.18, shut: ['oldtown7', 'canals8', 'tramtown3', 'hills5', 'home2'], open: [['hills8', 'grass', -28, 256, 19, 38, 0]], kinds: { oldtown1: 'square', canals9: 'square', tramtown9: 'carpark', hills1: 'hay' },
     cats: { oldtown3: null, oldtown2: [3, 7], canals6: null, canals1: [3, 8], tramtown4: [-4, 8], hills7: null, hills3: [3, -8], home3: [-3, 6] }, dogs: { hills2: [-13, 3], hills3: null, hills6: null, hills4: [17, -6], oldtown8: [19, 2] }, strays: { tramtown: [[14, 130]] } },
 };
 export function planFor(night = 1) {

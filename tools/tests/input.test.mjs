@@ -5,7 +5,7 @@ globalThis.addEventListener ??= () => {}; const { createInput } = await import('
 function stage(W, H, district = 1) {
   const on = {}, el = { addEventListener: (k, f) => { on[k] = f; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }), setPointerCapture() {} }, sim = createSim(map), cam = new THREE.PerspectiveCamera(46, W / H, 1, 1600), rig = createRig(cam, map); rig.setAspect(W / H); sim.start(); sim.teleport(district); const input = createInput(el, cam, sim, { aim: rig.aimCamera });
   const run = (s) => { for (let i = 0; i < s * 60; i++) { input.update(1 / 60); sim.advance(1 / 60, 1); rig.update(1 / 60, sim.state, sim.drain()); } }, send = (k, type, x, y) => on[k]({ pointerId: 1, pointerType: type, button: 0, clientX: x, clientY: y, preventDefault() {} });
-  const screen = (p) => { const v = new THREE.Vector3(p.x, 0, p.z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }; run(1.5); return { sim, run, send, screen };
+  const screen = (p, c = cam) => { const v = new THREE.Vector3(p.x, 0, p.z).project(c); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }; run(1.5); return { sim, run, send, screen, rig, input };
 }
 test('a finger that turns round after stretching too far moves the print at once', () => {
   for (const [ox, oy] of [[175, 105], [-190, 60], [60, 230], [-40, -260]]) for (const jumps of [1, 12]) for (const step of [0, 1]) {
@@ -25,11 +25,28 @@ test('while the mouse is held the print stays under the pointer, whatever the ca
     g.send('pointerdown', 'mouse', p.x, p.y); g.run(1); for (let i = 0; i < 20; i++) { g.run(0.1); const q = g.screen(g.sim.state.drop); assert.ok(Math.hypot(q.x - p.x, q.y - p.y) < 16, `district ${d}, ${kx} ${kz}: ${Math.hypot(q.x - p.x, q.y - p.y).toFixed(0)} px away`); } }
 });
 test('a finger moves the print by the same distance on the glass, all the way', () => {
-  for (const [dx, dy] of [[30, 0], [-30, 0], [0, 30], [0, -30]]) { const g = stage(390, 844); g.send('pointerdown', 'touch', 195, 600); g.run(1); g.sim.aimTo(g.sim.state.reach.x + (g.sim.state.active ? -10 : 10), g.sim.state.reach.z); g.send('pointermove', 'touch', 195 + Math.sign(dx) * 7.1, 600 + Math.sign(dy) * 7.1); const a = g.screen(g.sim.aim); g.send('pointermove', 'touch', 195 + Math.sign(dx) * 7.1 + dx, 600 + Math.sign(dy) * 7.1 + dy); const b = g.screen(g.sim.aim); assert.ok(Math.hypot(b.x - a.x - dx, b.y - a.y - dy) < 2, `${dx},${dy} moved ${(b.x - a.x).toFixed(1)},${(b.y - a.y).toFixed(1)}`); }
+  for (const [dx, dy] of [[30, 0], [-30, 0], [0, 30], [0, -30]]) { const g = stage(390, 844); g.send('pointerdown', 'touch', 195, 600); g.run(1); g.sim.aimTo(g.sim.state.reach.x + (g.sim.state.active ? -10 : 10), g.sim.state.reach.z + 8); g.send('pointermove', 'touch', 195 + Math.sign(dx) * 7.1, 600 + Math.sign(dy) * 7.1); const a = g.screen(g.sim.aim); g.send('pointermove', 'touch', 195 + Math.sign(dx) * 7.1 + dx, 600 + Math.sign(dy) * 7.1 + dy); const b = g.screen(g.sim.aim); assert.ok(Math.hypot(b.x - a.x - dx, b.y - a.y - dy) < 2, `${dx},${dy} moved ${(b.x - a.x).toFixed(1)},${(b.y - a.y).toFixed(1)}`); }
 });
 test('the same pointer is the same landing whatever came before, a still pointer is a still foot, and ten pixels never move the foot more than nine units', async () => {
   const { measure } = await import('../../dev/aim.mjs'); for (const [W, H] of [[1280, 720], [900, 860]]) { const r = measure(map, W, H, [1, 3]); assert.ok(r.spread < 0.5, `${r.spread} apart`); assert.ok(r.still < 0.05, `still pointer moved ${r.still}`); assert.ok(r.nudge < 9, `${r.nudge} units for ten pixels at ${measure.at}`); assert.ok(r.off < 8, `${r.off} px off the pointer`); }
 });
 test('a finger never makes the foot jump either', () => {
   const g = stage(390, 844); g.send('pointerdown', 'touch', 195, 600); g.run(1); let far = 0, x = 195, y = 600; for (let i = 0; i < 400; i++) { const a = Math.floor(i / 25) * 2.4; x += Math.cos(a) * 10; y += Math.sin(a) * 10; const b = { ...g.sim.aim }; g.send('pointermove', 'touch', x, y); far = Math.max(far, Math.hypot(g.sim.aim.x - b.x, g.sim.aim.z - b.z)); } assert.ok(far < 9, far + ' units for ten pixels');
+});
+// Straight from two panels: the pointer at the limit, and the print going the other way.
+const across = (g, type, a, b, steps) => { const p0 = g.screen(g.sim.aim, g.rig.aimCamera(g.sim.state)); for (let i = 1; i <= steps; i++) { g.send('pointermove', type, a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps); g.input.update(1 / 60); } const p1 = g.screen(g.sim.aim, g.rig.aimCamera(g.sim.state)); return { x: p1.x - p0.x, y: p1.y - p0.y }; };
+test('dragging across and far beyond the reach, in every direction, the print never moves against the pointer', async () => {
+  const { stage: real } = await import('../../dev/aim.mjs'); let n = 0;
+  for (const [W, H, type] of [[1280, 720, 'mouse'], [390, 844, 'touch']]) for (const d of [0, 1, 2, 3, 4]) for (const foot of [0, 1]) {
+    const g = real(map, W, H, d); if (g.sim.state.active !== foot) { g.sim.setHeld(true); g.run(1.2); g.sim.setHeld(false); g.run(3); } if (g.sim.state.phase !== 'play' || g.sim.state.sneeze > 0) continue;
+    const c = g.screen(g.sim.state.reach, g.rig.aimCamera(g.sim.state)); g.send('pointerdown', type, c.x, c.y); g.run(1);
+    for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, far = W * 0.6, p = { x: c.x - Math.cos(a) * far, y: c.y - Math.sin(a) * far }; for (let i = 0; i < 6; i++) { g.send('pointermove', type, c.x, c.y); g.input.update(1 / 60); } g.send('pointermove', type, p.x, p.y); for (let i = 0; i < 12; i++) g.input.update(1 / 60);
+      for (let i = 0; i < 60; i++) { const q = { x: p.x + Math.cos(a) * far * 2 / 60, y: p.y + Math.sin(a) * far * 2 / 60 }, m = across(g, type, [p.x, p.y], [q.x, q.y], 1), along = m.x * Math.cos(a) + m.y * Math.sin(a), l = Math.hypot(m.x, m.y); n++; assert.ok(along > -0.6, `${type} district ${d} foot ${foot} angle ${k}: went ${along.toFixed(1)} px against the pointer`); if (type === 'touch') assert.ok(l < 1 || along / l > 0.7, `the finger was led astray, ${along.toFixed(1)} of ${l.toFixed(1)}`); p.x = q.x; p.y = q.y; } } }
+  assert.ok(n > 10000);
+});
+test('the very drags the judges reported', () => {
+  for (const [W, H, type, a, b] of [[1280, 720, 'mouse', [520, 600], [500, 680]], [390, 844, 'touch', [300, 755], [305, 805]], [390, 844, 'touch', [135, 695], [125, 750]], [390, 844, 'touch', [25, 745], [20, 775]]]) for (const d of [0, 1, 3]) for (const [ox, oz] of [[0, 0], [0.9, 0.9], [-0.9, 0.9], [0, 1.2], [-1.2, 0], [1.2, 0], [0, -1.2]]) {
+    const g = stage(W, H, d); g.send('pointerdown', type, a[0], a[1]); g.run(1); const R = g.sim.state.reach; if (type === 'touch') { g.send('pointermove', type, a[0], a[1] + 8); g.send('pointermove', type, a[0], a[1]); g.sim.aimTo(R.x + ox * R.rx, R.z + oz * R.rz); } else { g.send('pointermove', type, a[0] + 9, a[1]); g.send('pointermove', type, a[0], a[1]); g.run(0.4); }
+    const eye = g.rig.aimCamera(g.sim.state), p0 = g.screen(g.sim.aim, eye); for (let i = 1; i <= 5; i++) { g.send('pointermove', type, a[0] + (b[0] - a[0]) * i / 5, a[1] + (b[1] - a[1]) * i / 5); g.input.update(1 / 60); } const p1 = g.screen(g.sim.aim, eye), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), mx = p1.x - p0.x, my = p1.y - p0.y, along = (mx * dx + my * dy) / l, side = Math.abs(mx * dy - my * dx) / l;
+    assert.ok(along > -0.6 && side < l * 0.75, `${type} ${a} to ${b}: ${mx.toFixed(0)},${my.toFixed(0)}`); if (type === 'mouse') assert.ok(mx < 14, `pointer left, print ${mx.toFixed(0)} px right`); }
 });

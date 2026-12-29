@@ -42,7 +42,7 @@ export const PEOPLE = {
 };
 export function person(kind, rand) {
   const P = { ...(typeof kind === 'string' ? PEOPLE[kind] : kind) }, dt = STEP * 4, gauss = () => { let a = 0; for (let i = 0; i < 6; i++) a += rand(); return (a - 3) * 1.41; }, vary = (m, k = 0.35) => m * Math.exp(gauss() * k);
-  P.aim *= Math.exp(gauss() * 0.2); let mode = 'rest', t = 0, wait = vary(1.2), goal = null, look = 0, patience = 0, bother = 0, taps = 0, tapAt = 0, tapT = 0, will = false, seenSneeze = 0, steps = 0, corrected = 0;
+  P.aim *= Math.exp(gauss() * 0.2); let mode = 'rest', t = 0, wait = vary(1.2), goal = null, look = 0, patience = 0, bother = 0, taps = 0, tapAt = 0, tapT = 0, will = false, waits = false, seenSneeze = 0, steps = 0, corrected = 0;
   return (sim) => {
     const s = sim.state; t += dt;
     if (s.phase !== 'play') { sim.setHeld(false); mode = 'rest'; t = 0; wait = vary(P.react * 2.5); return; }
@@ -50,7 +50,7 @@ export function person(kind, rand) {
     if (!s.up) { if (mode !== 'rest') { mode = 'rest'; t = 0; wait = vary(P.react + 0.35); steps++; for (const k of ['aim', 'look']) P[k] *= 1 - P.learn; P.tap = Math.min(0.95, P.tap + P.learn * (1 - P.tap)); } sim.setHeld(t > wait && t % 1.2 < 1.1); return; }
     const f = s.feet[s.active], st = s.feet[1 - s.active];
     if (mode === 'rest') {                                                       // pick a place to go
-      mode = 'aim'; t = 0; look = vary(P.look); patience = vary(P.wait, 0.5); bother = 0; corrected = 0; will = rand() < P.tap; taps = 0; const seen = [];
+      mode = 'aim'; t = 0; look = vary(P.look); patience = vary(P.wait, 0.5); bother = 0; corrected = 0; will = rand() < P.tap; waits = rand() < P.notice; taps = 0; const seen = [];
       for (const q of sim.map.pads) { if (q.z < st.z + 9 || q.z > st.z + 64) continue; const way = sim.map.route.find(r => r.pad === q.id), x = way ? way.x : q.x, z = way ? way.z : q.z, c = clampReach(st, s.active, x, z), off = Math.hypot(c.x - x, c.z - z); if (off < 5) seen.push({ x: c.x, z: c.z, v: -Math.abs(c.z - st.z - 36) - off * 3 - (q.main ? 0 : rand() < P.fork ? -30 : 30) }); }
       seen.sort((a, b) => b.v - a.v); const g = seen[0] || sim.defaultSpot(); goal = { x: g.x + gauss() * P.aim, z: g.z + gauss() * P.aim * 1.25, gx: g.x, gz: g.z };
     }
@@ -59,6 +59,7 @@ export function person(kind, rand) {
       if (t < P.react + look) return;
       if (s.hits.length && rand() < P.notice * dt * 6) bother = 1;
       if (bother && s.hits.length && t < P.react + look + patience && s.airT < 5.5) { const still = s.hits.some(h => h.type === 'building' || h.type === 'bridge' || h.type === 'boat' || h.type === 'wire'); if (still && corrected < 3 && t > P.react * (corrected + 1) + look) { corrected++; goal.x = goal.gx + gauss() * P.aim * 0.55; goal.z = goal.gz + gauss() * P.aim * 0.55; } return; }
+      if (!s.quiet && s.waitable && waits && s.airT < 3.4) return;                 // the ring is closing in: worth a moment
       mode = 'fall'; t = 0; tapAt = 0.10 + gauss() * P.tapErr; sim.setHeld(false); return;
     }
     if (tapT > 0) { tapT -= dt; sim.setHeld(tapT > 0); return; }

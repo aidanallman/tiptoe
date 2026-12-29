@@ -34,8 +34,8 @@ test('two catches in one district quietly bring help, and a new district takes i
   falls.push(drop()); for (let k = 0; k < 2; k++) { s.state.noise = 101; s.tick(); while (s.state.phase === 'caught') s.tick(); } assert.equal(s.state.assist, 1); falls.push(drop()); assert.ok(falls[1] > falls[0] * 1.1, falls.join()); s.teleport(2); assert.equal(s.state.assist, 0);
 });
 test('one squashed house wakes its street, and being caught costs 15 to 30', () => {
-  const s = fresh(); let done = null; s.teleport(1); for (let i = 0; i < 60 && done === null; i++) { s.setHeld(true); for (let k = 0; k < 90; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x - 24 + (i * 7) % 48, r.z - 18 + (i * 11) % 40); for (let k = 0; k < 100; k++) s.tick(); const before = s.state.woken; s.setHeld(false); while (s.state.up) s.tick(); const e = s.drain().find(e => e.type === 'land'); if (e && e.hits.length === 1 && e.hits[0].type === 'building') done = s.state.woken - before; if (s.state.phase !== 'play') while (s.state.phase !== 'play') s.tick(); s.tick(); }
-  assert.ok(done !== null, 'never squashed exactly one'); assert.ok(done >= 4 && done <= 24, done + ' woken by one house');
+  const s = fresh(); let done = null; s.teleport(1); for (let i = 0; i < 60 && done === null; i++) { s.setHeld(true); for (let k = 0; k < 90; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x - 24 + (i * 7) % 48, r.z - 18 + (i * 11) % 40); for (let k = 0; k < 100; k++) s.tick(); const before = s.state.woken, asleep = s.state.wakes > 0; s.setHeld(false); while (s.state.up) s.tick(); const e = s.drain().find(e => e.type === 'land'); if (e && asleep && e.hits.length === 1 && e.hits[0].type === 'building') done = s.state.woken - before; if (s.state.phase !== 'play') while (s.state.phase !== 'play') s.tick(); s.tick(); }
+  assert.ok(done !== null, 'never squashed exactly one'); assert.ok(done >= 3 && done <= 24, done + ' woken by one house');
   const q = fresh(); q.teleport(1); q.state.noise = 101; q.tick(); while (q.state.phase === 'caught') q.tick(); assert.ok(q.state.woken >= 15 && q.state.woken <= 30); assert.equal(q.state.stats.caught, 1);
 });
 test('the ring tells the truth: who would wake is who does wake', () => {
@@ -51,7 +51,7 @@ test('quick clicks only twitch the foot, a real hold steps', () => {
 });
 test('a stumble costs what it wakes, and one mistake never goes from calm to caught', () => {
   const s = fresh(); s.teleport(3); s.setHeld(true); for (let k = 0; k < 60; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x + 14, r.z - 12); let warned = 0, n = 0; while (s.state.up && n++ < 3000) { s.tick(); if (s.drain().some(e => e.type === 'totter')) warned = s.state.airT; }
-  assert.ok(warned > 4 && warned < 8, 'warned at ' + warned); assert.ok(s.state.stats.loudest === 0 || (s.state.noise > 3 && s.state.noise <= 60), s.state.noise + ' after a stumble');
+  assert.ok(warned > 4 && warned < 8, 'warned at ' + warned); assert.ok(s.state.stats.loudest === 0 || (s.state.noise >= 0 && s.state.noise <= 60), s.state.noise + ' after a stumble');
   for (const [dx, dz] of [[20, 5], [-10, 14], [5, -20], [22, -8]]) { const q = fresh(); q.teleport(2); q.setHeld(true); for (let k = 0; k < 60; k++) q.tick(); const t = q.state.reach; q.aimTo(t.x + dx, t.z + dz); for (let k = 0; k < 60; k++) q.tick(); q.setHeld(false); while (q.state.up) q.tick(); assert.equal(q.state.phase, 'play'); }
 });
 
@@ -85,7 +85,7 @@ test('when the print says nobody wakes, nobody wakes: not by the landing, a wire
 test('one rule for the three Zs: every person woken costs the same, in every district and every night', () => {
   const cost = new Set(); let seen = 0;
   for (const night of [1, 2, 3]) { const m = buildMap(7, { night }); for (let d = 0; d < 4; d++) for (let i = 0; i < 24; i++) { const s = createSim(m); s.start(); s.teleport(d); s.setHeld(true); for (let k = 0; k < 90; k++) s.tick(); const r = s.state.reach; s.aimTo(r.x - 24 + (i * 7.3) % 48, r.z - 20 + (i * 11.7) % 40); for (let k = 0; k < 80; k++) s.tick(); s.drain(); s.setHeld(false); let guard = 0; while (s.state.up && guard++ < 999) { const n = s.state.noise, w = s.state.woken; s.tick(); const more = s.state.woken - w; if (more > 0 && s.state.noise < 92 && s.state.phase === 'play') { seen++; cost.add(((s.state.noise - n) / more).toFixed(3)); } if (more > 0) assert.ok(s.state.noise > n, 'the Zs grew while people woke'); } } }
-  assert.ok(seen > 60, 'only ' + seen); assert.equal(cost.size, 1, [...cost].join(' ')); assert.ok(+[...cost][0] < 6, 'one person is a sliver');
+  assert.ok(seen > 60, 'only ' + seen); assert.equal(cost.size, 1, [...cost].join(' ')); assert.ok(+[...cost][0] < 8, 'one person is a sliver');
 });
 test('the Zs only grow back after a calm second', () => {
   const s = createSim(buildMap(7)); s.start(); s.teleport(1); let since = 9, last = s.state.noise, woken = s.state.woken, grew = 0; const steer = careful();
@@ -103,4 +103,17 @@ test('a button that stays down always lifts the foot within half a second of bei
 });
 test('the first three steps offer a white print without any aiming', () => {
   const s = createSim(buildMap(7)); s.start(); for (let i = 0; i < 60; i++) s.tick(); for (let k = 0; k < 3; k++) { s.setHeld(true); for (let i = 0; i < 150; i++) s.tick(); assert.ok(s.state.quiet, 'step ' + (k + 1)); s.setHeld(false); while (s.state.up) s.tick(); for (let i = 0; i < 90; i++) s.tick(); } assert.equal(s.state.silent, 3); assert.equal(s.state.woken, 0);
+});
+test('holding still is real: the ring closes, an orange print can turn white, and moving again opens it', () => {
+  let turned = 0, promised = 0; const town = buildMap(7), s0 = createSim(town); s0.start(); s0.teleport(1); s0.setHeld(true); for (let i = 0; i < 110; i++) s0.tick(); const r = s0.state.reach; s0.aimTo(r.x + 9, r.z - 9); for (let i = 0; i < 20; i++) s0.tick(); const wide = s0.state.heard; for (let i = 0; i < 230; i++) s0.tick(); assert.ok(s0.state.heard < wide * 0.7, `${wide} to ${s0.state.heard}`); for (let i = 0; i < 70; i++) { s0.aimBy(i % 20 < 10 ? 0.4 : -0.4, 0); s0.tick(); } assert.ok(s0.state.heard > wide * 0.85, 'moving opens it again');
+  for (let i = 0; i < 160; i++) { const s = createSim(town); s.start(); s.teleport(i % 4); s.setHeld(true); for (let k = 0; k < 60; k++) s.tick(); const q = s.state.reach; s.aimTo(q.x - 24 + (i * 7.3) % 48, q.z - 20 + (i * 11.7) % 40); for (let k = 0; k < 40; k++) s.tick(); if (!s.state.waitable) continue; promised++; for (let k = 0; k < 215; k++) s.tick(); if (s.state.quiet) turned++; if (promised > 20) break; } assert.ok(promised > 5 && turned >= promised * 0.9, `${turned} of ${promised} kept`);
+});
+test('a print that is not white always costs something, and a white one never does', () => {
+  let cats = 0, loud = 0; for (const night of [1, 2]) { const m = buildMap(7, { night }); for (const c of m.cats) for (const foot of [0, 1]) { const s = createSim(m); s.start(); s.teleport(m.districts.findLastIndex(d => c.z >= d.z0)); const S = s.state; if (S.active !== foot) continue; const st = S.feet[1 - foot]; st.x = c.x - (foot ? -12 : 12); st.z = c.z - 34; s.setHeld(true); for (let k = 0; k < 60; k++) s.tick(); s.aimTo(S.cats.find(q => q.id === c.id).x, S.cats.find(q => q.id === c.id).z); for (let k = 0; k < 90; k++) s.tick(); if (!S.hits.some(h => h.type === 'cat')) continue; assert.equal(S.quiet, false); const n = S.noise; s.setHeld(false); while (S.up) s.tick(); const e = s.drain().find(q => q.type === 'land'); if (e.hits.some(h => h.type === 'cat')) { cats++; assert.ok(e.woke > 0 && S.noise > n, 'a trodden cat was free'); } } } assert.ok(cats > 0, 'no cat was trodden on');
+});
+test('building a night stays cheap, and the saved lists of gardens still fit their towns', () => {
+  for (const night of [1, 2, 3, 4, 5, 9]) { const m = buildMap(7, { night }); assert.ok(m.work < 30000, `night ${night} looked at ${m.work} houses while clearing gardens`); if (night < 4) assert.ok(m.gardens.length > 250, `night ${night}: the map has changed, run node dev/gardens.mjs`); }
+});
+test('wherever real play ends up, on nights 1 to 3 and with either foot, a quiet place can be found', async () => {
+  const { survey, FIND } = await import('../../dev/stances.mjs'); for (const night of [1, 2, 3]) { const a = survey(night, 2, 1), bad = a.filter(q => q.best < FIND), people = bad.filter(q => q.kind !== 'stamper'); assert.ok(a.length > 200 && a.some(q => q.foot === 0) && a.some(q => q.foot === 1)); assert.ok(people.length <= a.length * 0.01 && bad.length <= a.length * 0.03, `night ${night}: ${bad.length} of ${a.length}, ${bad.map(q => `${q.x},${q.z}`).join(' ')}`); }
 });

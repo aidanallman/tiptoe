@@ -3,7 +3,7 @@
 // Beyond the contract: boats [{id,x,z,yaw,len,w}], bridges [{id,x,z,yaw,len,w,main}] (also listed in props), rails [{path,w}],
 // route [{pad,foot,x,z,alts:[{pad,x,z}]}], people (total), sneezeZ, clock.building (index into buildings), wires[].kind 'power' | 'washing',
 // home {x,z,w,d,h,doorX,doorZ,doorW,doorH}: the cottage as big as a mountain. Pads also carry x,z,w,l,yaw. Pad type 'step' is the doorstep.
-import { sole, clampReach, plainRing } from '../core/foot.js';
+import { GARDENS, townKey } from './gardens.js'; import { sole, clampReach, plainRing, STEADY } from '../core/foot.js';
 import { rng, inPoly, rectPoly, pathLength, alongPath, clamp, rectsOverlap } from './geom.js';
 import { districtsFor, planFor } from './route.js';
 
@@ -11,11 +11,11 @@ const X0 = -264, X1 = 264, Z0 = -280, Z1 = 1420, W = X1 - X0, H = Z1 - Z0;
 const FREE = 0, STREET = 1, PAD = 2, WATER = 3, BUILT = 4;
 const NEAR = 74;                      // inside this the houses are toy-town small, outside they are bigger blocks
 
-export function buildMap(seed = 7, { night = 1, plan = planFor(night) } = {}) {
+export function buildMap(seed = 7, { night = 1, plan = planFor(night), sweep = null } = {}) {
   const DISTRICTS = districtsFor(plan); seed += (plan.deal || 0) * 100;
   let R = rng(seed); const local = (i, j = 0) => { R = rng((seed * 7919 + i * 104729 + j * 1299709) >>> 0); }, grid = new Uint8Array(W * H);
   const length = DISTRICTS[DISTRICTS.length - 1].z1;
-  const map = { seed, night, weather: plan.weather, mirror: false, hard: plan.hard || 0, puddles: [], gardens: [], length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };
+  const map = { seed, night, weather: plan.weather, mirror: false, hard: plan.hard || 0, puddles: [], gardens: [], work: 0, length, spawn: [{ x: 11, z: 22 }, { x: -11, z: 6 }], districts: [], streets: [], pads: [], water: [], buildings: [], lamps: [], trees: [], props: [], trams: [], rails: [], cats: [], dogs: [], wires: [], boats: [], bridges: [], route: [], clock: null, home: { x: 0, z: length + 95, w: 210, d: 110, h: 190, doorX: 0, doorZ: length + 40, doorW: 62, doorH: 138 }, sneezeZ: 0 };
 
   const cellAt = (x, z) => { const i = Math.floor(x - X0), j = Math.floor(z - Z0); return i < 0 || j < 0 || i >= W || j >= H ? 255 : grid[j * W + i]; };
   const each = (x0, z0, x1, z1, fn) => { for (let j = Math.max(0, Math.floor(z0 - Z0)); j <= Math.min(H - 1, Math.floor(z1 - Z0)); j++) for (let i = Math.max(0, Math.floor(x0 - X0)); i <= Math.min(W - 1, Math.floor(x1 - X0)); i++) fn(i + X0 + 0.5, j + Z0 + 0.5, j * W + i); };
@@ -154,12 +154,16 @@ export function buildMap(seed = 7, { night = 1, plan = planFor(night) } = {}) {
 
   // 5b. A quiet way on, always. From every place on the walk at least one of the next landings has no bed inside the ring of a plain let-go.
   // Where the houses stand too close, a few of them give way to a garden.
-  { const ROOM = { oldtown: 5, canals: 2.6, tramtown: 3.3, hills: 2.6, home: 2.6 }, FIXED = new Set(['clock', 'church', 'tower', 'factory', 'barn']), gone = new Set(), rows = new Map(); map.buildings.forEach(b => { const k = Math.floor(b.z / 20); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(b); });
-    const beds = (x, z, yaw, far) => { const out = [], n = Math.sin(yaw), c = Math.cos(yaw), k0 = Math.floor(z / 20); for (let k = k0 - 2; k <= k0 + 2; k++) for (const b of rows.get(k) || []) { if (gone.has(b.id) || !b.people) continue; const dx = b.x - x, dz = b.z - z, u = clamp(dx * n + dz * c, -10.5, 10.5); if (Math.hypot(dx - n * u, dz - c * u) - 6.5 - Math.min(b.w, b.d) / 2 < far) out.push(b); } return out; };
+  { const saved = GARDENS[townKey(map.buildings)], SOFTER = sweep || saved ? Math.sqrt(1 - STEADY) + 0.04 : 0.95, ROOM = { oldtown: 5, canals: 2.6, tramtown: 3.3, hills: 2.6, home: 2.6 }, FIXED = new Set(['clock', 'church', 'tower', 'factory', 'barn']), gone = new Set(), rows = new Map(); map.buildings.forEach(b => { const k = Math.floor(b.z / 20); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(b); });
+    const beds = (x, z, yaw, far) => { const out = [], n = Math.sin(yaw), c = Math.cos(yaw), k0 = Math.floor(z / 20); for (let k = k0 - 2; k <= k0 + 2; k++) for (const b of rows.get(k) || []) { map.work++; if (gone.has(b.id) || !b.people) continue; const dx = b.x - x, dz = b.z - z, u = clamp(dx * n + dz * c, -10.5, 10.5); if (Math.hypot(dx - n * u, dz - c * u) - 6.5 - Math.min(b.w, b.d) / 2 < far) out.push(b); } return out; };
     map.route.slice(0, -1).forEach((r, i) => { const nx = map.route[i + 1]; for (const st of [r, ...r.alts]) {
       let best = null; for (const t of [nx, ...nx.alts]) { const pad = map.pads.find(p => p.id === t.pad); if (pad.type === 'step') { best = null; break; } const c = clampReach(st, nx.foot, t.x, t.z), yaw = clamp((t.x - st.x) * 0.006, -0.22, 0.22); if (Math.hypot(c.x - t.x, c.z - t.z) > 2) continue;
-        const list = beds(t.x, t.z, yaw, Math.max(plainRing(pad.type, districtAt(t.z)), plainRing(pad.type, districtAt(st.z))) * (1 + map.hard) + ROOM[districtAt(t.z)]), cost = list.length + list.filter(b => FIXED.has(b.kind)).length * 100; if (!best || cost < best.cost) best = { cost, list }; }
+        const list = beds(t.x, t.z, yaw, Math.max(plainRing(pad.type, districtAt(t.z)), plainRing(pad.type, districtAt(st.z))) * (1 + map.hard) * SOFTER + ROOM[districtAt(t.z)]), cost = list.length + list.filter(b => FIXED.has(b.kind)).length * 100; if (!best || cost < best.cost) best = { cost, list }; }
       if (best) for (const b of best.list) if (!FIXED.has(b.kind)) { gone.add(b.id); map.gardens.push([b.x, b.z]); } else b.people = 0; } });
+    // 5c. And off the walk too. From every place a foot can stand there must be a landing that costs nothing to somebody who waits a moment. Finding out which houses
+    // stand in the way takes seconds, so dev/gardens.mjs does it ahead of time and writes the answer down. A town the list was not made for keeps the walk only.
+    { const list = sweep ? sweep({ map, beds, gone, FIXED, districtAt, length }) : saved || ''; let id = 0; if (sweep) return list;
+      for (const step of list.split(' ')) { if (!step) continue; id += parseInt(step, 36); const b = map.buildings[id]; if (FIXED.has(b.kind)) b.people = 0; else if (!gone.has(id)) { gone.add(id); map.gardens.push([b.x, b.z]); } } }
     if (gone.size) { const clock = map.clock && map.buildings[map.clock.building]; map.buildings = map.buildings.filter(b => !gone.has(b.id)); map.buildings.forEach((b, i) => { b.id = i; }); if (clock) map.clock.building = clock.id; }
     local(7); for (const [x, z] of map.gardens) { if (R() < 0.45 || map.pads.some(p => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && inPoly(p.poly, x, z))) continue; const q = R.range(1, 1.6); map.trees.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +q.toFixed(2), h: +(q * R.range(1.7, 2.3)).toFixed(2) }); }
   }
