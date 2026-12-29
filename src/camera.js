@@ -17,7 +17,22 @@ class Spring3 { constructor() { this.v = new THREE.Vector3(); this.p = new THREE
 const REACT = 0.55, calmEyes = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function createRig(camera, map) {
   const pos = new Spring3(), look = new Spring3(), want = new THREE.Vector3(), wantL = new THREE.Vector3(), pose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 45 };
-  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0, wob = 0, proud = 0; const beatAt = { x: 0, z: 0 };
+  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0, wob = 0, proud = 0; const beatAt = { x: 0, z: 0 }, fix = { tilt: 0, turn: 0, wide: 0 };
+  // Whatever the step, the whole print and the whole head stay in the picture. Tilts first, turns if it must, and only then opens the lens a little.
+  const HAIR = 123, TOP = 0.03, LOW = 0.075, SIDE = 0.86, DEG = Math.PI / 180;
+  function keepIn(s, p, l, f, dt) {
+    let tilt = 0, turn = 0, wide = 0; const on = s.phase === 'play' && overW < 0.5;
+    if (on) {
+      const dx = l.x - p.x, dz = l.z - p.z, flat = Math.hypot(dx, dz) || 1, ux = dx / flat, uz = dz / flat, now = Math.atan2(l.y - p.y, flat), ahead = (x, z) => Math.max(8, (x - p.x) * ux + (z - p.z) * uz), across = (x, z) => (x - p.x) * -uz + (z - p.z) * ux;
+      const D = s.drop, c = Math.cos(D.yaw), n = Math.sin(D.yaw), a = s.feet[s.active], b = s.feet[1 - s.active]; let low = 9, left = 9, right = -9;
+      for (const [u, v] of [[-8, 16.5], [8, 16.5], [-8, -16.5], [8, -16.5]]) { const x = D.x + u * c + v * n, z = D.z - u * n + v * c, h = ahead(x, z); low = Math.min(low, Math.atan2(-p.y, h)); const e = across(x, z) / Math.hypot(h, p.y); left = Math.min(left, e); right = Math.max(right, e); }
+      const hair = Math.atan2(HAIR - p.y, ahead(a.x * 0.35 + b.x * 0.65, a.z * 0.3 + b.z * 0.7 + 4)); let half = Math.tan(f * DEG / 2), lo = 0, hi = 0;
+      for (let i = 0; i < 24; i++) { lo = hair - Math.atan((1 - 2 * TOP) * half); hi = low + Math.atan((1 - 2 * LOW) * half); if (lo <= hi || wide >= 11) break; wide += 0.5; half = Math.tan((f + wide) * DEG / 2); }
+      const go = lo > hi ? hi : clamp(now, lo, hi); tilt = go - now; const room = half * aspect * SIDE; if (right > room) turn = Math.atan(right) - Math.atan(room); else if (left < -room) turn = Math.atan(left) + Math.atan(room);
+    }
+    const k = 1 - Math.exp(-(on ? 7 : 2.5) * dt); fix.tilt += (tilt - fix.tilt) * k; fix.turn += (turn - fix.turn) * k; fix.wide += (wide - fix.wide) * k;
+  }
+  function apply(p, l) { const dx = l.x - p.x, dz = l.z - p.z, flat = Math.hypot(dx, dz) || 1, t = Math.atan2(l.y - p.y, flat) + fix.tilt, c = Math.cos(fix.turn), n = Math.sin(fix.turn); l.set(p.x + dx * c - dz * n, p.y + Math.tan(t) * flat, p.z + dx * n + dz * c); }
   const rig = {
     shots: SHOTS, get beat() { return beat; },
     get hold() { return hold; }, get azimuth() { return az; },
@@ -49,11 +64,11 @@ export function createRig(camera, map) {
         want.set(fx * 0.6 + side + sx * d + Math.sin(t * 0.37) * 0.8, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
         if (glide > 0) w = lerp(w, 1.5, clamp(glide - 0.9, 0, 1));
       }
-      if (first) { pos.set(want); look.set(wantL); fov = shot.fov; first = false; }
+      if (first) { pos.set(want); look.set(wantL); fov = shot.fov; first = false; fix.tilt = fix.turn = fix.wide = 0; }
       pos.go(want, w, dt); look.go(wantL, w * 1.12, dt); fov += ((s.phase === 'title' ? 52 : shot.fov) - fov) * (1 - Math.exp(-3 * dt));
       for (const e of events) if (e.type === 'land') kickV -= 5 + e.loud * 60; else if (e.type === 'sneeze') kickV += 60;
       kickV += (-105 * kick - 12 * kickV) * dt; kick += kickV * dt;                 // one small weighty nod, then still
-      pose.pos.copy(pos.p); pose.pos.y += kick; pose.look.copy(look.p); pose.look.y += kick * 0.75; pose.fov = fov;
+      keepIn(s, pos.p, look.p, fov, dt); pose.pos.copy(pos.p); pose.look.copy(look.p); apply(pose.pos, pose.look); pose.pos.y += kick; pose.look.y += kick * 0.75; pose.fov = fov + fix.wide;
       overW += clamp(overTo - overW, -overRate * dt, overRate * dt); if (overW <= 0 && overTo === 0) over = null;
       if (over) { const o = { pos: pose.pos.clone(), look: pose.look.clone(), fov: pose.fov }; over(dt, s, o); const k = smooth(overW); pose.pos.lerp(o.pos, k); pose.look.lerp(o.look, k); pose.fov = lerp(pose.fov, o.fov, k); }
       // Losing his balance: the whole picture starts to sway with him, long before he goes over.
