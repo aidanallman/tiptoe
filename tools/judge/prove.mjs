@@ -21,6 +21,7 @@ if (part) {
   }
 }
 
+const commit = (() => { try { return fs.readFileSync(path.join(os.homedir(), '.tiptoe-build', 'round1-commit.txt'), 'utf8').trim(); } catch { return 'unknown'; } })();
 const phone = read('phone')?.rows, desktop = read('desktop')?.rows, real = read('realtime')?.rows;
 const bots = [...(phone || []), ...(desktop || [])], claims = [], missing = [];
 for (const [p, list] of Object.entries(PARTS)) { const have = (p === 'phone' ? phone : p === 'desktop' ? desktop : real) || []; for (const n of list) if (!have.some(r => r.bot === n)) missing.push(`${p} ${n}`); }
@@ -45,7 +46,7 @@ if (real?.length === 2) {
 
 const row = r => `| ${r.bot} | ${r.device} | ${r.trusted} | ${r.steps} | ${r.moved} | ${r.phase} | ${r.caught} | ${r.woken} | ${r.home ? 'yes' : 'no'} |`;
 const md = ['# Judge rig proof', '',
-  `Measured by \`tools/judge/prove.mjs\` on ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Machine load at write time: ${os.loadavg()[0].toFixed(0)}.`, '',
+  `Measured by \`tools/judge/prove.mjs\` on ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Build played: the frozen copy of commit ${commit} (`node tools/judge/freeze.mjs` refreshes it). Machine load at write time: ${os.loadavg()[0].toFixed(0)}.`, '',
   '| bot | device | trusted events seen by page | steps | ground covered | final phase | times caught | people woken | reached home |', '|---|---|---|---|---|---|---|---|---|', ...bots.map(row), '',
   'Ground covered is how far the leading foot got past its starting point, in world units.', '',
   ...(clock ? ['## Stepped clock against real clock (desktop, 5 careful steps each)', '', '| clock | landings | mean fall, release to touchdown (game s) | mean loudness 0 to 1 | mean touchdown speed |', '|---|---|---|---|---|',
