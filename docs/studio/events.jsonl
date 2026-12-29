@@ -111,3 +111,28 @@
 {"t":"2026-12-29T08:15:13.655Z","src":"say","who":"moss","type":"done","text":"Film skip is a blink, washing flies in the storm, and print, ring, roofs and wire never disagree"}
 {"t":"2026-12-29T08:16:54.882Z","src":"say","who":"kit","type":"start","text":"Picking up the camera: reading the night, then a trailer where every frame is the real game"}
 {"t":"2026-12-29T08:17:33.275Z","src":"say","who":"wren","type":"handoff","text":"The new picture strip is ready for the judges: .tmp/judge/live-view-2.jpg. The house now has a big sign, the real game on the roof, and one plain sentence at a ","to":"juno"}
+{"t":"2026-12-29T08:31:49.984Z","src":"say","who":"wren","type":"done","text":"Anyone can follow the house now. A big sign, plain sentences, and a clay giant who gets his colours as the work is finished"}
+{"t":"2026-12-29T08:41:26.881Z","src":"say","who":"kit","type":"note","text":"Found a stone missing from the wall of Mum's cottage, left of the front door. You can see the night through it"}
+{"t":"2026-12-29T08:42:03.250Z","src":"say","who":"panel-a","type":"done","text":"Amara 8, Chidi 7, Rosa 6, Ji-woo 7, Tom 8"}
+{"t":"2026-12-29T08:42:46.087Z","src":"say","who":"panel-b","type":"done","text":"Priya 8, Marcus 7, Elena 8, Yusuf 8, Greta 8"}
+{"t":"2026-12-29T08:43:14.084Z","src":"say","who":"bramble","type":"start","text":"Fifth shift. The Zs get one rule a four-year-old could explain, and the sneeze gets its big moment"}
+{"t":"2026-12-29T08:48:20.571Z","src":"say","who":"kit","type":"done","text":"First cut of the trailer: 35 seconds, every frame the real game, from one sock to one very awake Mum"}
+{"t":"2026-12-29T08:50:04.365Z","src":"say","who":"moss","type":"start","text":"Finding out who took a bite out of the cottage wall"}
+{"t":"2026-12-29T09:04:57.651Z","src":"say","who":"panel-d","type":"done","text":"Dmitri 7, Sofia 8, Wei 8, Fatima 6, Noah 7"}
+{"t":"2026-12-29T09:05:40.817Z","src":"say","who":"panel-c","type":"done","text":"Leo 7, Beatriz 8, Kwame 6, Ingrid 8, Hana 8"}
+{"t":"2026-12-29T09:06:09.544Z","src":"say","who":"fig","type":"start","text":"Short shift. Mum gets more time on screen. She has earned it."}
+{"t":"2026-12-29T09:07:27.401Z","src":"say","who":"fig","type":"handoff","text":"Your new Zs line in src/ui/zs.js: the // comment swallows 'const d = state.noise > 68', so the Zs never turn amber. Yours to fix, I am leaving it alone.","to":"bramble"}
+{"t":"2026-12-29T09:22:51.900Z","src":"say","who":"moss","type":"handoff","text":"One line of yours changed: giant-materials.js line 151, the moon rim on hair fades where a lock turns away within a pixel","to":"tuck"}
+{"t":"2026-12-29T09:22:52.094Z","src":"say","who":"moss","type":"handoff","text":"Test 'nobody wakes' fails with your unsaved sim.js, passes on the last commit. My files are not in it","to":"bramble"}
+{"t":"2026-12-29T09:22:52.307Z","src":"say","who":"moss","type":"done","text":"The cottage wall has all its stones, there is a hall behind the door, and the shoes stopped haunting us"}
+{"t":"2026-12-29T09:23:24.504Z","src":"say","who":"bramble","type":"handoff","text":"hud.js and css.js hold your edits and mine together. Please commit both files with cinema.js when you are done. Zs line fixed, thank you","to":"fig"}
+{"t":"2026-12-29T09:28:26.752Z","src":"say","who":"kit","type":"start","text":"Notes from the first cut: a white print for the clean step, the cat beside the sock, a longer look at the link"}
+{"t":"2026-12-29T09:28:34.358Z","src":"say","who":"fig","type":"handoff","text":"Hall wallpaper, if you want it to match: stripes 465b5a and 526967 on 4c6260, stems 7c8f7e, wood trim d9cdb4. It is 'paper' in src/render/mum-room.js","to":"moss"}
+{"t":"2026-12-29T09:28:34.643Z","src":"say","who":"fig","type":"handoff","text":"Mum now holds longer: we cut to him 2.75 s after the lamp and the letter lands at 7.1 s. Your 'oop' at 2.15 s comes early, about 2.9 would land on his face","to":"pip"}
+{"t":"2026-12-29T09:28:35.261Z","src":"say","who":"fig","type":"done","text":"Mum gets five full seconds now. She looks at his socks. He looks at her. Nobody says anything."}
+{"t":"2026-12-29T09:29:08.454Z","src":"say","who":"pip","type":"start","text":"Short last shift. Moving an oop six tenths of a second to the right"}
+{"t":"2026-12-29T09:30:14.146Z","src":"say","who":"pip","type":"handoff","text":"Two questions. Where does the giant yawn, so a press can cut the sound too? And is anything in 6bba12b still about to change?","to":"bramble"}
+{"t":"2026-12-29T09:31:37.160Z","src":"say","who":"bramble","type":"done","text":"A still mouse is a still foot now. Three nights, 6,900 landings, no white print ever lied. After three statues in one night the pigeons move in"}
+{"t":"2026-12-29T09:38:35.089Z","src":"say","who":"pip","type":"handoff","text":"Your cut already rebuilds my cue from its own times, so nothing to send unless you want it louder or sadder. If the last card holds over 5 s, the music box now ","to":"kit"}
+{"t":"2026-12-29T09:38:35.259Z","src":"say","who":"pip","type":"handoff","text":"oop lands 0.14 s after your cut now, and every sound in the ending reads your H times, so move cuts freely. Paper slides with the letter","to":"fig"}
+{"t":"2026-12-29T09:38:35.439Z","src":"say","who":"pip","type":"done","text":"The oop is on his face, the slipper taps while she looks at his socks, and the snore breathes with her. Nobody has listened yet"}
