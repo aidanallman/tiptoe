@@ -16,7 +16,7 @@ export function careful({ feather = false, react = 0.25, look = 0.7 } = {}) {
     if (s.sneeze > 0) { sim.setHeld(true); return; }
     if (!s.up) { rest += dt; goal = null; wait = 0; tap = 0; sim.setHeld(rest > react && rest % 1 < 0.9); return; }
     rest = 0;
-    if (!goal) { let best = -1e9; for (const p of sim.map.pads) { if (p.z < st.z + 9 || p.z > st.z + 60) continue; const c = clampReach(st, s.active, p.x, p.z), off = Math.hypot(c.x - p.x, c.z - p.z); if (off > 4) continue; const v = -Math.abs(p.z - st.z - 36) - off * 4 + (p.main ? 25 : 0); if (v > best) { best = v; goal = c; } } goal ||= sim.defaultSpot(); }
+    if (!goal) { let best = -1e9; for (const q of sim.map.pads) { const w = sim.map.route.find(r => r.pad === q.id), p = w ? { ...q, x: w.x, z: w.z } : q; if (p.z < st.z + 9 || p.z > st.z + 60) continue; const c = clampReach(st, s.active, p.x, p.z), off = Math.hypot(c.x - p.x, c.z - p.z); if (off > 4) continue; const v = -Math.abs(p.z - st.z - 36) - off * 4 + (p.main ? 25 : 0); if (v > best) { best = v; goal = c; } } goal ||= sim.defaultSpot(); }
     sim.aimTo(goal.x, goal.z); wait += dt;
     if (s.falling) { if (feather) { if (f.y < 5 && -f.vy > 14 && tap <= 0) tap = 0.075; tap -= dt; sim.setHeld(tap > 0); } return; }
     if (tap > 0) { tap -= dt; sim.setHeld(tap > 0); return; }

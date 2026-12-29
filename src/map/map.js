@@ -1,5 +1,5 @@
 // buildMap(seed): the whole sleeping city as plain data. Pure and deterministic.
-import { rng, inPoly, rectPoly, pathLength, alongPath, clamp } from './geom.js';
+import { rng, inPoly, rectPoly, pathLength, alongPath, clamp, rectsOverlap } from './geom.js';
 import { DISTRICTS } from './route.js';
 
 const X0 = -264, X1 = 264, Z0 = -280, Z1 = 1420, W = X1 - X0, H = Z1 - Z0;
@@ -39,6 +39,7 @@ export function buildMap(seed = 7) {
   const PEOPLE = { house: [1, 4], terrace: [2, 5], shop: [1, 3], tower: [8, 22], church: [0, 1], clock: [1, 1], factory: [0, 2], barn: [0, 1] };
   function build(kind, x, z, w, d, h, yaw, force) {
     if (!force && !fits(x, z, w, d, yaw)) return null;
+    if (force && map.pads.some(p => rectsOverlap(x, z, w / 2 + 0.5, d / 2 + 0.5, yaw, p.x, p.z, p.w / 2, p.l / 2, p.yaw))) throw new Error('landmark on a pad: ' + kind + ' ' + x + ',' + z);
     const p = PEOPLE[kind], far = Math.abs(x) > NEAR || z < -20 || z > length + 20;
     const b = { id: map.buildings.length, x: +x.toFixed(2), z: +z.toFixed(2), w: +w.toFixed(2), d: +d.toFixed(2), h: +h.toFixed(2), yaw: +yaw.toFixed(4), kind, people: Math.round(R.range(p[0], p[1]) * (far ? 1.6 : 1)), hue: +R().toFixed(3) };
     if (far) b.far = true;
@@ -59,7 +60,7 @@ export function buildMap(seed = 7) {
       const z = lz + D.z0, id = D.id + n, pad = { id, type, poly: rectPoly(x, z, w, l, yaw), x, z, w, l, yaw, district: D.id, main: role === 'at' };
       map.pads.push(pad);
       if (type !== 'water') stampPoly(pad.poly, PAD, true, 0.6);
-      if (role === 'at') { map.route.push({ pad: id, foot, x, z }); foot = 1 - foot; }
+      if (role === 'at') { map.route.push({ pad: id, foot, x: x + (ex.at?.[0] || 0), z: z + (ex.at?.[1] || 0) }); foot = 1 - foot; }
       if (ex.cat) map.cats.push({ id: 'cat' + map.cats.length, x: x + ex.cat[0], z: z + ex.cat[1] });
       if (ex.dog) map.dogs.push({ id: 'dog' + map.dogs.length, x: x + ex.dog[0], z: z + ex.dog[1] });
       if (type === 'carpark') for (let r = 0; r < 2; r++) for (let k = 0; k < Math.floor(l / 4.2); k++) if (R() < 0.8) map.props.push({ kind: 'car', x: +(x + (r ? 1 : -1) * (w / 2 - 2.4)).toFixed(2), z: +(z - l / 2 + 2.6 + k * 4.2).toFixed(2), yaw: 1.5708, hue: +R().toFixed(2) });
@@ -147,7 +148,7 @@ export function buildMap(seed = 7) {
     if (s.w < 3) continue; const L = pathLength(s.pts); let k = 0;
     for (let d = 6; d < L; d += 21) { const p = alongPath(s.pts, d), side = k++ % 2 ? 1 : -1, x = p.x + Math.cos(p.yaw) * side * (s.w / 2 + 0.1), z = p.z - Math.sin(p.yaw) * side * (s.w / 2 + 0.1), c = cellAt(x, z); if (c !== WATER && c !== BUILT && c !== 255 && !inAnyPad(x, z)) map.lamps.push({ x: +x.toFixed(2), z: +z.toFixed(2), h: 4.2 }); }
   }
-  function inAnyPad(x, z, m = 0) { return map.pads.some(p => Math.abs(p.x - x) < 45 && Math.abs(p.z - z) < 45 && inPoly(p.poly, x, z)); }
+  function inAnyPad(x, z, m = 0) { return map.pads.some(p => Math.abs(p.x - x) < 48 && Math.abs(p.z - z) < 48 && inPoly(p.poly, x, z)); }
   for (const p of map.pads) {
     const q = p.poly, soft = ['park', 'grass', 'field'].includes(p.type);
     if (p.type === 'water') continue;

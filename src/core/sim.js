@@ -10,11 +10,11 @@ export const TUNE = {
   silentV: 17, spanV: 90,                  // touchdown speed: below silentV is silent
   magnet: 2.5,
   wobbleFrom: 3.0, wobbleTo: 7.5, sway: 7,
-  quietDelay: 0.7, quiet: 3.6, silentTreat: 5, softTreat: 11,
+  quietDelay: 0.7, quiet: 3.2, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
   caughtTime: 2.5, caughtCap: 40,
   hitStop: 0.055, hitStopLoud: 0.09,
-  assist: { oldtown: 13, canals: 9, tramtown: 7, hills: 7, home: 60 },
+  assist: { oldtown: 9, canals: 5, tramtown: 4, hills: 4, home: 12 },
 };
 const SOFT = new Set(['park', 'grass', 'hay', 'mattress', 'field']);
 const POOF = new Set(['hay', 'mattress']);
@@ -65,7 +65,7 @@ export function createSim(map, opts = {}) {
   function restart() { toTitle(); start(); }
 
   function surfaceAt(x, z) {
-    let wet = false; for (const p of map.pads) { if (Math.abs(p.x - x) > 40 || Math.abs(p.z - z) > 40 || !inPoly(p.poly, x, z)) continue; if (p.type === 'water') wet = true; else return p.type; }
+    let wet = false; for (const p of map.pads) { if (Math.abs(p.x - x) > 48 || Math.abs(p.z - z) > 48 || !inPoly(p.poly, x, z)) continue; if (p.type === 'water') wet = true; else return p.type; }
     if (wet) return 'water'; for (const w of map.water) if (inPoly(w.poly, x, z)) return 'water'; return 'street';
   }
   const yawFor = (foot, x) => clamp((x - state.feet[1 - foot].x) * 0.006, -0.22, 0.22);
@@ -142,7 +142,7 @@ export function createSim(map, opts = {}) {
       else if (h.type === 'cat') { const c = cats.find(q => q.id === h.id); c.mode = 'bolt'; c.t = 0; c.dir = Math.sign(c.x - f.x) || 1; thump += 26; emit('cat', { id: c.id, x: c.x, z: c.z }); }
       else if (h.type === 'tram') { const t = trams.find(q => q.id === h.id); thump += 11; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
     }
-    if (blds) { n += Math.min(38, 9 + blds * 4.2) * force; for (const h of hits) if (h.type === 'building' && !wokeSet.has(h.id)) { wokeSet.add(h.id); state.woken += map.buildings[h.id].people; } }
+    if (blds) { n += Math.min(46, 14 + blds * 5) * force; for (const h of hits) if (h.type === 'building' && !wokeSet.has(h.id)) { wokeSet.add(h.id); state.woken += map.buildings[h.id].people; } }
     n += thump; loud = clamp(Math.max(loud, n / 48), 0, 1);
     const silent = n < 0.6;
     if (surface === 'water') { emit('splash', { x: f.x, z: f.z, loud }); f.wet = 2; }
