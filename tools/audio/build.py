@@ -7,7 +7,7 @@ from dsp import *
 import instruments as I, voices as Vx, effects as E, tune
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-TMP = os.path.join(ROOT, '.tmp', 'audio'); OUT = os.path.join(ROOT, 'assets', 'audio')
+TMP = os.path.join(subprocess.run(['sh', os.path.join(ROOT, 'tools', 'workdir.sh')], capture_output=True, text=True).stdout.strip(), 'audio'); OUT = os.path.join(ROOT, 'assets', 'audio')
 
 # name: (loudness target, function, args list, loop?, file)
 INST = {  # midi roots; the game shifts each note by at most a few semitones
@@ -64,7 +64,7 @@ def main():
     sizes = {}
     for f in tr:
         w = os.path.join(TMP, 'bank_%s.wav' % f); write(w, np.concatenate(tr[f])); o = os.path.join(OUT, 'tiptoe-%s.mp3' % f)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '96k', '-joint_stereo', '0', o], check=True); sizes[f] = os.path.getsize(o)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-map_metadata', '-1', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '96k', '-joint_stereo', '0', o], check=True); sizes[f] = os.path.getsize(o); os.remove(w)
     keys = {d: {'shift': k[0], 'mode': k[1], 'start': tune.START[d]} for d, k in tune.KEYS.items()}
     with open(os.path.join(ROOT, 'src', 'audio', 'bank.js'), 'w') as fh:
         fh.write('// Written by tools/audio/build.py. Edit the Python, then run it again.\n// SOUNDS: name -> [file, start s, length s, gain, loops?]. TUNE cells: [pickup, landing, bass, [inner voices]] as midi notes.\n')

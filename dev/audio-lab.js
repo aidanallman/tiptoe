@@ -5,7 +5,7 @@ import { createSim } from '../src/core/sim.js';
 import { careful, careless, noSteer } from '../tools/tests/players.mjs';
 import { rng } from '../src/map/geom.js';
 
-const map = buildMap(7), SR = 44100;
+const SR = 44100, towns = {}, town = n => (towns[n] ||= buildMap(7, { night: n })), map = town(1);
 export const camera = { matrixWorldInverse: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -60, -150, 1] }, projectionMatrix: { elements: [1.4] }, follow(z) { this.matrixWorldInverse.elements[14] = -(z + 150); } };
 export const brains = { tiptoe: () => careful({ feather: true }), normal: () => careful({}), stomp: () => careless(rng(4)), simple: () => noSteer(1) };
 export function fakeState(over = {}) {
@@ -21,9 +21,15 @@ export const EVENTS = {
   wire: [{ type: 'wire', id: 0, ...at }], alarm: [{ type: 'alarm', ...at }], splash: [{ type: 'splash', ...at, loud: 0.5 }], squelch: [{ type: 'squelch', foot: 0, ...at }], poof: [{ type: 'poof', ...at }], creak: [{ type: 'creak', ...at, loud: 0.4 }],
   clock: [{ type: 'clock', n: 1, of: 9, x: -27, z: 80 }], sneezeStart: [{ type: 'sneezeStart' }], sneezeHeld: [{ type: 'sneezeHeld' }], sneeze: [{ type: 'sneeze', ...at }], slip: [{ type: 'slip', foot: 0, ...at }], checkpoint: [{ type: 'land', foot: 0, ...at, surface: 'square', loud: 0, silent: true, hits: [] }, { type: 'checkpoint', district: 1, ...at }],
   'caught, statue': [{ type: 'caught', pose: 'statue', ...at }], 'caught, lighthouse': [{ type: 'caught', pose: 'lighthouse', ...at }], 'caught, tree': [{ type: 'caught', pose: 'tree', ...at }], 'caught, mountain': [{ type: 'caught', pose: 'mountain', ...at }], home: [{ type: 'home', ...at }], mum: [{ type: 'mum', ...at }],
+  twitch: [{ type: 'twitch', foot: 0, ...at }], totter: [{ type: 'totter', foot: 0, ...at }], ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(n => ['streak of ' + n, [{ type: 'land', foot: n & 1, ...at, surface: 'square', loud: 0.3, silent: false, unheard: true, woke: 0, streak: n, hits: [] }]])),
 };
+export const WEATHER = {
+  'snow, nothing': ['snow', []], 'snow, soft landing': ['snow', [{ type: 'land', foot: 0, ...at, surface: 'square', loud: 0.05, silent: true, unheard: true, streak: 1, hits: [] }]], 'snow, heavy landing': ['snow', [{ type: 'land', foot: 0, ...at, surface: 'square', loud: 0.7, silent: false, unheard: false, streak: 0, hits: [] }]], slide: ['snow', [{ type: 'slide', foot: 0, ...at }]], flump: ['snow', [{ type: 'flump', ids: [1, 2, 3], ...at }]],
+  'storm, nothing': ['storm', []], 'storm, landing': ['storm', [{ type: 'land', foot: 0, ...at, surface: 'square', loud: 0.3, silent: false, unheard: true, streak: 1, hits: [] }]], gustSoon: ['storm', [{ type: 'gustSoon', in: 1.6, dir: 1, dur: 2 }]], flash: ['storm', [{ type: 'flash', in: 1.9, dur: 3.2 }]], thunder: ['storm', [{ type: 'thunder', dur: 3.2 }]], 'puddle': ['storm', [{ type: 'splash', ...at, loud: 0.1, puddle: true }]],
+};
+const CALM = { kind: 'clear', wind: 0, gustIn: 0, gustDir: 0, gust: 0, flash: 0, rollIn: 0, rumble: 0 };
 async function offline(seconds, frame, opts = {}) {
-  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SR), SR), audio = createAudio({ audioContext: ctx }); await audio.unlock(); if (opts.cinema) audio.setCinema(opts.cinema);
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SR), SR), audio = createAudio({ audioContext: ctx, film: opts.film }); await audio.unlock(); if (opts.weather) await audio.engine.more('c'); if (opts.cinema) audio.setCinema(opts.cinema);
   let i = 0; const tick = () => { try { frame(audio, i++, ctx.currentTime); } catch (e) { if (!opts.err) { opts.err = 1; console.error('frame ' + i + ': ' + e.stack); } } const n = i / 60; if (n < seconds - 0.02) ctx.suspend(n).then(() => { tick(); ctx.resume(); }); };
   tick(); const b = await ctx.startRendering(); audio.dispose(); const n = b.length, out = new Int16Array(n * 2), L = b.getChannelData(0), R = b.getChannelData(1); let over = 0;
   for (let k = 0; k < n; k++) { if (Math.abs(L[k]) > 1 || Math.abs(R[k]) > 1) over++; out[k * 2] = Math.max(-1, Math.min(1, L[k])) * 32767; out[k * 2 + 1] = Math.max(-1, Math.min(1, R[k])) * 32767; }
@@ -31,16 +37,28 @@ async function offline(seconds, frame, opts = {}) {
 }
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 export async function printEvents(gap = 5, names = Object.keys(EVENTS), solo = false) {
-  const s = fakeState(), marks = []; let last = -1;
-  const r = await offline(names.length * gap, (a, i, t) => { const k = Math.floor(t / gap), nm = names[k], ev = k !== last ? (last = k, marks.push({ name: nm, t }), EVENTS[nm].map(e => ({ ...e }))) : []; s.t = t; if (solo) { a.engine.level('amb', 0, 0.01); } s.phase = /caught/.test(nm) && t - k * gap < 2.5 ? 'caught' : /home|mum/.test(nm) ? 'home' : 'play'; s.phaseT = t - k * gap + (nm === 'mum' ? 5 : 0); s.district = nm === 'checkpoint' ? 1 : 0; camera.follow(30); a.update(1 / 60, s, ev, camera); });
+  const s = fakeState(), marks = [], sky = names.every(n => WEATHER[n]); let last = -1;
+  const r = await offline(names.length * gap, (a, i, t) => { const k = Math.floor(t / gap), nm = names[k], list = sky ? WEATHER[nm][1] : EVENTS[nm], ev = k !== last ? (last = k, marks.push({ name: nm, t }), list.map(e => ({ ...e }))) : [], q = t - k * gap; s.weather = sky ? { ...CALM, kind: WEATHER[nm][0], gustDir: 1, gustIn: nm === 'gustSoon' ? Math.max(0, 1.6 - q) : 0, gust: nm === 'gustSoon' && q > 1.6 && q < 3.6 ? Math.sin((q - 1.6) / 2 * Math.PI) ** 2 : 0, rumble: nm === 'thunder' ? Math.min(1, q / 0.35, Math.max(0, 1 - (q - 3.2) / 0.6)) : 0 } : CALM; s.up = nm === 'totter'; s.airT = s.up ? 4 + q : 0; s.wobble = s.up ? Math.min(1, 0.3 + q * 0.15) : 0; s.woken = nm === 'mum' ? 60 : 0; s.t = t; if (solo) { a.engine.level('amb', 0, 0.01); } s.phase = /caught/.test(nm) && t - k * gap < 2.5 ? 'caught' : /home|mum/.test(nm) ? 'home' : 'play'; s.phaseT = t - k * gap + (nm === 'mum' ? 5 : 0); s.district = nm === 'checkpoint' ? 1 : 0; camera.follow(30); a.update(1 / 60, s, ev, camera); }, { weather: sky });
   return { wav: b64(r.pcm), over: r.over, marks };
 }
 export async function printRun(brain = 'normal', seconds = 60, district = null, opts = {}) {
-  const sim = createSim(map), B = brains[brain](), marks = []; let q = 0; const stem = opts.stem; sim.start(); if (district !== null) sim.teleport(district);
-  const r = await offline(seconds, (a, i, t) => { for (let k = 0; k < 2; k++) { if (q++ % 4 === 0) B(sim); sim.tick(); } const ev = sim.drain(); for (const e of ev) marks.push({ t: +t.toFixed(3), type: e.type, loud: e.loud, silent: e.silent, noise: +sim.state.noise.toFixed(1), d: sim.state.district }); camera.follow(sim.state.feet[0].z / 2 + sim.state.feet[1].z / 2); if (stem) for (const b of ['music', 'sfx', 'voice', 'amb']) if (b !== stem) a.engine.level(b, 0, 0.001); a.update(1 / 60, sim.state, ev, camera); }, opts);
+  const sim = createSim(town(opts.night || 1)), B = brains[brain](), marks = []; let q = 0; const stem = opts.stem; sim.start(); if (district !== null) sim.teleport(district);
+  const r = await offline(seconds, (a, i, t) => { for (let k = 0; k < 2; k++) { if (q++ % 4 === 0) B(sim); sim.tick(); } const ev = sim.drain(); for (const e of ev) marks.push({ t: +t.toFixed(3), type: e.type, loud: e.loud, silent: e.silent, noise: +sim.state.noise.toFixed(1), d: sim.state.district }); camera.follow(sim.state.feet[0].z / 2 + sim.state.feet[1].z / 2); if (stem) for (const b of ['music', 'sfx', 'voice', 'amb']) if (b !== stem) a.engine.level(b, 0, 0.001); a.update(1 / 60, sim.state, ev, camera); }, { ...opts, weather: (opts.night || 1) > 1 });
   return { wav: b64(r.pcm), over: r.over, marks };
 }
 export async function printBox(seconds = 60, district = 0) {        // the whole tune on the music box, nothing else
   const s = fakeState({ district }), r = await offline(seconds, (a, i, t) => { for (const b of ['sfx', 'voice', 'amb']) a.engine.level(b, 0, 0.001); s.t = t; a.update(1 / 60, s, [], camera); }, { cinema: 'score' }); return { wav: b64(r.pcm), over: r.over, marks: [{ t: 0, type: 'box' }] };
 }
-export { map, createSim };
+// The opening film as it sounds, or (tap) what a stranger hears after the first press on the title.
+export async function printOpening(seconds = 14, tap = false) {
+  const T = { dim: 2.2, down: 2.45, hover: 4.65, land: 5.0, toe: 5.55, pot: 5.3, rise: 6.35, face: 9.0, title: 9.0, end: 11 }, c = { mode: 'opening', T, t: tap ? 11 : 0.1 }, s = fakeState({ phase: 'title' }), marks = [{ name: tap ? 'tap' : 'film', t: 0 }]; let set = false;
+  const r = await offline(seconds, (a, i, t) => { if (!tap) { const v = c.t < 2.1 ? 1.45 : c.t < 4.65 ? 1.24 : c.t < 6.1 ? 1.1 : c.t < 9.4 ? 1.4 : 1.15; c.t += v / 60; if (c.t < T.title) a.setCinema('opening'); else if (!set) { set = true; a.setCinema(null); } } s.t = t; s.phaseT = t; const ev = !tap && c.t >= T.land && !marks.landed ? (marks.landed = 1, [{ type: 'land', foot: 0, x: 12, z: 30, surface: 'square', loud: 0, silent: true, hits: [] }]) : []; camera.follow(30); a.update(1 / 60, s, ev, camera); }, { film: () => c });
+  return { wav: b64(r.pcm), over: r.over, marks: [marks[0]] };
+}
+// Coming home to each of the five Mums. woken picks which.
+export async function printHome(woken = 0, seconds = 26) {
+  const s = fakeState({ phase: 'home', district: 4, woken, streak: woken ? 2 : 8 }), marks = []; const cues = [[0, 'home'], [2.4, 'land'], [5, 'mum'], [5.6, 'settle']]; let n = 0;
+  const r = await offline(seconds, (a, i, t) => { s.t = t + 1; s.phaseT = t; const ev = []; while (n < cues.length && t >= cues[n][0]) { const k = cues[n++][1]; if ((k === 'mum' && !woken) || (k === 'settle' && woken)) continue; ev.push(k === 'land' ? { type: 'land', foot: 0, ...at, surface: 'step', loud: 0, silent: true, hits: [] } : { type: k, ...at }); marks.push({ name: k + ' ' + woken, t }); } camera.follow(30); a.update(1 / 60, s, ev, camera); });
+  return { wav: b64(r.pcm), over: r.over, marks };
+}
+export { map, town, createSim };

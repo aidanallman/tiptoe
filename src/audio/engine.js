@@ -46,8 +46,9 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
     post.gain.value = 0.5 / makeup;                                          // 0.5 because the soft clipper reads twice the range
     hp.connect(lim); lim.connect(post); post.connect(clip); clip.connect(out);
     bus.out = out; bus.trim = gain(1.35, hp);
+    bus.air = ctx.createBiquadFilter(); bus.air.type = 'lowpass'; bus.air.Q.value = 0.3; bus.air.frequency.value = 20000; bus.air.connect(bus.trim);     // the weather sits here: snow closes it
     bus.rev = ctx.createConvolver(); bus.rev.buffer = makeStreet(); bus.revOut = gain(0.9, bus.trim); bus.rev.connect(bus.revOut);
-    for (const [n, v] of [['music', 0.8], ['sfx', 0.85], ['voice', 0.9], ['amb', 1]]) { const duck = gain(1, bus.trim), g = gain(v, duck), send = gain(1, bus.rev); bus[n] = { in: g, duck: duck.gain, send, level: v }; }
+    for (const [n, v] of [['music', 0.8], ['sfx', 0.85], ['voice', 0.9], ['amb', 1]]) { const duck = gain(1, n === 'sfx' || n === 'amb' ? bus.air : bus.trim), g = gain(v, duck), send = gain(1, bus.rev); bus[n] = { in: g, duck: duck.gain, send, level: v }; }
     bus.noise = makeNoise(4.7);
   }
 
@@ -111,9 +112,10 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
   }
   function duck(name, to, hold, back = 0.5) { if (!ctx) return; const p = bus[name].duck, n = now(); p.cancelScheduledValues(n); p.setTargetAtTime(to, n, 0.02); p.setTargetAtTime(1, n + hold, back); }
   function level(name, v, tau = 0.4) { if (!ctx || bus[name].level === v) return; bus[name].level = v; bus[name].in.gain.setTargetAtTime(v, now(), tau); bus[name].send.gain.setTargetAtTime(v, now(), tau); }
+  function weather(hz, echo) { if (!ctx) return; bus.air.frequency.setTargetAtTime(hz, now(), 0.6); bus.revOut.gain.setTargetAtTime(echo, now(), 0.6); }
   function setMuted(b) { muted = !!b; if (ctx) bus.out.gain.setTargetAtTime(muted ? 0 : 1, now(), 0.03); }
   return {
-    unlock, ready, play, note, loop, duck, level, setMuted, now, live, loops, bus, has: n => !!buf[n], get ctx() { return ctx; }, get muted() { return muted; }, get ok() { return !!ctx && !!buf['cello@69'] && (given || ctx.state === 'running'); },
+    unlock, ready, weather, more: f => (AC && OAC ? ready.then(() => keep(f)) : ready), play, note, loop, duck, level, setMuted, now, live, loops, bus, has: n => !!buf[n], get ctx() { return ctx; }, get muted() { return muted; }, get ok() { return !!ctx && !!buf['cello@69'] && (given || ctx.state === 'running'); },
     stopTag(tag, fade) { for (const v of [...live]) if (v.tag === tag) v.stop(fade); },
     dispose() { for (const g of GEST) W.removeEventListener?.(g, onGesture, { capture: true }); W.document?.removeEventListener('visibilitychange', onHide); W.removeEventListener?.('pageshow', poke); W.removeEventListener?.('focus', poke); if (!given) ctx?.close(); ctx = null; },
   };
