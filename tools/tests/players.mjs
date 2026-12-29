@@ -62,6 +62,7 @@ export function person(kind, rand) {
       mode = 'fall'; t = 0; tapAt = 0.10 + gauss() * P.tapErr; sim.setHeld(false); return;
     }
     if (tapT > 0) { tapT -= dt; sim.setHeld(tapT > 0); return; }
+    if (!will && taps === 0 && s.wakes > 0 && s.landIn > 0.5 && rand() < P.notice * P.tap * dt * 2.5) will = true;      // the ring shows houses inside it: worth a try
     if (will && s.falling && taps < 3 && s.landIn < Math.max(0.03, tapAt) && -f.vy > 17) { tapT = 0.07 + rand() * 0.05; taps++; tapAt = 0.10 + gauss() * P.tapErr; sim.setHeld(true); return; }
     sim.setHeld(false);
   };

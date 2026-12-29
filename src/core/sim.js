@@ -4,19 +4,20 @@ import { FOOT, sideOf, reachFrom, clampReach } from './foot.js';
 
 export const STEP = 1 / 120;
 export const TUNE = {
-  hover: 22, minLift: 8, riseSpeed: 34, liftK: 9, catchK: 19,
+  hover: 22, minLift: 8, arm: 10, riseSpeed: 34, liftK: 9, catchK: 19,    // below arm a let-go is only a twitch, above it the foot finishes its lift first
   fallA: 9, fallJ: 38,                     // slow at first, then faster: about 1.3 s from hover
   follow: 7.5, swing: 4.4, swingT: 0.75,   // how lazily the foot follows the finger. It starts heavy and frees up as the leg swings
   silentV: 19, spanV: 88,                  // touchdown speed: below silentV is silent
   magnet: 2.5,
-  wobbleFrom: 3.0, wobbleTo: 7.5, sway: 7,
-  quietDelay: 0.7, quiet: 2.3, silentTreat: 5, softTreat: 11,
+  wobbleFrom: 3.5, wobbleTo: 10, sway: 7.5, stumbleMax: 30, stumbleAgain: 42, calm: 40, calmCap: 90,   // a stumble costs about one Z, and nothing goes from calm to caught in one step
+  hear: 1.95, sleepersPerHouse: 3,          // how far a noise carries past the sock, times the square root of the noise
+  quietDelay: 0.7, quiet: 2, silentTreat: 5, softTreat: 11,
   hard: 24, soft: 0.35,
-  caughtTime: 2.5, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
-  edge: { oldtown: 0.85, canals: 2, tramtown: 3.8, hills: 3.4, home: 2.6 },     // the city sleeps more lightly as the night goes on (meter only, and mostly for real mistakes)
+  caughtTime: 3.6, caughtSkip: 1.5, caughtKeep: 0.5, caughtMin: 15, caughtMax: 30,     // being caught costs this many woken people
+  edge: { oldtown: 0.85, canals: 2.6, tramtown: 5.2, hills: 5.4, home: 3.2 },     // the city sleeps more lightly as the night goes on (meter only, and mostly for real mistakes)
   help: [{ fall: 1, magnet: 1, pull: 0, noise: 1 }, { fall: 0.72, magnet: 1.45, pull: 5, noise: 0.8 }, { fall: 0.55, magnet: 1.8, pull: 9, noise: 0.65 }],   // quiet kindness after two and three catches in one district
   hitStop: 0.055, hitStopLoud: 0.09,
-  assist: { oldtown: 9, canals: 5, tramtown: 4, hills: 4, home: 12 },
+  assist: { oldtown: 9, canals: 2, tramtown: 0, hills: 0, home: 6 },
 };
 const SOFT = new Set(['park', 'grass', 'hay', 'mattress', 'field']);
 const POOF = new Set(['hay', 'mattress']);
@@ -39,19 +40,20 @@ export function createSim(map, opts = {}) {
     drop: { x: 0, z: 0, yaw: 0 }, clear: 1, hits: [], reach: { x: 0, z: 0, rx: 0, rz: 0 }, wobble: 0,
     noise: 0, woken: 0, asleep: people, steps: 0, silent: 0, mask: 0, sneeze: 0, trams: [], cats: [], dogs: [], progress: 0,
     // extras beyond the contract, safe to ignore
+    heard: 0, heardNow: 0, quiet: true, quietNow: true, stir: [], wakes: 0, twitch: false, streak: 0,   // the noise ring: units past the edge of the sock
     airT: 0, landIn: 0, falling: false, slipping: false, pinch: false, caughts: 0, hitStop: 0, pose: null, people, clockIn: 0, creak: 0, assist: 0,
     // what the note on the kitchen table wants to know. seconds counts play only.
     stats: { seconds: 0, steps: 0, silent: 0, streak: 0, bestStreak: 0, cats: 0, dogs: 0, houses: 0, trams: 0, caught: 0, sneezed: false, loudest: 0 },
   };
   // private
-  let aim = { x: 0, z: 0 }, wantHeld = false, needRelease = false, liftT = 0, fallT = 0, mag = { x: 0, z: 0 }, magWant = { x: 0, z: 0 }, tickN = 0, sinceNoise = 9, clockT = 0, sneezeMode = 'none', sneezeT = 0, wokeSet = new Set(), base = 0, twanged = new Set(), settled = true, trams = [], cats = [], dogs = [], homeFrom = null, catches = 0, H = T.help[0];
+  let armed = false, peaked = false, back = false, from = { x: 0, z: 0 }, tottered = false, stumbles = 0, endV = 0, aim = { x: 0, z: 0 }, wantHeld = false, needRelease = false, liftT = 0, fallT = 0, mag = { x: 0, z: 0 }, magWant = { x: 0, z: 0 }, tickN = 0, sinceNoise = 9, clockT = 0, sneezeMode = 'none', sneezeT = 0, wokeSet = new Set(), base = 0, twanged = new Set(), settled = true, trams = [], cats = [], dogs = [], homeFrom = null, catches = 0, H = T.help[0];
   const setHelp = () => { state.assist = catches >= 3 ? 2 : catches >= 2 ? 1 : 0; H = T.help[state.assist]; };
   const emit = (type, o = {}) => { events.push({ type, ...o }); };
 
   function resetActors() {
-    trams = map.trams.map((t, i) => ({ id: t.id, i, s: t.phase * railOf[i].L, v: t.speed, wait: 0, braking: false, x: 0, z: 0, yaw: 0 }));
+    trams = map.trams.map((t, i) => ({ id: t.id, i, s: t.phase * railOf[i].L, v: t.speed, wait: 0, dings: 0, braking: false, x: 0, z: 0, yaw: 0 }));
     cats = map.cats.map(c => ({ id: c.id, x: c.x, z: c.z, hx: c.x, hz: c.z, mode: 'sit', yaw: 0, t: 0, seen: 0, dir: 1 }));
-    dogs = map.dogs.map(d => ({ id: d.id, x: d.x, z: d.z, alert: 0, lvl: 0 }));
+    dogs = map.dogs.map(d => ({ id: d.id, x: d.x, z: d.z, alert: 0, lvl: 0, barks: 0 }));
     state.trams = trams; state.cats = cats; state.dogs = dogs; placeTrams();
   }
   function placeTrams() { for (const t of trams) { const p = alongPath(railOf[t.i].path, t.s); t.x = p.x; t.z = p.z; t.yaw = p.yaw; } }
@@ -61,12 +63,12 @@ export function createSim(map, opts = {}) {
     const D = map.districts[d]; if (d !== state.district) catches = 0; state.district = d; setHelp();
     for (let f = 0; f < 2; f++) Object.assign(state.feet[f], foot0(), { x: D.checkpoint[f].x, z: D.checkpoint[f].z, surface: surfaceAt(D.checkpoint[f].x, D.checkpoint[f].z) });
     state.active = state.feet[0].z < state.feet[1].z ? 0 : 1;
-    Object.assign(state, { up: false, held: false, falling: false, slipping: false, wobble: 0, airT: 0, noise: 0, mask: 0, sneeze: 0, pinch: false, hits: [], clear: 1, pose: null, creak: 0 });
+    Object.assign(state, { up: false, held: false, falling: false, slipping: false, wobble: 0, airT: 0, noise: 0, mask: 0, sneeze: 0, pinch: false, hits: [], clear: 1, pose: null, creak: 0, heard: 0, heardNow: 0, quiet: true, quietNow: true, stir: [], wakes: 0, twitch: false });
     sneezeMode = D.z0 > map.sneezeZ ? 'done' : 'none'; sneezeT = 0; clockT = 0; sinceNoise = 9; settled = true; needRelease = wantHeld; freeze = 0;
     resetActors(); idlePreview();
   }
   function teleport(d) { d = clamp(d | 0, 0, map.districts.length - 1); state.phase = 'play'; state.phaseT = 0; load(d); }
-  function toTitle() { state.phase = 'title'; state.phaseT = 0; state.woken = base = 0; state.steps = state.silent = state.caughts = 0; catches = 0; Object.assign(state.stats, { seconds: 0, steps: 0, silent: 0, streak: 0, bestStreak: 0, cats: 0, dogs: 0, houses: 0, trams: 0, caught: 0, sneezed: false, loudest: 0 }); wokeSet = new Set(); state.asleep = people; rand = rng(seed + 99); load(0); }
+  function toTitle() { state.phase = 'title'; state.phaseT = 0; state.woken = base = 0; state.streak = 0; stumbles = 0; state.steps = state.silent = state.caughts = 0; catches = 0; Object.assign(state.stats, { seconds: 0, steps: 0, silent: 0, streak: 0, bestStreak: 0, cats: 0, dogs: 0, houses: 0, trams: 0, caught: 0, sneezed: false, loudest: 0 }); wokeSet = new Set(); state.asleep = people; rand = rng(seed + 99); load(0); }
   function start() { if (state.phase === 'title') { state.phase = 'play'; state.phaseT = 0; needRelease = wantHeld; } }
   function restart() { toTitle(); start(); }
 
@@ -94,11 +96,11 @@ export function createSim(map, opts = {}) {
   function crossesWire(x, z, yaw, q) { const mx = (q.ax + q.bx) / 2, mz = (q.az + q.bz) / 2; if (Math.abs(mz - z) > 26) return false; const l = Math.hypot(q.bx - q.ax, q.bz - q.az); return rectsOverlap(x, z, FOOT.hitHalfW, FOOT.hitHalfL, yaw, mx, mz, 0.1, l / 2, Math.atan2(q.bx - q.ax, q.bz - q.az)); }
 
   // ---- where the foot comes down
-  function fallTime(y, vy, ft) { let t = 0; const h = 1 / 60; y = Math.max(y, 1); while (y > 0 && t < 3) { if (vy > 0) vy *= Math.exp(-14 * h); vy -= (T.fallA + T.fallJ * ft) * H.fall * h; ft += h; y += vy * h; t += h; } return t; }
+  function fallTime(y, vy, ft) { let t = 0; const h = 1 / 60; y = Math.max(y, 1); while (y > 0 && t < 3) { if (vy > 0) vy *= Math.exp(-14 * h); vy -= (T.fallA + T.fallJ * ft) * H.fall * h; ft += h; y += vy * h; t += h; } endV = -vy; return t; }
   function swayAt(w, out) { const r = w * w * T.sway, a = state.airT * 2.3; out.x = Math.sin(a) * r; out.z = Math.cos(a * 0.8) * r * 0.8; return out; }
   const sw = { x: 0, z: 0 }, scratch = [], best = [];
   function predict() {
-    const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, held ? Math.min(0, f.vy) : f.vy, held ? 0 : fallT);
+    const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, held ? Math.min(0, f.vy) : f.vy, held ? 0 : fallT), v = endV;
     state.landIn = eta; swayAt(state.wobble, sw);
     const w = T.follow, e = Math.exp(-w * eta), tx = aim.x + sw.x, tz = aim.z + sw.z, pre = state.falling ? mag : { x: 0, z: 0 };
     const dx = f.x - tx - pre.x, dz = f.z - tz - pre.z; let x = tx + (dx + (f.vx + w * dx) * eta) * e, z = tz + (dz + (f.vz + w * dz) * eta) * e;
@@ -110,7 +112,7 @@ export function createSim(map, opts = {}) {
     }
     const k = 1 - Math.exp(-9 * STEP); mag.x += (magWant.x - mag.x) * k; mag.z += (magWant.z - mag.z) * k;
     state.drop.x = x + mag.x; state.drop.z = z + mag.z; state.drop.yaw = yaw;
-    if (tickN % 4 === 0) { const hits = []; const ww = hitsAt(state.drop.x, state.drop.z, yaw, eta, hits); state.hits = hits; state.clear = clamp(1 - ww / 2.5, 0, 1); }
+    if (tickN % 4 === 0) { const hits = []; const ww = hitsAt(state.drop.x, state.drop.z, yaw, eta, hits); state.hits = hits; state.clear = clamp(1 - ww / 2.5, 0, 1); listen(eta > 0 ? v : 0); }
   }
   function idlePreview() { const r = reachFrom(state.feet[1 - state.active], state.active), f = state.feet[state.active]; Object.assign(state.reach, r); Object.assign(state.drop, { x: f.x, z: f.z, yaw: f.yaw }); state.hits = []; state.clear = 1; state.landIn = 0; }
 
@@ -124,48 +126,67 @@ export function createSim(map, opts = {}) {
   }
 
   // ---- noise and waking
-  // A noise wakes the nearest sleepers first: a let-go stirs a couple of people, one squashed house wakes its street.
-  function wake(x, z, add) {
-    if (add < 1.5) return; const reach = 14 + add * 1.6, list = []; let want = add < 8 ? add * 0.32 : 2.5 + (add - 8) * 0.42, n = 0, far = 10;
-    near(x, z, reach + 8, b => { if (!wokeSet.has(b.id) && b.people) { const d = Math.hypot(b.x - x, b.z - z) - (b.w + b.d) / 4; if (d < reach) list.push([d, b]); } });
-    list.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id);
-    for (const [d, b] of list) { if (want < 0.5) break; wokeSet.add(b.id); const k = Math.min(b.people, Math.max(1, Math.round(want))); n += k; want -= k; far = Math.max(far, d + 4); }
-    state.woken += n; state.asleep = Math.max(0, people - state.woken); settled = false;
-    emit('wake', { x, z, radius: clamp(Math.max(far, 6 + add), 10, reach), power: clamp(add / 45, 0.05, 1), people: n });
+  // ---- how loud, how far, and who hears it. The ring on the ground, the count and the meter all come from these three.
+  const SURF = { water: 0.6, step: 1.9, sand: 1.25 };
+  function loudness(v, surface, hits, slip, wet) {
+    let n = clamp((v - T.silentV) / T.spanV, 0, 1) * (slip ? 1.2 : 1) * T.hard * (SOFT.has(surface) ? T.soft : SURF[surface] || 1), houses = 0; const force = 0.5 + 0.5 * clamp((v - 8) / 36, 0, 1);
+    for (const h of hits) { if (h.type === 'building') houses++; else n += h.type === 'bridge' ? 9 * force : h.type === 'boat' ? 7 * force : h.type === 'cat' ? 26 : h.type === 'tram' ? 7 : 0; }
+    if (houses) n += Math.min(46, 14 + houses * 5) * force;
+    if (surface === 'carpark' && v > T.silentV + 7) n += 10;
+    if (POOF.has(surface) && !houses) n *= 0.2;
+    if (wet > 0 && surface !== 'water') n += n < 0.6 ? 0.2 : 2;
+    return n;
   }
-  function makeNoise(add, x, z) { add *= (1 - state.mask) * H.noise; if (add <= 0.05) return 0; state.noise = Math.min(100, state.noise + add * lerp(1, T.edge[district().id], clamp(add / 18, 0.3, 1))); sinceNoise = 0; wake(x, z, add); return add; }
+  const carries = (n) => { n *= (1 - state.mask) * H.noise; return n < 0.6 ? 0 : T.hear * Math.sqrt(n); };
+  // Everybody whose wall is within reach of the sound. len is half the length of the sock (0 for a bark), r its half width.
+  function sleepers(x, z, yaw, far, len, r, out) {
+    out.length = 0; if (far <= 0) return out; const sx = Math.sin(yaw), cz = Math.cos(yaw);
+    near(x, z, far + len + r + 9, b => { if (!b.people || wokeSet.has(b.id)) return; const dx = b.x - x, dz = b.z - z, k = clamp(dx * sx + dz * cz, -len, len); if (Math.hypot(dx - sx * k, dz - cz * k) - r - Math.min(b.w, b.d) / 2 < far) out.push(b); });
+    return out;
+  }
+  const heads = (b) => Math.min(T.sleepersPerHouse, b.people), LEN = 10.5, RAD = 6.5, hear = [];
+  function makeNoise(n, x, z, cause, sock = null, crushed = null, cap = 1e9) {
+    const far = carries(n); if (!far) return 0; const list = sleepers(x, z, sock ? sock.yaw : 0, far, sock ? LEN : 0, sock ? RAD : 1.5, []); if (crushed) for (const b of crushed) if (b.people && !wokeSet.has(b.id) && !list.includes(b)) list.push(b);
+    let woke = 0; for (const b of list) { wokeSet.add(b.id); woke += heads(b); }
+    n *= (1 - state.mask) * H.noise; let gain = cause === 'step' ? n * lerp(1, T.edge[district().id], clamp(n / 18, 0.3, 1)) * (woke ? 1 : 0.5) : n;
+    gain = Math.min(gain, cap); if (state.noise < T.calm && gain > 0) gain = Math.min(gain, Math.max(0, T.calmCap - state.noise));
+    state.noise = Math.min(100, state.noise + gain); if (gain > 0.3) sinceNoise = 0;
+    if (woke) { state.woken += woke; state.asleep = Math.max(0, people - state.woken); settled = false; emit('wake', { x, z, radius: far + (sock ? 12 : 3), far, power: clamp(n / 45, 0.05, 1), people: woke, ids: list.map(b => b.id), cause }); }
+    return woke;
+  }
+  // The promise: what happens if you touch nothing from here. heardNow: what if it touched this instant.
+  function listen(v) {
+    const f = state.feet[state.active], su = surfaceAt(state.drop.x, state.drop.z), n = loudness(v, su, state.hits, state.slipping, f.wet);
+    state.heard = carries(n); state.quiet = state.heard === 0; state.heardNow = state.falling ? Math.min(state.heard, carries(loudness(-f.vy, su, state.hits, state.slipping, f.wet))) : 0; state.quietNow = state.heardNow === 0;
+    sleepers(state.drop.x, state.drop.z, state.drop.yaw, state.heard, LEN, RAD, hear); state.stir = hear.map(b => b.id); state.wakes = hear.reduce((q, b) => q + heads(b), 0);
+  }
 
   function lift() {
     const f = state.feet[state.active]; f.planted = false; state.up = true; state.falling = false; state.slipping = false; state.airT = 0; liftT = 0; fallT = 0; f.vx = f.vz = 0; f.vy = 7; mag.x = mag.z = magWant.x = magWant.z = 0; twanged.clear();
-    aim = defaultSpot(); Object.assign(state.reach, reachFrom(state.feet[1 - state.active], state.active)); emit('lift', { foot: state.active, x: f.x, z: f.z });
+    armed = peaked = back = tottered = false; from.x = f.x; from.z = f.z; state.twitch = false; aim = defaultSpot(); Object.assign(state.reach, reachFrom(state.feet[1 - state.active], state.active)); emit('lift', { foot: state.active, x: f.x, z: f.z });
   }
 
   function land() {
     const i = state.active, f = state.feet[i], v = -f.vy; f.y = 0; f.vy = f.vx = f.vz = 0; f.planted = true; f.yaw = state.drop.yaw; f.surface = surfaceAt(f.x, f.z);
-    const hits = []; hitsAt(f.x, f.z, f.yaw, 0, hits); const surface = f.surface, soft = SOFT.has(surface);
-    let loud = clamp((v - T.silentV) / T.spanV, 0, 1) * (state.slipping ? 1.35 : 1), n = loud * T.hard * (soft ? T.soft : surface === 'water' ? 0.6 : surface === 'step' ? 1.9 : surface === 'sand' ? 1.25 : 1);
-    const force = 0.5 + 0.5 * clamp((v - 8) / 36, 0, 1); let thump = 0, blds = 0;
+    const hits = []; hitsAt(f.x, f.z, f.yaw, 0, hits); const surface = f.surface;
+    const slip = state.slipping, wet = f.wet, n = loudness(v, surface, hits, slip, wet), force = 0.5 + 0.5 * clamp((v - 8) / 36, 0, 1), q = state.stats, crushed = [];
     for (const h of hits) {
-      if (h.type === 'building') { blds++; state.stats.houses++; emit('squash', { id: h.id, x: map.buildings[h.id].x, z: map.buildings[h.id].z, force }); }
-      else if (h.type === 'bridge') { thump += 9 * force; emit('squash', { id: h.id, kind: 'bridge', x: f.x, z: f.z, force }); }
-      else if (h.type === 'boat') { thump += 7 * force; emit('squash', { id: h.id, kind: 'boat', x: f.x, z: f.z, force }); }
-      else if (h.type === 'cat') { const c = cats.find(q => q.id === h.id); c.mode = 'bolt'; c.t = 0; c.dir = Math.sign(c.x - f.x) || 1; thump += 26; state.stats.cats++; emit('cat', { id: c.id, x: c.x, z: c.z }); }
-      else if (h.type === 'tram') { const t = trams.find(q => q.id === h.id); thump += 7; state.stats.trams++; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
+      if (h.type === 'building') { const b = map.buildings[h.id]; crushed.push(b); q.houses++; emit('squash', { id: h.id, x: b.x, z: b.z, force }); }
+      else if (h.type === 'bridge' || h.type === 'boat') emit('squash', { id: h.id, kind: h.type, x: f.x, z: f.z, force });
+      else if (h.type === 'cat') { const c = cats.find(k => k.id === h.id); c.mode = 'bolt'; c.t = 0; c.dir = Math.sign(c.x - f.x) || 1; q.cats++; emit('cat', { id: c.id, x: c.x, z: c.z }); }
+      else if (h.type === 'tram') { const t = trams.find(k => k.id === h.id); q.trams++; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
     }
-    if (blds) { n += Math.min(46, 14 + blds * 5) * force; for (const h of hits) if (h.type === 'building' && !wokeSet.has(h.id)) { wokeSet.add(h.id); state.woken += Math.min(3, map.buildings[h.id].people); } }
-    n += thump; loud = clamp(Math.max(loud, n / 48), 0, 1);
-    const silent = n < 0.6;
-    if (surface === 'water') { emit('splash', { x: f.x, z: f.z, loud }); f.wet = 2; }
-    else if (f.wet > 0) { f.wet--; n += silent ? 0.8 : 3; emit('squelch', { foot: i, x: f.x, z: f.z }); }
-    if (surface === 'carpark' && v > T.silentV + 7) { n += 10; emit('alarm', { x: f.x, z: f.z }); }
-    if (POOF.has(surface) && !blds) { n *= 0.2; state.noise = Math.max(0, state.noise - T.softTreat); emit('poof', { x: f.x, z: f.z }); }
+    const loud = clamp(Math.max((v - T.silentV) / T.spanV, n / 48), 0, 1), perfect = n < 0.6, bump = hits.some(h => h.type !== 'wire');
+    if (surface === 'water') { emit('splash', { x: f.x, z: f.z, loud }); f.wet = 2; } else if (f.wet > 0) { f.wet--; emit('squelch', { foot: i, x: f.x, z: f.z }); }
+    if (surface === 'carpark' && v > T.silentV + 7) emit('alarm', { x: f.x, z: f.z });
+    if (POOF.has(surface) && !crushed.length) { state.noise = Math.max(0, state.noise - T.softTreat); emit('poof', { x: f.x, z: f.z }); }
     if (surface === 'step') { state.creak = 1; emit('creak', { x: f.x, z: f.z, loud }); }
-    if (silent) { state.silent++; state.noise = Math.max(0, state.noise - T.silentTreat); }
-    const q = state.stats; if (silent) { q.silent++; q.streak++; q.bestStreak = Math.max(q.bestStreak, q.streak); } else q.streak = 0; q.steps++; q.loudest = Math.max(q.loudest, loud);
-    state.steps++; state.up = false; state.falling = false; state.slipping = false; state.wobble = 0; state.airT = 0; needRelease = wantHeld;
-    emit('land', { foot: i, x: f.x, z: f.z, yaw: f.yaw, surface, loud, silent, hits, speed: v });
-    makeNoise(n, f.x, f.z); blockRails(f);
-    state.active = 1 - i; state.held = false; freeze = silent ? 0 : lerp(T.hitStop, T.hitStopLoud, loud);
+    if (perfect) state.noise = Math.max(0, state.noise - T.silentTreat);
+    state.steps++; state.up = false; state.falling = false; state.slipping = false; state.wobble = 0; state.airT = 0; needRelease = wantHeld; state.heard = state.heardNow = 0; state.quiet = state.quietNow = true; state.stir = []; state.wakes = 0;
+    const before = events.length, woke = makeNoise(n, f.x, f.z, 'step', f, crushed, slip ? (stumbles++ ? T.stumbleAgain : T.stumbleMax) : 1e9), unheard = woke === 0 && !bump, tail = events.splice(before);
+    if (unheard) { q.silent++; state.silent++; q.streak++; q.bestStreak = Math.max(q.bestStreak, q.streak); } else q.streak = 0; q.steps++; q.loudest = Math.max(q.loudest, loud); state.streak = q.streak;
+    emit('land', { foot: i, x: f.x, z: f.z, yaw: f.yaw, surface, loud, silent: perfect, unheard, woke, streak: q.streak, stumble: slip, hits, speed: v }); events.push(...tail); blockRails(f);
+    state.active = 1 - i; state.held = false; freeze = perfect ? 0 : lerp(T.hitStop, T.hitStopLoud, loud);
     const lead = Math.max(state.feet[0].z, state.feet[1].z); state.progress = clamp(lead / map.length, 0, 1);
     let d = state.district; while (d < map.districts.length - 1 && f.z >= map.districts[d + 1].z0 + 5) d++;
     if (d !== state.district && state.noise < 100) { state.district = d; base = state.woken; clockT = 0; catches = 0; setHelp(); state.noise *= 0.5; emit('checkpoint', { district: d, x: f.x, z: f.z }); }
@@ -196,7 +217,7 @@ export function createSim(map, opts = {}) {
     else if (sneezeMode === 'on') {
       state.pinch = pressing; state.held = false; state.sneeze = clamp(state.sneeze + (pressing ? -0.36 : 0.2) * dt, 0, 1);
       if (state.sneeze <= 0) { sneezeMode = 'done'; state.pinch = false; needRelease = wantHeld; emit('sneezeHeld'); }
-      else if (state.sneeze >= 1) { sneezeMode = 'done'; state.pinch = false; state.sneeze = 0; state.stats.sneezed = true; const f = state.feet[1 - state.active]; emit('sneeze', { x: f.x, z: f.z }); makeNoise(58, f.x, f.z + 30); if (state.noise >= 100) return caught(); }
+      else if (state.sneeze >= 1) { sneezeMode = 'done'; state.pinch = false; state.sneeze = 0; state.stats.sneezed = true; const f = state.feet[1 - state.active]; emit('sneeze', { x: f.x, z: f.z }); makeNoise(58, f.x, f.z + 30, 'sneeze'); if (state.noise >= 100) return caught(); }
     } else if (!state.up) { state.held = pressing; if (pressing) lift(); }
     if (state.up) air(dt, pressing);
     if (state.phase !== 'play') return;
@@ -209,9 +230,11 @@ export function createSim(map, opts = {}) {
     const f = state.feet[state.active]; state.airT += dt; liftT += dt;
     state.wobble = smooth((state.airT - T.wobbleFrom) / (T.wobbleTo - T.wobbleFrom));
     if (state.airT > T.wobbleTo && !state.slipping) { state.slipping = true; emit('slip', { foot: state.active, x: f.x, z: f.z }); }
-    state.held = pressing && !state.slipping;
-    const committed = liftT < 0.4 && f.y < T.minLift && !state.falling;       // a quick tap still makes a small step
-    if (state.held || committed) {
+    if (!tottered && state.wobble > 0.3) { tottered = true; emit('totter', { foot: state.active, x: f.x, z: f.z }); }
+    state.held = pressing && !state.slipping; if (f.y >= T.arm) armed = true; if (f.y >= T.hover - 2.5) peaked = true;
+    back = !armed && (back || !pressing); state.twitch = back;                             // let go too soon: the foot thinks better of it and settles where it was
+    if (back) { const want = -Math.min(24, 5 + f.y * 3.2); f.vy += (want - f.vy) * (1 - Math.exp(-13 * dt)); state.falling = false; }
+    else if (state.held || (!peaked && !state.slipping)) {
       state.falling = false; fallT = 0;
       const bob = Math.sin(state.airT * 2.6) * 0.35, want = clamp((T.hover + bob - f.y) * 5, -20, T.riseSpeed), k = f.vy < -1 ? T.catchK : T.liftK;
       f.vy += (want - f.vy) * (1 - Math.exp(-k * dt));
@@ -220,11 +243,12 @@ export function createSim(map, opts = {}) {
       f.vy -= (T.fallA + T.fallJ * fallT) * H.fall * (state.slipping ? 1.35 : 1) * dt; fallT += dt;
     }
     predict();
-    swayAt(state.wobble, sw); const w = lerp(T.swing, T.follow, smooth(liftT / T.swingT)), tx = aim.x + sw.x + (state.falling ? mag.x : 0), tz = aim.z + sw.z + (state.falling ? mag.z : 0);
+    swayAt(state.wobble, sw); const w = lerp(T.swing, T.follow, smooth(liftT / T.swingT)), tx = back ? from.x : aim.x + sw.x + (state.falling ? mag.x : 0), tz = back ? from.z : aim.z + sw.z + (state.falling ? mag.z : 0);
     f.vx += (w * w * (tx - f.x) - 2 * w * f.vx) * dt; f.vz += (w * w * (tz - f.z) - 2 * w * f.vz) * dt; f.x += f.vx * dt; f.z += f.vz * dt;
     f.yaw += (yawFor(state.active, f.x) - f.yaw) * (1 - Math.exp(-6 * dt));
     const y0 = f.y; f.y += f.vy * dt;
-    for (const q of map.wires) if (f.vy < 0 && f.y < q.y && y0 >= f.y && !twanged.has(q.id) && f.y < q.y && crossesWire(f.x, f.z, f.yaw, q)) { twanged.add(q.id); emit('wire', { id: q.id, x: f.x, z: f.z }); makeNoise(11, f.x, f.z); }
+    for (const q of map.wires) if (f.vy < 0 && f.y < q.y && y0 >= f.y && !twanged.has(q.id) && f.y < q.y && crossesWire(f.x, f.z, f.yaw, q)) { twanged.add(q.id); emit('wire', { id: q.id, x: f.x, z: f.z }); makeNoise(11, f.x, f.z, 'wire'); }
+    if (f.y <= 0 && back) { Object.assign(f, { x: from.x, z: from.z, y: 0, vx: 0, vy: 0, vz: 0, planted: true }); state.up = state.held = state.twitch = false; state.airT = state.wobble = 0; idlePreview(); emit('twitch', { foot: state.active, x: f.x, z: f.z }); return; }
     if (f.y <= 0) { if (state.falling || f.vy < 0) land(); else f.y = 0; }
   }
 
@@ -235,7 +259,7 @@ export function createSim(map, opts = {}) {
       for (const o of trams) if (o !== t && map.trams[o.i].rail === m.rail) { let d = o.s - t.s; if (d < 0) d += r.L; d -= m.len + 3; if (d < gap) { gap = d; byFoot = false; } }
       const want = gap < 1.5 ? 0 : Math.min(m.speed, Math.max(0, (gap - 1.5) * 1.5));
       t.v += clamp(want - t.v, -60 * dt, 7 * dt); t.braking = want < m.speed * 0.6; t.s += t.v * dt; if (t.s >= r.L) t.s -= r.L;
-      if (byFoot && t.v < 0.5) { t.wait += dt; if (t.wait > 4.5) { t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); if (state.phase === 'play') makeNoise(3.5, t.x, t.z); } } else if (!byFoot) t.wait = 0;
+      if (byFoot && t.v < 0.5) { t.wait += dt; if (t.wait > 4.5 && t.dings < 2) { t.wait = 0.01; t.dings++; emit('tramBell', { id: t.id, x: t.x, z: t.z }); if (state.phase === 'play') makeNoise(3.5, t.x, t.z, 'tram'); } } else if (!byFoot) t.wait = t.dings = 0;
     }
     placeTrams();
   }
@@ -252,9 +276,10 @@ export function createSim(map, opts = {}) {
   function moveDogs(dt) {
     for (const g of dogs) {
       let d = 1e9; for (const f of state.feet) if (f.planted) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(f.x - g.x) - 7), Math.max(0, Math.abs(f.z - g.z) - 16)));
-      g.alert = clamp(g.alert + (d < 11 ? 0.17 : -0.3) * dt, 0, 1);
+      if (d > 16) g.barks = 0; const cross = d < 11 && g.barks < 3;               // three barks, then he has made his point
+      g.alert = clamp(g.alert + (cross ? 0.17 : -0.3) * dt, 0, 1);
       if (g.alert > 0.4 && g.lvl < 1) { g.lvl = 1; emit('dog', { id: g.id, level: 1, x: g.x, z: g.z }); } else if (g.alert < 0.3) g.lvl = 0;
-      if (g.alert >= 1) { g.alert = 0.72; g.lvl = 2; state.stats.dogs++; emit('dog', { id: g.id, level: 2, x: g.x, z: g.z }); makeNoise(9, g.x, g.z); }
+      if (g.alert >= 1) { g.alert = 0.5; g.lvl = 2; g.barks++; state.stats.dogs++; emit('dog', { id: g.id, level: 2, x: g.x, z: g.z }); makeNoise(6, g.x, g.z, 'dog'); }
     }
   }
   function moveClock(dt) {
@@ -270,6 +295,7 @@ export function createSim(map, opts = {}) {
     setHeld(h) { wantHeld = !!h; },
     // Steering. aimTo takes a ground point for the foot, aimBy nudges it. Both respect the reach of the leg.
     aimTo(x, z) { if (state.up && !state.slipping && state.phase === 'play') { clampReach(state.feet[1 - state.active], state.active, x, z, aim); if (door && aim.z > door.z - 14) { aim.z = Math.min(aim.z, door.z + 3); aim.x = clamp(aim.x, door.x - 21, door.x + 21); } } },
+    skipCaught() { if (state.phase === 'caught' && state.phaseT > T.caughtSkip) state.phaseT = Math.max(state.phaseT, T.caughtTime - 0.25); },
     aimBy(dx, dz) { api.aimTo(aim.x + dx, aim.z + dz); },
     get aim() { return aim; },
     tick,
