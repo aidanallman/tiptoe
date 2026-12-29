@@ -18,7 +18,7 @@ const t = JSON.parse(fs.readFileSync(fs.existsSync('.tmp/studio/totals.json') ? 
 const agents = Object.entries(t.agents);
 const sum = (k) => agents.reduce((a, [, v]) => a + (v[k] || 0), 0);
 const rounds = {};
-for (const r of ['round1', 'round2', 'round3']) { const p = `tools/judge/panels/${r}/summary.json`; if (fs.existsSync(p)) { const s = JSON.parse(fs.readFileSync(p)); rounds[r] = { judges: s.judges, game: s.game, live: s.live_view }; } }
+for (const r of ['round1', 'round2', 'round3', 'round4']) { const p = `tools/judge/panels/${r}/summary.json`; if (fs.existsSync(p)) { const s = JSON.parse(fs.readFileSync(p)); rounds[r] = { judges: s.judges, game: s.game, live: s.live_view }; } }
 const size = sh("du -sk docs | cut -f1");
 console.log(JSON.stringify({
   commits: log.length, first: log[0], last: log.at(-1),
