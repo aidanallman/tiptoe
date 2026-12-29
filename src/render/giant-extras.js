@@ -3,7 +3,7 @@ export function createExtras(THREE, U) {
   const group = new THREE.Group(); group.name = 'giant-extras';
   // wisps: soft billboards in one draw call, noise in the shader
   const n = 7, base = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
-  const seed = new Float32Array(n * 4); for (let i = 0; i < n; i++) seed.set([(i * .618) % 1, [58, 70, 78, 64, 90, 74, 66][i], i % 2 ? 26 + i * 2 : -24 - i * 3, 46 + (i * 17) % 34], i * 4); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 4)); g.instanceCount = n;
+  const seed = new Float32Array(n * 4); for (let i = 0; i < n; i++) seed.set([(i * .618) % 1, [58, 70, 78, 64, 90, 74, 66][i], i % 2 ? -26 - i * 2 : -24 - i * 3, 46 + (i * 17) % 34], i * 4); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 4)); g.instanceCount = n;
   const cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, uAt: { value: new THREE.Vector3() }, uDim: { value: 1 } }, vertexShader: /* glsl */`
       attribute vec4 seed; uniform vec3 uAt; uniform float uTime; varying vec2 vUv; varying float vA, vS;
       void main(){ vUv = uv; float tr = fract(seed.x + uTime * (.010 + .004 * seed.x)); vS = seed.x; vA = smoothstep(0., .18, tr) * smoothstep(1., .82, tr); vec3 c = uAt + vec3((tr - .5) * 190., seed.y - 70. + sin(uTime * .2 + seed.x * 9.) * 1.5, seed.z); vec4 mv = viewMatrix * vec4(c, 1.); mv.xy += position.xy * vec2(seed.w, seed.w * .20); gl_Position = projectionMatrix * mv; }`,
