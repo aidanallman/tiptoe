@@ -74,3 +74,11 @@ test('thunder is always announced by lightning, gusts by a warning, and both by 
 test('the awake count never goes down, whatever happens, on any night', () => {
   for (const night of [1, 2, 3]) { const s = createSim(buildMap(7, { night })), brain = careless(rng(night + 3)); s.start(); let last = 0, caught = 0; for (let i = 0; i < 120 * 150; i++) { if (i % 4 === 0) brain(s); s.tick(); assert.ok(s.state.woken >= last, `fell from ${last} to ${s.state.woken} in ${s.state.phase}`); last = s.state.woken; } caught = s.state.caughts; assert.ok(caught > 1, 'only caught ' + caught); }
 });
+test('when the print says nobody wakes, nobody wakes: not by the landing, a wire, a bell, a dog or a tram', () => {
+  let quiet = 0, sung = 0;
+  for (const night of [1, 2, 3]) { const m = buildMap(7, { night }), r = rng(night * 41);
+    for (let i = 0; i < 90; i++) { const s = createSim(m, { seed: i + 1 }), S = s.state; s.start(); s.teleport(i % 4); const st = S.feet[1 - S.active], w = m.wires.filter(q => Math.abs(q.az - st.z - 40) < 40)[0]; for (let k = 0; k < 120 * (1 + (i % 7) * 2); k++) s.tick();
+      s.setHeld(true); for (let k = 0; k < 80; k++) s.tick(); if (w && i % 3 === 0) s.aimTo(S.reach.x + r.range(-9, 9), w.az + r.range(-14, 14)); else s.aimTo(S.reach.x + r.range(-24, 24), S.reach.z + r.range(-20, 16)); for (let k = 0; k < 130; k++) s.tick();
+      if (!S.up) continue; const said = { quiet: S.quiet, wire: S.hits.some(h => h.type === 'wire') && S.wire }; if (said.wire) assert.equal(said.quiet, false, 'a wire under the foot is never quiet'); s.drain(); s.setHeld(false); while (S.up) s.tick(); const e = s.drain(), woke = e.filter(q => q.type === 'wake').reduce((n, q) => n + q.people, 0); if (e.some(q => q.type === 'wire')) sung++; if (said.quiet) { quiet++; assert.equal(woke, 0, `night ${night}, try ${i}: ${e.filter(q => q.type === 'wake').map(q => q.cause)}`); } } }
+  assert.ok(quiet > 20 && sung > 5, `${quiet} quiet, ${sung} wires`);
+});
