@@ -16,7 +16,24 @@ A doll's house at night with one room per agent. Everything that happens in it r
 
 An activity event is assembled from an allow list: `t, who, kind, n, of, file, add, ms, to, role, shot`. `file` is a bare file name from inside this repo. Commands, prompts, messages, thoughts, outputs and paths are never written. `node tools/studio-scan.mjs` checks the public files against this machine's own private words. `shots/` holds small copies of pictures agents looked at inside this repo.
 
-## Who lives where
-Attic Juno, 3 Tuck and Pip, 2 Bramble and Moss, 1 Wren and interface, ground floor Fig and testers. Balloon to the roof: a commit (a small city piece) or a `done` (the next piece of the giant). Basket in the lift: a handoff. Paper plane: a message or a new hire. Cat on the work: blocked. Dropped cup: something failed. Lamp off: asleep, finished or ten quiet minutes. Tuck's sock out of the window grows with the lines Tuck writes.
+## Publishing it
+`node tools/studio-build.mjs` writes `docs/studio/`: one bundled script, the frozen logs and small pictures, all relative, no server, under 4 MB. It opens on the whole night. The clock slows for a delivery or a line worth reading, hurries through quiet stretches, and the plate under the gable clock (or the small tag in the corner) always shows the true speed.
+
+## Who lives where, and what things mean
+Attic Juno, 3 Tuck and Pip, 2 Bramble and Moss, 1 Wren and Otto, ground floor Fig and the front hall. Judges, and anyone the house has no room for, come up the street with a suitcase, wait on the doorstep, play in the hall, hold up their score and go home.
+
+| You see | It really was |
+|---|---|
+| A present on the swing between floors | a handoff logged with `say.mjs ... handoff --to` |
+| A paper plane | a message to another agent, or a new one being hired |
+| A balloon to the roof | a commit (a small house) or a `done` (the next piece of the giant, then landmarks) |
+| Pictures held up or pinned to the wall | the screenshot that agent had just opened |
+| The cat on the work | `blocked`, until `unblocked` or `done` |
+| A teacup lost | a tool call that failed |
+| Lamp off, nightcap on | finished, paused, or ten quiet minutes. Stretching: work started again |
+| Tuck's sock down the wall | lines Tuck has written tonight |
+| A number on a card | that judge's logged score |
+
+The giant's sock passing by is ours. It keeps its own hours.
 
 Lettering and all art are our own, drawn in code.
