@@ -4,7 +4,7 @@ const FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(positio
 export function createPost({ renderer, scene, camera, quality = 'high' }) {
   let q = quality; const low = () => q === 'low', cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); quad.frustumCulled = false; qs.add(quad);
   const HF = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, mk = () => new THREE.WebGLRenderTarget(4, 4, HF), mat = (f, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader: 'varying vec2 vUv;\n' + f, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, ...o });
-  let main = null, N = 6, mips = [], dof = mk(), W = 4, H = 4; const focus = { d: 100, r: 30, k: 1 }, v = new THREE.Vector3();
+  let main = null, N = 6, mips = [], dof = mk(), W = 4, H = 4; const focus = { d: 100, r: 30, k: 1, at: null, range: 0 }, v = new THREE.Vector3(); let glow = 0;
   function makeMain() { main?.dispose(); main?.depthTexture?.dispose(); main = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: low() ? 2 : 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); main.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); mips.forEach(m => m.dispose()); mips = Array.from({ length: N = low() ? 5 : 6 }, mk); size(); }
   function size() { main.setSize(W, H); let w = W, h = H; for (const m of mips) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); m.setSize(w, h); } dof.setSize(Math.max(1, W >> 1), Math.max(1, H >> 1)); }
   const down = mat(`uniform sampler2D t; uniform vec2 px; uniform float first; vec3 s(vec2 o){ vec3 c = max(texture2D(t, vUv + o * px).rgb, 0.); if (first > .5) { c = min(c, vec3(24.)); } return c; }
@@ -18,7 +18,7 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
   const final_ = mat(`uniform sampler2D t, tB, tF, tS; uniform float time, lowQ, warm, bl, vig; uniform vec2 res; ${COC}
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     vec3 film(vec3 x){ x = max(x, 0.); return clamp((x * (2.46 * x + .10)) / (x * (2.36 * x + .62) + .115), 0., 1.); }
-    void main(){ vec3 c = texture2D(t, vUv).rgb; float k = coc(vUv);
+    void main(){ vec3 c = min(max(texture2D(t, vUv).rgb, vec3(0.)), vec3(60.)); float k = coc(vUv);
       if (lowQ > .5) { c = mix(c, texture2D(tS, vUv).rgb, smoothstep(.12, .75, k) * .0); } else { vec4 f = texture2D(tF, vUv); c = mix(c, f.rgb, smoothstep(.06, .30, max(k, f.a))); }
       vec3 b = texture2D(tB, vUv).rgb; c += b * bl; 
       float l = dot(c, vec3(.25, .62, .13)); c = mix(vec3(l), c, 1.10); c *= mix(vec3(.90, 1.02, 1.10), vec3(1.05, 1., .94), smoothstep(.03, .55, l));
@@ -29,13 +29,16 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
   function draw(m, rt) { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qs, cam); }
   { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); W = Math.max(4, s.x); H = Math.max(4, s.y); } makeMain();
   return {
-    focus, get target() { return main; },
+    focus, focusOn(p, range = 0) { focus.at = p; focus.range = range; }, get target() { return main; },
     setSize(w, h, pr) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); if (s.x === W && s.y === H) return; W = Math.max(4, s.x); H = Math.max(4, s.y); size(); },
     setQuality(v) { if (v !== q) { q = v; makeMain(); } },
     render(dt, s) {
       const au = renderer.autoClear, sh = renderer.shadowMap.autoUpdate; renderer.autoClear = true; renderer.setRenderTarget(main); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = false; renderer.autoClear = false;
       // focus on where the foot will land, or on the giant's feet when nothing is up
-      if (s) { const a = s.feet[1 - s.active], x = s.up ? s.drop.x : (s.feet[0].x + s.feet[1].x) / 2, z = s.phase === 'title' ? Math.max(s.feet[0].z, s.feet[1].z) + 15 : s.up ? s.drop.z : (s.feet[0].z + s.feet[1].z) / 2 + 8; v.set(x, 2, z).applyMatrix4(camera.matrixWorldInverse); const d = Math.max(4, -v.z), k = 1 - Math.exp(-dt * 4); if (focus.auto !== false) { focus.d += (d - focus.d) * (Math.abs(d - focus.d) > 90 ? 1 : k); focus.r = Math.max(28, focus.d * .30); } }
+      if (s) {
+        const toe = s.phase === 'title' ? globalThis.__tiptoe?.views?.giant?.toePos : null, low_ = camera.position.y < 30; if (focus.at) v.copy(focus.at); else if (toe) v.copy(toe); else v.set(s.up ? s.drop.x : (s.feet[0].x + s.feet[1].x) / 2, 2, s.phase === 'title' ? Math.max(s.feet[0].z, s.feet[1].z) + 15 : s.up ? s.drop.z : (s.feet[0].z + s.feet[1].z) / 2 + 8);
+        v.applyMatrix4(camera.matrixWorldInverse); const d = Math.max(4, -v.z), k = 1 - Math.exp(-dt * 4); focus.d += (d - focus.d) * (Math.abs(d - focus.d) > 60 ? 1 : k); focus.r = focus.range || (low_ ? Math.max(12, focus.d * .62) : Math.max(28, focus.d * .30)); glow += ((s.phase === 'caught' ? 1 : 0) - glow) * (1 - Math.exp(-dt * 2.5)); final_.uniforms.bl.value = .62 + .34 * glow;
+      }
       let src = main.texture, w = W, h = H; for (let i = 0; i < mips.length; i++) { down.uniforms.t.value = src; down.uniforms.px.value.set(1 / w, 1 / h); down.uniforms.first.value = i ? 0 : 1; draw(down, mips[i]); src = mips[i].texture; w = mips[i].width; h = mips[i].height; }
       for (let i = mips.length - 1; i > 0; i--) { up.uniforms.t.value = mips[i].texture; up.uniforms.px.value.set(1 / mips[i].width, 1 / mips[i].height); up.uniforms.k.value = [0, .85, .85, .80, .72, .6][i]; draw(up, mips[i - 1]); }
       const cz = [camera.near, camera.far, 0, 0]; for (const m of [blur, final_]) { m.uniforms.tD.value = main.depthTexture; m.uniforms.cz.value.set(...cz); m.uniforms.fo.value.set(focus.d, focus.r, focus.k); }

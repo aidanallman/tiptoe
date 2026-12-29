@@ -17,6 +17,8 @@ export const parts = {
   drain(k, x, z) { k.at(x, .015, z); k.ink('#39454a', 0, .85); k.lathe([[.52, 0], [.0, .012]], 16); k.ink('#161c1f', 0, .6); for (let i = -2; i <= 2; i++) k.box(.62 - Math.abs(i) * .1, .012, .05, 0, .012, i * .16); k.up(); },
   pigeon(k, x, y, z, yaw) { k.at(x, y, z, yaw, .9); k.ink('#76838c', 0, .3); k.ball(.15, .15, .24, 8, 5); k.ink('#5b7a7c', 0, .5); k.at(0, .12, .12).ball(.09, .10, .10, 6, 4).up(); k.ink('#4d5861', 0, .3); k.at(0, -.01, -.24, 0, 1, .3).ball(.08, .03, .16, 5, 3).up(); k.up(); },
 };
+// two extra lamps the map does not know about, and one cat with a favourite bollard
+export const HERO_LAMPS = [{ x: 3.1, z: 50.6, h: 3.9 }, { x: -25.9, z: 56.5, h: 4.2 }], HERO_CATS = [{ x: 2.35, y: .98, z: 45.4, yaw: -.75, s: .62 }];
 export function createHero(U, scene, map) {
   const k = new Kit(), P = parts; if (!map.buildings[33]) return; const b = i => map.buildings[i];
   // the fronts of the houses on the right-hand side of the square, as local places: along the wall, away from the wall
@@ -30,6 +32,8 @@ export function createHero(U, scene, map) {
     if (m === 4) { put(1, .38, (x, z) => P.bicycle(k, x, z, B.yaw - Math.PI / 2, .17, '#7a3a34')); put(0, .32, (x, z) => P.milk(k, x, z)); }
     if (m === 5) { put(0, .55, (x, z) => P.tub(k, x, z, 1.2, i)); put(1, 1.8, (x, z) => P.cafe(k, x, z, B.yaw - .7)); }
     if (B.kind === 'shop' || R() < .35) { const [x, z] = at(B, -B.w * .42, 0); P.sign(k, x, 2.75, z, B.yaw, ['#7a2f2a', '#2f6a63', '#2e4f74', '#8a6a2a'][i % 4]); } });
+  for (let i = 0; i < 6; i++) { k.at(2.35, 0, 38.4 + i * 3.5); k.ink('#26343a', 0, .6); k.lathe([[.21, 0], [.19, .1], [.14, .16], [.13, .74], [.19, .78], [.19, .86], [.13, .97], [0, .99]], 10); k.up(); }
+  k.at(-7.5, 0, 40.5, .3); k.up();
   for (const [x, z] of [[-9.4, 53], [-2.2, 66.4], [-16, 48.6]]) P.drain(k, x, z);
   const m = new THREE.Mesh(k.build(), toyMaterial(U, 'static')); m.castShadow = m.receiveShadow = true; m.name = 'hero'; scene.add(m);
   // moths, who have never once slept

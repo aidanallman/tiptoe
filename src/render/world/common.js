@@ -13,13 +13,13 @@ export function makeUniforms() {
     wMoonVis: { value: v3(-0.17, 0.19, -1).normalize() },            // where the moon is drawn, lower and more central
     wMistAmt: { value: 1 }, wHazeAmt: { value: 1 }, wLampAmt: { value: 1 }, wWarm: { value: 0 },
     wFoot: { value: null }, wDrop: { value: v4(0, 0, 1, 0) }, wDropB: { value: v4(0, 0, 1, 0) }, wHits: { value: Array.from({ length: 6 }, () => v4(0, 0, -1, 0)) },
-    wCaught: { value: v4(0, 0, -1, 0) },                              // centre and radius of the big wave
+    wCaught: { value: v4(0, 0, -1, 0) }, wFocus: { value: v4() }, wReach: { value: v4(0, 0, 27, 25) }, wRip: { value: [v4(), v4(), v4()] },                              // centre and radius of the big wave
     wBld: { value: null }, wBreath: { value: 0 }, wGlitch: { value: 0 }, wWire: { value: v4() }, wPal: { value: v2() },
   };
 }
 
 export const AIR = /* glsl */`
-uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; uniform vec4 wAct, wCaught; uniform vec3 wMoonDir, wMoonVis; uniform float wMistAmt, wHazeAmt, wLampAmt, wWarm;
+uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; uniform vec4 wAct, wCaught; uniform vec3 wMoonDir, wMoonVis; uniform float wMistAmt, wHazeAmt, wLampAmt, wWarm; uniform vec4 wFocus, wReach, wRip[3];
 #ifndef saturate
 #define saturate(a) clamp(a, 0., 1.)
 #endif
@@ -27,17 +27,22 @@ vec3 wSky(vec3 rd) {                       // the sky as light: used for haze, r
   float y = max(rd.y, 0.), m = max(dot(normalize(vec3(rd.x, rd.y * .8, rd.z)), normalize(vec3(wMoonVis.x, wMoonVis.y * .8, wMoonVis.z))), 0.);
   vec3 c = mix(vec3(.0105, .0350, .0550), vec3(.0020, .0078, .0168), 1. - exp(-y * 3.4));
   c += vec3(.046, .084, .098) * pow(m, 5.) * exp(-y * 1.6) * .60 + vec3(.30, .38, .40) * pow(m, 34.) * .20;
-  c += vec3(.075, .030, .008) * wWarm * exp(-y * 9.);
   return c;
 }
 vec4 wLampG(vec2 p) { vec2 u = (p - vec2(${RECT.x0}., ${RECT.z0}.)) / vec2(${RECT.w}., ${RECT.h}.); vec4 l = texture2D(wLampTex, u); l.rgb *= wLampAmt; return l; }   // a: how high the ground is here
 vec3 wLamp(vec2 p) { return wLampG(p).rgb; }
 vec3 wGlow(vec2 p) { vec2 u = (p - wAct.xy) * wAct.z; vec2 e = smoothstep(vec2(.5), vec2(.44), abs(u - .5)); return texture2D(wGlowTex, u).rgb * e.x * e.y; }
 float wMist(vec2 p) { vec2 u = (p - wAct.xy) * wAct.z; vec2 e = smoothstep(vec2(.5), vec2(.42), abs(u - .5)); return mix(1., texture2D(wMistTex, u).r, e.x * e.y); }
+// Quiet: the city dims away from where the giant is about to step.
+float wCalm(vec2 p) { return wFocus.z * smoothstep(40., 118., length((p - wFocus.xy) * vec2(1., .82))); }
+// Rings of light running outward from a noise, like a stone dropped in a pond. And the big one, when everybody wakes.
+float wRing(vec2 p) { float s = 0.; for (int i = 0; i < 3; i++) { if (wRip[i].w <= 0.) continue; float l = length(p - wRip[i].xy), t = wRip[i].z, x = l - t * 40.; if (x > 14. || x < -44.) continue; s += wRip[i].w * exp(-l * .016) * (exp(-x * x * .045) + .55 * exp(-(x + 12.) * (x + 12.) * .055) + .28 * exp(-(x + 23.) * (x + 23.) * .055)); }
+  return s; }
+vec2 wWave(vec2 p) { if (wCaught.z < 0.) return vec2(0.); float x = length(p - wCaught.xy) - wCaught.z; return vec2(exp(-x * x * .0028) * step(x, 60.), smoothstep(6., -50., x)); }
 // Street light arriving at a point. Pools on the ground, climbs walls, leaves roofs to the moon.
 vec3 wLocal(vec3 p, vec3 n) {
   vec2 q = p.xz + n.xz * 1.3; vec4 g = wLampG(q); float y = p.y - g.a, h = max(y - 1.2, 0.); vec3 L = (g.rgb + wGlow(q)) / (1. + h * h * .055);
-  float up = smoothstep(3.2, 6.5, y); return L * mix(.62 + .38 * max(n.y, 0.), saturate(.62 - n.y * .75), up);
+  float up = smoothstep(3.2, 6.5, y); vec2 wv = wWave(p.xz); float rg = wRing(p.xz); return L * mix(.62 + .38 * max(n.y, 0.), saturate(.62 - n.y * .75), up) * (1. + wv.y * .9) + vec3(1., .56, .21) * (rg * 1.5 * (.45 + .55 * abs(n.y)) + wv.x * 2.4 + wv.y * .10);
 }
 // Everything between the eye and a point: distance haze, and the low mist lying in the streets.
 vec3 wAir(vec3 col, vec3 P, float mistK) {
@@ -45,6 +50,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
   float od = .0024 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 5.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
+  vec2 wv = wWave(P.xz); hz += vec3(.115, .050, .014) * wv.y * exp(-max(P.y, 0.) * .03) + vec3(.55, .28, .09) * wv.x; od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
   if (mistK > 0. && py < 16.) {
@@ -53,7 +59,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
     float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .70 + texture2D(wNoise, (B.xz + w2) * .037).r * .42;
     float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.40, 1.02, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .42) + .05 * min(mA, 1.);
     float t = exp(-seg * dens * .105 * wMistAmt * mistK);
-    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
+    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5 + vec3(1., .54, .19) * (wRing(A.xz) * .9 + wv.x * 1.3 + wv.y * .16)) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
     col = mix(cool + warm * .55, col, max(t, .10));
   }
   return col;
@@ -69,7 +75,7 @@ export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwVP = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;\n' + AIR).replace('#include <fog_fragment>', `
       ${lit ? `{ vec3 wn = inverseTransformDirection(normal, viewMatrix); gl_FragColor.rgb += diffuseColor.rgb * wLocal(wVP, wn) * ${lamp.toFixed(2)}; }` : ''}
-      gl_FragColor.rgb = wAir(gl_FragColor.rgb, wVP, ${mist.toFixed(2)});`);
+      gl_FragColor.rgb = min(max(wAir(max(gl_FragColor.rgb, vec3(0.)), wVP, ${mist.toFixed(2)}), vec3(0.)), vec3(60.));`);
   };
   m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|air' + lamp + mist; }; m.needsUpdate = true; return true;
 }
@@ -123,11 +129,12 @@ export function surface(U, { name, vDecl = '', vNormal = '', vMain = '', fDecl =
         outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * ao + reflectedLight.directSpecular;
         outgoingLight += alb * wLocal(wP, N) * ${lamp.toFixed(2)} * mix(.5, 1., ao);
         { float fr = pow(1. - saturate(dot(N, V)), 4.); outgoingLight += wSky(reflect(-V, N)) * (.05 + .95 * fr) * spec * (.3 + .7 * gloss) * ao; }
+        outgoingLight *= 1. - .56 * wCalm(wP.xz);
         ${glow}
         outgoingLight += emi;
         ${mark ? 'outgoingLight = wMark(outgoingLight, wP, N);' : ''}
         #include <opaque_fragment>`)
-      .replace('#include <fog_fragment>', `gl_FragColor.rgb = wAir(gl_FragColor.rgb, wP, ${mist.toFixed(2)});`);
+      .replace('#include <fog_fragment>', `gl_FragColor.rgb = min(max(wAir(gl_FragColor.rgb, wP, ${mist.toFixed(2)}), vec3(0.)), vec3(60.));`);
   };
   return m;
 }

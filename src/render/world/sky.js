@@ -1,6 +1,14 @@
 // The night itself: a soft enormous moon, thin cloud, stars, and the far city fading into haze.
 import * as THREE from 'three';
 import { AIR, HASH } from './common.js';
+// Torches and searchlights, for when everybody is up.
+export function createBeams(U, scene) {
+  const n = 9, g = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const t = -2.75 + 5.5 * i / (n - 1), r = 120 + (i * 53 % 90); a.set([Math.sin(t) * r * 1.15, -Math.cos(t) * r * .8 - 20, i * 1.7, .8 + (i * 37 % 10) / 16], i * 4); }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
+  const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, vertexShader: `attribute vec4 a; uniform highp float wT; uniform vec4 wCaught; uniform float wWarm; varying vec2 q; varying float k; void main(){ vec3 b = vec3(wCaught.x + a.x, 2., wCaught.y + a.y); float s = wT * .55 * a.w + a.z; vec3 d = normalize(vec3(-a.x * .004 + sin(s) * .55, 1., -a.y * .003 + cos(s * .8) * .35 + .1)); float L = 330.; vec3 p = b + d * L * position.y; vec3 sd = normalize(cross(d, cameraPosition - b)); p += sd * position.x * mix(1.2, 17., position.y); q = vec2(position.x, position.y); k = wWarm * step(0., wCaught.z) * smoothstep(0., 40., wCaught.z - length(a.xy)); gl_Position = k < .01 ? vec4(3.) : projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader: 'varying vec2 q; varying float k; void main(){ float e = 1. - q.x * q.x; gl_FragColor = vec4(vec3(1., .86, .62) * e * e * pow(1. - q.y, 1.5) * smoothstep(0., .02, q.y) * k * .30, 1.); }' });
+  const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 908; me.name = 'beams'; me.visible = false; scene.add(me); return me;
+}
 export function createSky(U, scene) {
   const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false,
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; gl_Position.z *= .999999; }',
@@ -15,13 +23,14 @@ export function createSky(U, scene) {
         if (disc > 0.) { float mz = sqrt(max(0., 1. - r * r)); vec2 su = mp * (1. + .25 * r * r); float ma = texture2D(wNoise, su * .23 + vec2(.17, .62)).r, mb = texture2D(wNoise, su * .62 + .4).r, mg = texture2D(wNoise, su * 1.4 + .1).b; float sea = smoothstep(.40, .62, ma * .66 + mb * .34 + (mg - .5) * .10); vec2 tc = su - vec2(.28, -.62); float ray = smoothstep(.55, .0, length(tc)) * (.5 + .5 * texture2D(wNoise, vec2(atan(tc.y, tc.x) * .32, .5)).r); vec3 mc = mix(vec3(1.36, 1.34, 1.20), vec3(.46, .60, .70), sea * .85) + ray * .28 * vec3(1., 1., .94) + (mg - .5) * .12; mc *= mix(.74, 1.05, pow(mz, .45)); mc *= .92 + .12 * dot(normalize(vec3(mp, mz)), vec3(-.4, .6, .5)); col = mix(col, mc * .46, disc); }
         float gl = max(r - 1., 0.); if (md > 0.) col += vec3(.50, .64, .70) * (exp(-gl * 2.4) * .15 + exp(-gl * .62) * .050) * (1. - disc);
         // thin cloud, silver near the moon
-        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85) * mix(1.15, .60, smoothstep(.62, .86, d)); col = mix(col, cc, cl * mix(.55, .50, disc)); }
+        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85) * mix(1.15, .60, smoothstep(.62, .86, d)); cc += vec3(.20, .085, .024) * wWarm * exp(-rd.y * 3.5); col = mix(col, cc, cl * mix(.55, .50, disc)); }
         // the far city, three sheets of it, and hills behind
         float az = atan(rd.x, -rd.z), e = rd.y + .012; vec3 hz = wSky(normalize(vec3(rd.x, .03, rd.z)));
         float hl = .050 + .034 * texture2D(wNoise, vec2(az * .20, .3)).r + .020 * texture2D(wNoise, vec2(az * .63, .7)).r; col = mix(col, hz * .80 + vec3(.004, .010, .014), smoothstep(px, -px, e - hl));
         for (int i = 0; i < 3; i++) { float fi = float(i), n = 62. - fi * 15., c, id; float az2 = az + cameraPosition.x * (.00035 + fi * .00025); float y = sil(az2, n, fi * 31. + 5., .030 - fi * .010, .062 - fi * .011, c, id); float s = smoothstep(px, -px, e - y); vec3 lc = mix(hz * (.80 - fi * .10), vec3(.010, .026, .038), .15 + fi * .14); lc = mix(hz * .92, lc, smoothstep(-.012, .030, e));
           vec2 wv = vec2(az2 * n * 4.5, e * 330. ), wi = floor(wv), wf = abs(fract(wv) - .5); float wh = h21(wi + fi * 40.); float far = 600. - fi * 90., dW = wCaught.z - far; float lit = step(.965, wh) + step(.42, wh) * smoothstep(0., 60., dW - h11(wi.x + wi.y) * 60.); lit *= step(wf.x, .30) * step(wf.y, .30) * step(e, y - .004) * step(.0, e); lc += vec3(1., .56, .20) * lit * (.26 + .14 * fi) * (.6 + .6 * h11(wh * 99.)); col = mix(col, lc, s); }
         col = mix(col, hz, smoothstep(.030, -.012, e) * .92);
+        col += vec3(.34, .150, .042) * wWarm * exp(-max(e, 0.) * 7.5) * (.8 + .5 * texture2D(wNoise, vec2(az * .4, e * .7 - wT * .01)).r);
         gl_FragColor = vec4(col, 1.); }` });
   const g = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), m); g.frustumCulled = false; g.renderOrder = 900; g.name = 'sky'; scene.add(g); return g;
 }

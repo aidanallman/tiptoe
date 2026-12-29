@@ -54,7 +54,7 @@ export function cityMaterial(U, tex, low) {
           vec3 cur = mix(vec3(.95, .30, .12), vec3(1., .80, .52), h11(h2 * 53.)); vec3 lit = warm * k * 3.6; lit = mix(lit, warm * cur * (.55 + gl.b) * 1.5, step(.02, gl.b) * step(.28, h2) * .92);
           // somebody at the window: up from below, a little sway, gone before the light goes
           if (far < .8 && wh > .52 && ly != ${WIN.PLANT}. && fr2 > .02) { float up = smoothstep(.35, 1.0, wT - tOn) * (1. - smoothstep(-2.2, -1.5, wT - tOff)); vec2 q = vec2((fr.x - .5 - .015 * sin(wT * 1.7 + wh * 30.) + (h2 - .5) * .10) * ${PW.toFixed(1)}, (fr.y - .5) * ${PH.toFixed(1)} + .62 - up * .50); float hd = length(q - vec2(0., .28)) - .135, tf = length(q - vec2(.05 * sign(h2 - .5), .42)) - .055, bd = length((q - vec2(0., -.12)) / vec2(1., 1.5)) - .22; float body = min(min(hd, h2 > .6 ? tf : 1.), bd); lit = mix(lit, warm * vec3(.05, .03, .03), smoothstep(.02, -.02, body) * up); }
-          emi = lit * gl.r * on; float mean = .30 * (1. - smoothstep(tOff + 1., tOff + 2., wT)) * step(vL.x, wT); emi = mix(emi, emi, far); emi += warm * on * pt.a * (1. - g0.r) * .10;
+          emi = lit * gl.r * on * (1. + .55 * wWarm) * mix(1., 1.6, far); float mean = .30 * (1. - smoothstep(tOff + 1., tOff + 2., wT)) * step(vL.x, wT); emi = mix(emi, emi, far); emi += warm * on * pt.a * (1. - g0.r) * .10;
         }
         if (vS.y > 1.5 && vS.y < 2.5 && id.y < .5) { emi *= 1.15; }
       }
