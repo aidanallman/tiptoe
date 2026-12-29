@@ -87,15 +87,15 @@ uniform sampler2D wFoot; uniform vec4 wDrop, wDropB, wHits[6];
 float wFootD(vec2 l) { l.x *= wDropB.y; return texture2D(wFoot, l / vec2(30., 50.) + .5).r * 16. - 6.; }
 vec3 wMark(vec3 col, vec3 P, vec3 N) {
   if (wDropB.x < .004) return col; vec2 r = P.xz - wDrop.xy; float aa = length(fwidth(P.xz)) * .75 + .02; if (dot(r, r) > 640.) return col;
-  vec2 l = vec2(r.x * wDrop.z - r.y * wDrop.w, r.x * wDrop.w + r.y * wDrop.z); float d = wFootD(l), bad = 0.;
-  for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
+  vec2 l = vec2(r.x * wDrop.z - r.y * wDrop.w, r.x * wDrop.w + r.y * wDrop.z); float d = wFootD(l), bad = 0., any = 0.;
+  for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
   float near_ = wDropB.z, gap = mix(1.7, .25, near_), a = atan(l.y * .5, l.x) * 9.;
   float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), w = mix(.34, .46, near_) + bad * .22;
   float line = 1. - smoothstep(w - aa * .5, w + aa, ring), dash = smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)); line *= mix(1., dash, smoothstep(.25, .6, bad));
-  float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = mix(.45, 1., smoothstep(.0, .5, N.y));
-  vec3 lc = mix(vec3(.80, .95, 1.06), vec3(1.7, .40, .24), smoothstep(.2, .55, bad));
+  float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = mix(.45, 1., smoothstep(.0, .5, N.y)) * mix(1., .30, smoothstep(1., 2.4, P.y));
+  vec3 lc = mix(vec3(.80, .95, 1.06), vec3(1.55, .30, .15), max(any * .62, smoothstep(.15, .5, bad)));
   col = mix(col, col * vec3(.13, .16, .22) + vec3(.002, .006, .012) + vec3(.16, .022, .01) * bad * fill, max(fill * mix(.62, .86, near_), soft) * wDropB.x);
-  float halo = exp(-ring * 1.5) * .10; return col + lc * (line * mix(1.0, 1.35, near_) * up + halo) * wDropB.x;
+  float halo = exp(-ring * 1.5) * .10 * mix(1., .4, smoothstep(1., 2.4, P.y)); return col + lc * (line * mix(1.0, 1.35, near_) * up + halo) * wDropB.x;
 }`;
 
 const REFL = /* glsl */`

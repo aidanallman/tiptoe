@@ -11,7 +11,7 @@ export const V = {
   wake: `W.sim.setHeld(false); W.cam(); ${go(0, 1)} W.world.wake(-10, 45, 55, .7); W.run(.7);`, wake2: `W.run(.45);`, wake3: `W.run(.5);`, wake4: `W.run(7);`,
   caught: `W.cam(); W.sim.setHeld(false); ${go(0, 1)} W.s.phase = 'caught'; W.s.phaseT = 0; W.world.wave(0, 40); W.run(.8);`, caught2: `W.run(.8);`, caught3: `W.run(.7);`,
   real0: `W.cam(); W.sim.setHeld(false); ${go(0, .6)} W.s.noise = 101; W.run(.7);`, real1: `W.run(.8);`, real2: `W.run(.7);`, real3: `W.run(1.6);`,
-  bad1: `W.cam(); W.sim.setHeld(false); ${go(0)} W.sim.setHeld(true); W.run(.5); W.sim.aimTo(26, 44); W.run(.6);`, bad2: `W.sim.setHeld(false); W.run(.45);`, bad3: `W.run(.5);`, bad4: `W.run(.6);`,
+bad1: `W.cam(); W.sim.setHeld(false); ${go(0)} W.sim.setHeld(true); W.run(.4); for (let i = 0; i < 20; i++) { W.sim.aimTo(-12, 78); W.run(.03); }`, bad2: `W.sim.setHeld(false); W.run(.55);`, bad3: `W.run(.3);`, bad4: `W.run(.5);`, bad5: `W.run(.5);`,
   street: `W.sim.setHeld(false); W.sim.toTitle(); W.cam([6, 2.6, 70], [-3, 5, 20], 50); W.run(1);`, street2: `W.cam([-26, 2.4, 62], [-31, 4, 20], 50); W.run(.3);`,
   moon: `W.sim.setHeld(false); W.sim.toTitle(); W.cam([4, 16, 130], [-10, 44, 0], 50); W.run(1);`,
   roofs: `W.sim.setHeld(false); W.sim.toTitle(); W.cam([30, 26, 96], [-10, 4, 40], 40); W.run(1);`,
