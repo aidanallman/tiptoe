@@ -42,6 +42,6 @@ export const SOLE = (() => { const p = []; for (let z = -17.4; z <= 17.4; z += 1
 export const SOLE_BOX = { x0: -7.7, x1: 9.2, z0: -17, z1: 17.1 };
 /** Is any part of the sock (foot 0 or 1, at x, z, yaw) over the rectangle b {x, z, w, d, yaw}? tail: how far it slid to get there. */
 export function underSole(x, z, yaw, foot, bx, bz, hw, hd, byaw, tail = 0) {
-  const s = Math.sin(yaw), c = Math.cos(yaw), k = foot === 0 ? 1 : -1, bs = Math.sin(byaw), bc = Math.cos(byaw), ox = x - bx, oz = z - bz; if (ox * ox + oz * oz > (hw + hd + 18 + tail) ** 2) return false;
+  const s = Math.sin(yaw), c = Math.cos(yaw), k = foot === 0 ? 1 : -1, bs = Math.sin(byaw), bc = Math.cos(byaw), ox = x - bx, oz = z - bz; if (ox * ox + oz * oz > (Math.hypot(hw, hd) + 18 + tail) ** 2) return false;
   for (let t = 0; ; t = Math.min(tail, t + 2.5)) { for (const p of SOLE) { const lx = p[0] * k, lz = p[1] - t, dx = ox + lx * c + lz * s, dz = oz - lx * s + lz * c; if (Math.abs(dx * bc - dz * bs) < hw && Math.abs(dx * bs + dz * bc) < hd) return true; } if (t >= tail) return false; }
 }

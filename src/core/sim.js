@@ -80,11 +80,15 @@ export function createSim(map, opts = {}) {
   }
   const yawFor = (foot, x) => clamp((x - state.feet[1 - foot].x) * 0.006, -0.22, 0.22);
 
+  // Houses near the print, looked up once and kept while the print stays in the neighbourhood.
+  const block = { x: 1e9, z: 1e9, list: [] };
+  function close(x, z, fn) { if (Math.abs(x - block.x) > 6 || Math.abs(z - block.z) > 6) { block.x = x; block.z = z; block.list.length = 0; near(x, z, 40, b => { if (Math.hypot(b.x - x, b.z - z) < 36 + Math.hypot(b.w, b.d) / 2) block.list.push(b); }); } for (const b of block.list) fn(b); }
+
   // ---- what is under a footprint at (x,z)
   // The sock's own outline decides, the same one the print is drawn with. tail: the stretch it slid over to get here.
   function hitsAt(x, z, yaw, eta, out, tail = 0, foot = state.active) {
-    out.length = 0; const hw = 7.4, hl = 16.6; let w = 0;
-    near(x, z, 34, b => { if (underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.d / 2, b.yaw, tail)) { out.push({ type: 'building', id: b.id }); w += WEIGHT.building; } });
+    out.length = 0; const hw = 7.4, hl = 16.6, sx = Math.sin(yaw), cz = Math.cos(yaw), mid = tail / 2; let w = 0;
+    close(x, z, b => { if (rectsOverlap(x - sx * mid, z - cz * mid, 9.3, 17.2 + mid, yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw) && underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.d / 2, b.yaw, tail)) { out.push({ type: 'building', id: b.id }); w += WEIGHT.building; } });
     for (const b of map.bridges) if (Math.abs(b.z - z) < 40 && underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.len / 2, b.yaw, tail)) { out.push({ type: 'bridge', id: b.id }); w += WEIGHT.bridge; }
     for (const b of map.boats) if (Math.abs(b.z - z) < 40 && underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.len / 2, b.yaw, tail)) { out.push({ type: 'boat', id: b.id }); w += WEIGHT.boat; }
     for (const c of cats) if (c.mode !== 'bolt' && onSole(x, z, yaw, foot, c.x, c.z) < 1.4) { out.push({ type: 'cat', id: c.id }); w += WEIGHT.cat; }
@@ -101,36 +105,37 @@ export function createSim(map, opts = {}) {
 
   // ---- where the foot comes down
   // Plays the way down in advance, tick for tick the same as air() below, including the rest of the lift if it is not finished yet.
+  const way = new Float32Array(600), passes = (y) => { let i = 599; while (i > 0 && way[i] < y) i--; return (i + 1) * STEP; };      // when the sock last comes down past height y
   function fallTime(y, vy, ft, done) {
-    let t = 0; const h = STEP; y = Math.max(y, 1);
+    let t = 0, n = 0; const h = STEP; y = Math.max(y, 1); way.fill(-1);
     while (y > 0 && t < 4) {
       if (y >= T.hover - 2.5) done = true;
       if (!done) vy += (clamp((T.hover + Math.sin((state.airT + t) * 2.6) * 0.35 - y) * 5, -20, T.riseSpeed) - vy) * (1 - Math.exp(-(vy < -1 ? T.catchK : T.liftK) * h));
       else { if (vy > 0) vy *= Math.exp(-14 * h); vy -= (T.fallA + T.fallJ * ft) * H.fall * (state.slipping ? 1.35 : 1) * h; ft += h; }
-      y += vy * h; t += h;
+      y += vy * h; t += h; if (n < 600) way[n++] = y;
     }
     endV = -vy; return t;
   }
   function swayAt(w, out) { const r = w * w * T.sway, a = state.airT * 2.3; out.x = Math.sin(a) * r; out.z = Math.cos(a * 0.8) * r * 0.8; return out; }
-  const sw = { x: 0, z: 0 }, scratch = [], best = [];
+  const sw = { x: 0, z: 0 }, scratch = [];
   function predict() {
     const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, f.vy, state.falling ? fallT : 0, peaked || state.slipping), v = endV;
     state.landIn = eta; swayAt(state.wobble, sw);
     // Then the way across, with the lazy swing, the sway and the wind all played forward.
-    const gx = Math.sin(f.yaw) * skid, gz = Math.cos(f.yaw) * skid, px = state.falling ? mag.x : 0, pz = state.falling ? mag.z : 0, h = 1 / 60; let x = f.x - px, z = f.z - pz, vx = f.vx, vz = f.vz;
+    const gx = Math.sin(f.yaw) * skid, gz = Math.cos(f.yaw) * skid, h = 1 / 60; let x = f.x, z = f.z, g = 0, vg = 0, vx = f.vx, vz = f.vz;
     for (let t = 0; t < eta; t += h) {
       const d = Math.min(h, eta - t), w = lerp(T.swing, T.follow, smooth((liftT + t) / T.swingT)), wob = smooth((state.airT + t - T.wobbleFrom) / (T.wobbleTo - T.wobbleFrom)), r = wob * wob * T.sway, q = (state.airT + t) * 2.3;
-      vx += (w * w * (aim.x + Math.sin(q) * r + W.windIn(t) - gx - x) - 2 * w * vx) * d; vz += (w * w * (aim.z + Math.cos(q * 0.8) * r * 0.8 - gz - z) - 2 * w * vz) * d; x += vx * d; z += vz * d;
+      vx += (w * w * (aim.x + mag.x + Math.sin(q) * r + W.windIn(t) - gx - x) - 2 * w * vx) * d; vz += (w * w * (aim.z + mag.z + Math.cos(q * 0.8) * r * 0.8 - gz - z) - 2 * w * vz) * d; x += vx * d; z += vz * d; vg += (w * w * (1 - g) - 2 * w * vg) * d; g += vg * d;      // g: how much of a nudge still arrives in time
     }
     x += gx; z += gz;
     const yaw = yawFor(state.active, x); if (tickN % 4 === 0) skidWant = T.skid && !NOSKID.has(surfaceAt(state.drop.x, state.drop.z)) ? T.skid : 0;
-    if (tickN % 4 === 0) {                                  // the magnet: the sock would rather stand beside a house than in it, and the print shows it moving over
-      let bw = hitsAt(x, z, yaw, eta, best, skid), bx = 0, bz = 0;
-      if (bw > 0) for (const r of [0.25, 0.5, 0.75, 1]) for (let k = 0; k < 12; k++) { const ox = Math.cos(k * TAU / 12) * r * T.magnet * H.magnet, oz = Math.sin(k * TAU / 12) * r * T.magnet * H.magnet; const ww = hitsAt(x + ox, z + oz, yaw, eta, scratch, skid) + r * 0.3; if (ww < bw - 0.05) { bw = ww; bx = ox; bz = oz; } }
+    if (tickN % 8 === 0 && g > 0.9) {                      // the magnet: the sock would rather stand beside a house than in it, and the print shows it moving over. It makes up its mind and keeps it.
+      const M = T.magnet * H.magnet, at = (ox, oz) => hitsAt(x + (ox - mag.x) * g, z + (oz - mag.z) * g, yaw, eta, scratch, skid), plain = at(0, 0); let bw = plain, bx = 0, bz = 0;
+      if (plain > 0) { bw = at(magWant.x, magWant.z) + Math.hypot(magWant.x, magWant.z) / M * 0.3 - 0.2; bx = magWant.x; bz = magWant.z; for (const r of [0, 0.25, 0.5, 0.75, 1]) for (let k = 0; k < (r ? 12 : 1); k++) { const ox = Math.cos(k * TAU / 12) * r * M, oz = Math.sin(k * TAU / 12) * r * M, s = r ? Math.max(0, 1 - 0.45 / (r * M)) : 1, ww = Math.max(at(ox, oz), r ? at(ox * s, oz * s) : 0) + r * 0.3; if (ww < bw - 0.05) { bw = ww; bx = ox; bz = oz; } } }
       magWant.x = bx; magWant.z = bz;
     }
     const k = 1 - Math.exp(-9 * STEP); mag.x += (magWant.x - mag.x) * k; mag.z += (magWant.z - mag.z) * k;
-    state.drop.x = x + mag.x; state.drop.z = z + mag.z; state.drop.yaw = yaw;
+    state.drop.x = x; state.drop.z = z; state.drop.yaw = yaw;
     if (tickN % 4 === 0) { const hits = []; const ww = hitsAt(state.drop.x, state.drop.z, yaw, eta, hits, skid); state.hits = hits; state.clear = clamp(1 - ww / 2.5, 0, 1); listen(eta > 0 ? v : 0); }
   }
   function idlePreview() { const r = reachFrom(state.feet[1 - state.active], state.active), f = state.feet[state.active]; Object.assign(state.reach, r); Object.assign(state.drop, { x: f.x, z: f.z, yaw: f.yaw }); state.hits = []; state.clear = 1; state.landIn = 0; }
@@ -175,10 +180,12 @@ export function createSim(map, opts = {}) {
   }
   // The promise: what happens if you touch nothing from here, at the moment it lands. heardNow: what if it touched this instant.
   function listen(v) {
-    const f = state.feet[state.active], su = surfaceAt(state.drop.x, state.drop.z), then = maskIn(state.landIn), n = loudness(v, su, state.hits, state.slipping, f.wet);
+    const f = state.feet[state.active], su = surfaceAt(state.drop.x, state.drop.z), cover = (t) => { const k = Math.min(0.25, t * 0.2); return Math.min(maskIn(t - k), maskIn(t), maskIn(t + k)); }, then = cover(state.landIn), n = loudness(v, su, state.hits, state.slipping, f.wet);
     state.heard = carries(n, then); state.heardNow = state.falling ? Math.min(state.heard, carries(loudness(-f.vy, su, state.hits, state.slipping, f.wet))) : 0; state.quietNow = state.heardNow === 0;
     sleepers(state.drop.x, state.drop.z, state.drop.yaw, state.heard, LEN, RAD, hear); if (state.heard) for (const h of state.hits) if (h.type === 'building') { const b = map.buildings[h.id]; if (b.people && !wokeSet.has(b.id) && !hear.includes(b)) hear.push(b); }
-    if (state.hits.some(h => h.type === 'wire' && !twanged.has(h.id) && f.y > map.wires.find(q => q.id === h.id).y)) { const far = carries(WIRE, then); if (far) { sleepers(state.drop.x, state.drop.z, 0, far, 0, 1.5, twang); for (const b of twang) if (!hear.includes(b)) hear.push(b); state.heard = Math.max(state.heard, far - 5); } }      // a wire sings on the way down
+    for (const h of state.hits) if (h.type === 'wire' && !twanged.has(h.id)) {      // a wire sings on the way down, a little before the landing
+      const q = map.wires.find(k => k.id === h.id); if (f.y <= q.y && f.vy < 0) continue; const far = carries(WIRE, cover(passes(q.y))); if (!far) continue; sleepers(state.drop.x, state.drop.z, 0, far + 1, 0, 1.5, twang); for (const b of twang) if (!hear.includes(b)) hear.push(b); if (twang.length) state.heard = Math.max(state.heard, far - 5);
+    }
     state.quiet = state.heard === 0; state.stir = hear.map(b => b.id); state.wakes = hear.reduce((q, b) => q + heads(b), 0);
   }
 
@@ -277,7 +284,7 @@ export function createSim(map, opts = {}) {
     f.vx += (w * w * (tx - f.x) - 2 * w * f.vx) * dt; f.vz += (w * w * (tz - f.z) - 2 * w * f.vz) * dt; f.x += f.vx * dt; f.z += f.vz * dt;
     f.yaw += (yawFor(state.active, f.x) - f.yaw) * (1 - Math.exp(-6 * dt));
     const y0 = f.y; f.y += f.vy * dt;
-    for (const q of map.wires) if (f.vy < 0 && f.y < q.y && y0 >= f.y && !twanged.has(q.id) && f.y < q.y && crossesWire(f.x, f.z, f.yaw, q)) { twanged.add(q.id); emit('wire', { id: q.id, x: f.x, z: f.z }); makeNoise(WIRE, f.x, f.z, 'wire'); }
+    for (const q of map.wires) if (f.vy < 0 && f.y < q.y && y0 >= f.y && !twanged.has(q.id) && f.y < q.y && state.hits.some(h => h.type === 'wire' && h.id === q.id)) { twanged.add(q.id); emit('wire', { id: q.id, x: f.x, z: f.z }); makeNoise(WIRE, f.x, f.z, 'wire'); }
     if (f.y <= 0 && back) { Object.assign(f, { x: from.x, z: from.z, y: 0, vx: 0, vy: 0, vz: 0, planted: true }); state.up = state.held = state.twitch = false; state.airT = state.wobble = 0; idlePreview(); emit('twitch', { foot: state.active, x: f.x, z: f.z }); return; }
     if (f.y <= 0) { if (state.falling || f.vy < 0) land(); else f.y = 0; }
   }
