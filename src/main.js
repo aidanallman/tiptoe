@@ -107,5 +107,5 @@ if (!onlyGrey) try { const m = await import('./render/post.js'); post = m.create
 if (num('district') !== null) hooks.teleport(num('district'));
 frame(1 / 60); performance.mark('built');
 // Every shader gets ready side by side before the curtain, then the first real picture, then the rest of town goes up quietly behind it.
-try { views.world.adopt?.(); await Promise.race([post?.warm?.(scene), new Promise(r => setTimeout(r, 12000))]); if (harness || num('district') !== null) await views.world.stream?.(12); } catch (e) { console.warn('[tiptoe] warm-up skipped: ' + e.message); }
-performance.mark('warm'); draw(1 / 60); performance.mark('first-frame'); hooks.ready = true; last = performance.now(); requestAnimationFrame(loop); views.world.stream?.().then(() => post?.warm?.(scene, camera, 4)).catch(() => {});
+try { views.world.adopt?.(); await Promise.race([post?.warm?.(scene, camera, 8, !harness && num('district') === null), new Promise(r => setTimeout(r, 12000))]); if (harness || num('district') !== null) await views.world.stream?.(12); } catch (e) { console.warn('[tiptoe] warm-up skipped: ' + e.message); }
+performance.mark('warm'); draw(1 / 60); performance.mark('first-frame'); hooks.ready = true; last = performance.now(); requestAnimationFrame(loop); Promise.all([views.world.stream?.(), post?.rest]).then(() => post?.warm?.(scene, camera, 4)).catch(() => {});

@@ -28,16 +28,33 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
     { t: { value: null }, tB: { value: null }, tF: { value: null }, tS: { value: null }, tD: { value: null }, cz: { value: new THREE.Vector4() }, fo: { value: new THREE.Vector3() }, time: { value: 0 }, lowQ: { value: 0 }, warm: { value: 0 }, bl: { value: .62 }, vig: { value: .34 }, res: { value: new THREE.Vector2() } });
   function draw(m, rt) { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qs, cam); }
   { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); W = Math.max(4, s.x); H = Math.max(4, s.y); } makeMain();
-  // Hand every shader in the scene to the driver at once, a few a frame, and wait until all are ready, so nothing stalls later.
-  async function warm(things, eye = camera, ms = 8) {
-    const seen = new Set(), wait = []; let t = performance.now(); const kick = (rt, fn) => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); wait.push(fn()); renderer.setRenderTarget(old); }, list = [];
-    for (const o of [].concat(things)) o.traverse(m => { if (m.material && !m.isSprite) { const k = [].concat(m.material).map(x => x.uuid).join() + !!m.isInstancedMesh + !!m.isSkinnedMesh + m.receiveShadow; if (!seen.has(k)) { seen.add(k); list.push(m); } } });
-    for (const m of list) { kick(main, () => renderer.compileAsync(m, eye, scene)); if (performance.now() - t > ms) { await new Promise(r => requestAnimationFrame(r)); t = performance.now(); } }
-    if (!warmed) { warmed = true; for (const [m, rt] of [[down, mips[0]], [up, mips[0]], ...(low() ? [] : [[blur, dof]]), [final_, null]]) kick(rt, () => { const s = new THREE.Scene(); s.add(new THREE.Mesh(quad.geometry, m)); return renderer.compileAsync(s, cam); }); }
-    await Promise.all(wait);
+  // Hand every shader to the driver at once, wait until all are ready, then draw each thing into one pixel so nothing stalls on its first real frame.
+  // With `opening`, only what the first shot can see is waited for. The rest wears a blank stand-in (it still casts its shadow) and follows behind the curtain.
+  const HAND = 9, rest = () => new Promise(r => requestAnimationFrame(r)), keyOf = m => [].concat(m.material).map(x => x.uuid).join() + !!m.isInstancedMesh + !!m.isSkinnedMesh + m.receiveShadow, touched = new Set();
+  function touch(m, eye) {
+    const undo = [], set = (o, k, x) => { const was = o[k]; undo.push(() => { o[k] = was; }); o[k] = x; }, hand = o => { const l = o.layers.mask; undo.push(() => { o.layers.mask = l; }); o.layers.enable(HAND); }, sm = renderer.shadowMap, old = renderer.getRenderTarget(), cam2 = eye.clone(); cam2.layers.set(HAND);
+    scene.traverse(o => { if (o.isLight && o.layers.test(eye.layers)) hand(o); }); for (let o = m; o; o = o.parent) if (!o.visible) set(o, 'visible', true);
+    hand(m); set(m, 'frustumCulled', false); if (m.isInstancedMesh && !m.count) set(m, 'count', 1); set(sm, 'autoUpdate', m.castShadow && sm.enabled); set(scene, 'matrixWorldAutoUpdate', false); main.scissorTest = true; main.scissor.set(0, 0, 1, 1);
+    try { renderer.setRenderTarget(main); renderer.render(scene, cam2); } finally { while (undo.length) undo.pop()(); main.scissorTest = false; main.scissor.set(0, 0, W, H); renderer.setRenderTarget(old); }
+  }
+  const inView = (m, fr) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; if (m.userData.late) return false; if (m.isInstancedMesh) return !m.frustumCulled || fr.intersectsObject(m); if (!m.isSkinnedMesh && m.frustumCulled) return fr.intersectsObject(m); if (!m.getVertexPosition) return true; const n = m.geometry.attributes.position.count, p = new THREE.Vector3(); for (let i = 0; i < n; i += Math.max(1, n / 160 | 0)) if (fr.containsPoint(m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld))) return true; return false; };
+  async function warm(things, eye = camera, ms = 8, opening = false) {
+    const all = new Map(), wait = []; let t = performance.now(); const kick = (rt, fn) => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); const p = fn(); renderer.setRenderTarget(old); return p; }, breathe = async () => { if (performance.now() - t > ms) { await rest(); t = performance.now(); } };
+    for (const o of [].concat(things)) o.traverse(m => { if (m.material && !m.isSprite && !m.userData.standin) { const k = keyOf(m) + eye.layers.mask; if (!touched.has(k)) (all.get(k) || all.set(k, []).get(k)).push(m); } });
+    let now = [...all], later = [];
+    if (opening) { eye.updateMatrixWorld(); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)); now = []; for (const e of all) (e[1].some(m => inView(m, fr)) ? now : later).push(e); }
+    const blank = later.length ? new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) : null, back = []; if (blank) blank.userData.noAir = true;
+    const start = async list => { for (const [k, ms_] of list) { touched.add(k); wait.push(kick(main, () => renderer.compileAsync(ms_[0], eye, scene))); await breathe(); } };
+    await start(now);
+    if (!warmed) { warmed = true; for (const [m, rt] of [[down, mips[0]], [up, mips[0]], ...(low() ? [] : [[blur, dof]]), [final_, null]]) wait.push(kick(rt, () => { const s = new THREE.Scene(); s.add(new THREE.Mesh(quad.geometry, m)); return renderer.compileAsync(s, cam); })); }
+    await Promise.all(wait); for (const [, l] of now) { touch(l[0], eye); await breathe(); }
+    if (!later.length) return;
+    for (const [, l] of later) for (const m of l) { const real = m.material; m.material = blank; m.userData.standin = true; back.push([m, real]); }
+    const dress = m => { const i = back.findIndex(b => b[0] === m); if (i < 0) return; m.material = back[i][1]; delete m.userData.standin; back.splice(i, 1); };
+    api.rest = (async () => { for (const [k, l] of later) { if (globalThis.__tiptoe?.state?.phase !== 'title') break; const m = l[0], real = back.find(b => b[0] === m)[1], twin = m.clone(false); twin.material = real; touched.add(k); await kick(main, () => renderer.compileAsync(twin, eye, scene)); await rest(); dress(m); touch(m, eye); l.forEach(dress); await rest(); } })().catch(() => {}).then(() => { while (back.length) dress(back[0][0]); });
   } let warmed = false;
-  return {
-    warm, focus, focusOn(p, range = 0) { focus.at = p; focus.range = range; }, get target() { return main; },
+  const api = {
+    warm, touch, rest: null, focus, focusOn(p, range = 0) { focus.at = p; focus.range = range; }, get target() { return main; },
     setSize(w, h, pr) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); if (s.x === W && s.y === H) return; W = Math.max(4, s.x); H = Math.max(4, s.y); size(); },
     setQuality(v) { if (v !== q) { q = v; makeMain(); } },
     render(dt, s) {
@@ -55,4 +72,5 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
     },
     dispose() { main.dispose(); mips.forEach(m => m.dispose()); dof.dispose(); },
   };
+  return api;
 }

@@ -108,7 +108,7 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   }
 
   // ---- mirror for the canals
-  const vc = new THREE.PerspectiveCamera(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), rt = K.ref ? new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 0 }) : null, plane = new THREE.Plane(), cp = new THREE.Vector4(), qv = new THREE.Vector4(), size2 = new THREE.Vector2();
+  const vc = new THREE.PerspectiveCamera(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), rt = K.ref ? new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 }) : null, plane = new THREE.Plane(), cp = new THREE.Vector4(), qv = new THREE.Vector4(), size2 = new THREE.Vector2();
   function mirror(camera) {
     refl.k.value = 0; if (!rt || !K.ref || camera.position.y < .5) return; pm.multiplyMatrices(camera.projectionMatrix, tmpM.copy(camera.matrixWorld).invert()); fr.setFromProjectionMatrix(pm); const street = camera.position.z < 150 && camera.position.y < 24; if (!street && (!fr.intersectsBox(wbox) || camera.position.z < wz0 - 10 || camera.position.z > wz1 + 260)) return;
     renderer.getDrawingBufferSize(size2); const w = Math.max(2, Math.round(size2.x * K.ref)), h = Math.max(2, Math.round(size2.y * K.ref)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
