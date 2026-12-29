@@ -116,9 +116,13 @@ export function createSim(map, opts = {}) {
   function predict() {
     const f = state.feet[state.active], held = state.held && !state.slipping, eta = fallTime(held ? Math.max(f.y, T.minLift) : f.y, f.vy, state.falling ? fallT : 0, peaked || state.slipping), v = endV;
     state.landIn = eta; swayAt(state.wobble, sw);
-    const w = T.follow, e = Math.exp(-w * eta), gx = Math.sin(f.yaw) * skid, gz = Math.cos(f.yaw) * skid, tx = aim.x + sw.x - gx, tz = aim.z + sw.z - gz, pre = state.falling ? mag : { x: 0, z: 0 };
-    const dx = f.x - tx - pre.x, dz = f.z - tz - pre.z; let x = tx + gx + (dx + (f.vx + w * dx) * eta) * e, z = tz + gz + (dz + (f.vz + w * dz) * eta) * e;
-    if (W.windy) x += W.drift(eta, w);                      // the print already knows about the gust
+    // Then the way across, with the lazy swing, the sway and the wind all played forward.
+    const gx = Math.sin(f.yaw) * skid, gz = Math.cos(f.yaw) * skid, px = state.falling ? mag.x : 0, pz = state.falling ? mag.z : 0, h = 1 / 60; let x = f.x - px, z = f.z - pz, vx = f.vx, vz = f.vz;
+    for (let t = 0; t < eta; t += h) {
+      const d = Math.min(h, eta - t), w = lerp(T.swing, T.follow, smooth((liftT + t) / T.swingT)), wob = smooth((state.airT + t - T.wobbleFrom) / (T.wobbleTo - T.wobbleFrom)), r = wob * wob * T.sway, q = (state.airT + t) * 2.3;
+      vx += (w * w * (aim.x + Math.sin(q) * r + W.windIn(t) - gx - x) - 2 * w * vx) * d; vz += (w * w * (aim.z + Math.cos(q * 0.8) * r * 0.8 - gz - z) - 2 * w * vz) * d; x += vx * d; z += vz * d;
+    }
+    x += gx; z += gz;
     const yaw = yawFor(state.active, x); if (tickN % 4 === 0) skidWant = T.skid && !NOSKID.has(surfaceAt(state.drop.x, state.drop.z)) ? T.skid : 0;
     if (tickN % 4 === 0) {                                  // the magnet: the sock would rather stand beside a house than in it, and the print shows it moving over
       let bw = hitsAt(x, z, yaw, eta, best, skid), bx = 0, bz = 0;

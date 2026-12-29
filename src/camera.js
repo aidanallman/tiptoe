@@ -19,7 +19,7 @@ export function createRig(camera, map) {
   const pos = new Spring3(), look = new Spring3(), want = new THREE.Vector3(), wantL = new THREE.Vector3(), pose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 45 };
   let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0, wob = 0, proud = 0; const beatAt = { x: 0, z: 0 }, fix = { tilt: 0, turn: 0, wide: 0 };
   // Whatever the step, the whole print and the whole head stay in the picture. Tilts first, turns if it must, and only then opens the lens a little.
-  const HAIR = 123, TOP = 0.03, LOW = 0.075, SIDE = 0.86, DEG = Math.PI / 180;
+  const HAIR = 130, TOP = 0.025, LOW = 0.075, SIDE = 0.86, DEG = Math.PI / 180;
   function keepIn(s, p, l, f, dt) {
     let tilt = 0, turn = 0, wide = 0; const on = s.phase === 'play' && overW < 0.5;
     if (on) {
