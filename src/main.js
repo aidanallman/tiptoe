@@ -4,7 +4,6 @@ import { buildMap } from './map/map.js';
 import { createSim } from './core/sim.js';
 import { createRig } from './camera.js';
 import { createInput } from './input.js';
-import { createLanding } from './landing.js';
 import * as grey from './greybox.js';
 
 const q = new URLSearchParams(location.search), num = (k) => (q.has(k) ? +q.get(k) : null), harness = q.get('harness') === '1', onlyGrey = q.get('grey') === '1';
@@ -66,7 +65,7 @@ function frame(dt) {
   input.update(dt); sim.advance(dt, scale);
   const events = sim.drain(); for (const e of events) if (e.type === 'caught') slowT = 0.55;
   const vdt = state.hitStop > 0 ? dt * 0.08 : dt * scale;
-  rig.update(vdt, state, events); landing.update(vdt, state);
+  rig.update(vdt, state, events);
   run('world', vdt, events); run('giant', vdt, events); run('audio', dt, events); run('hud', dt, events);
   hooks.onFrame?.(vdt, state, events);
 }
@@ -93,7 +92,6 @@ const hooks = window.__tiptoe = {
   info: () => ({ fps: +fps.toFixed(1), quality, pixelRatio: +renderer.getPixelRatio().toFixed(2), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, grey: Object.keys(views).filter(k => views[k].grey), broken }),
 };
 
-const landing = createLanding({ scene, map, sim });
 size();
 await Promise.all(Object.keys(makers).map(load));
 if (!onlyGrey) try { const m = await import('./render/post.js'); post = m.createPost({ THREE, renderer, scene, camera, quality, map }); hooks.post = post; size(); } catch (e) { broken.post = e.message; if (!/fetch|import|404/i.test(e.message)) console.warn('[tiptoe] post skipped: ' + (e.stack || e.message)); post = null; }

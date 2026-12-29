@@ -4,41 +4,48 @@ import * as THREE from 'three';
 import { clamp, lerp, smooth } from './map/geom.js';
 import { reachFrom } from './core/foot.js';
 
-// d: distance ahead of the landing zone, y: height, ly/lz: where to look relative to the landing zone, fov: vertical degrees
+// d: distance ahead of the landing zone, x: step to the side, y: height, ly/lz: where to look relative to the landing zone, fov: vertical degrees.
+// rest and held keep the whole giant, face included. fall leans in to the sock. react finds the face again for half a second.
+// Three framings were photographed (low hero, over the rooftops, from the air). Rooftops won: eyes, horizon and a readable print.
 export const SHOTS = {
-  wide: { rest: { d: 146, y: 90, ly: 57, lz: -14, fov: 52 }, held: { d: 88, y: 86, ly: 10, lz: -7, fov: 47 } },
-  tall: { rest: { d: 150, y: 104, ly: 32, lz: -14, fov: 60 }, held: { d: 74, y: 85, ly: 7, lz: -6, fov: 60 } },
+  wide: { rest: { d: 136, x: 30, y: 74, ly: 50, lz: -18, fov: 55 }, held: { d: 110, x: 28, y: 70, ly: 47, lz: -16, fov: 61 }, fall: { d: 88, x: 23, y: 69, ly: 30, lz: -10, fov: 58 }, react: { d: 103, x: 25, y: 71, ly: 58, lz: -20, fov: 57 } },
+  tall: { rest: { d: 148, x: 16, y: 84, ly: 46, lz: -16, fov: 60 }, held: { d: 131, x: 14, y: 80, ly: 44, lz: -16, fov: 61 }, fall: { d: 102, x: 10, y: 78, ly: 30, lz: -10, fov: 60 }, react: { d: 117, x: 12, y: 80, ly: 52, lz: -20, fov: 58 } },
 };
-const mix = (a, b, t) => ({ d: lerp(a.d, b.d, t), y: lerp(a.y, b.y, t), ly: lerp(a.ly, b.ly, t), lz: lerp(a.lz, b.lz, t), fov: lerp(a.fov, b.fov, t) });
+const KEYS = ['d', 'x', 'y', 'ly', 'lz', 'fov'], mix = (a, b, t) => { const o = {}; for (const k of KEYS) o[k] = lerp(a[k], b[k], t); return o; };
 class Spring3 { constructor() { this.v = new THREE.Vector3(); this.p = new THREE.Vector3(); } go(to, w, dt) { const e = Math.exp(-w * dt), d = this.p.clone().sub(to), t = this.v.clone().addScaledVector(d, w).multiplyScalar(dt); this.v.addScaledVector(t, -w).multiplyScalar(e); this.p.copy(to).add(d.add(t).multiplyScalar(e)); return this.p; } set(p) { this.p.copy(p); this.v.set(0, 0, 0); } }
 
+const REACT = 0.55;
 export function createRig(camera, map) {
   const pos = new Spring3(), look = new Spring3(), want = new THREE.Vector3(), wantL = new THREE.Vector3(), pose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 45 };
-  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title';
+  let hold = 0, fov = 46, aspect = 16 / 9, kick = 0, kickV = 0, t = 0, over = null, overW = 0, overTo = 0, overRate = 1, first = true, glide = 0, az = 0, phase = 'title', beat = 0, fallK = 0; const beatAt = { x: 0, z: 0 };
   const rig = {
+    shots: SHOTS, get beat() { return beat; },
     get hold() { return hold; }, get azimuth() { return az; },
     setOverride(fn, fadeIn = 1) { over = fn; overTo = 1; overRate = fadeIn > 0 ? 1 / fadeIn : 1e6; },
     clearOverride(fadeOut = 1) { overTo = 0; overRate = fadeOut > 0 ? 1 / fadeOut : 1e6; },
     snap() { first = true; },
     setAspect(a) { aspect = a; },
     update(dt, s, events) {
-      t += dt; const tall = clamp((1.15 - aspect) / 0.55, 0, 1), a = SHOTS.wide, b = SHOTS.tall;
+      t += dt; const tall = clamp((1.15 - aspect) / 0.55, 0, 1), W = SHOTS.wide, L = SHOTS.tall;
       if (s.phase !== phase) { if (s.phase === 'play') glide = phase === 'title' ? 2.6 : phase === 'caught' ? 0.9 : 0; phase = s.phase; }
       glide = Math.max(0, glide - dt);
       const toHold = s.up && s.phase === 'play' ? 1 : 0; hold += (toHold - hold) * (1 - Math.exp(-(toHold ? 3.0 : 1.5) * dt));
-      const h = smooth(hold), shot = mix(mix(a.rest, a.held, h), mix(b.rest, b.held, h), tall);
-      const st = s.feet[1 - s.active], r = reachFrom(st, s.active), cx = lerp((st.x + r.x) / 2, r.x, h * 0.6), cz = r.z;
-      const fall = s.falling ? clamp(1 - s.landIn / 1.3, 0, 1) : 0, fx = lerp(cx, s.drop.x, s.up ? 0.18 + fall * 0.22 : 0), fz = s.phase === 'home' ? st.z + 12 : lerp(cz, s.drop.z, s.up ? 0.18 + fall * 0.22 : 0);
+      for (const e of events) if (e.type === 'land' && s.phase === 'play') { beat = REACT; beatAt.x = e.x; beatAt.z = e.z; }
+      if (s.up || s.phase !== 'play') beat = Math.min(beat, 0.001); beat = Math.max(0, beat - dt);
+      const nearK = s.falling ? smooth(1 - s.landIn / 1.15) : 0; fallK += (nearK - fallK) * (1 - Math.exp(-(nearK > fallK ? 9 : 4) * dt));
+      const h = smooth(hold), shotOf = (S) => mix(mix(mix(S.rest, S.held, h), S.fall, fallK), S.react, smooth(beat / REACT * 1.6)), shot = mix(shotOf(W), shotOf(L), tall);
+      const st = s.feet[1 - s.active], r = reachFrom(st, s.active), near = s.up ? 0.22 + fallK * 0.4 : 0; let fx = lerp(lerp((st.x + r.x) / 2, r.x, h * 0.6), s.drop.x, near), fz = s.phase === 'home' ? st.z + 12 : lerp(r.z, s.drop.z, near);
+      if (beat > 0) { fx = beatAt.x; fz = beatAt.z + 4; }
       // On the way home the camera swings round to the side, and the cottage comes into view.
-      const homeward = smooth((st.z - (map.length - 165)) / 110); az = -1.62 * homeward + 0.05 * Math.sin(st.z * 0.013);
-      let d = shot.d * (1 - fall * 0.07) + homeward * 26, y = shot.y * (1 - fall * 0.05), ly = shot.ly + homeward * 10, w = 3.4;
+      const homeward = smooth((st.z - (map.length - 165)) / 110); az = -1.62 * homeward;
+      let d = shot.d + homeward * 26, y = shot.y + homeward * 14, ly = shot.ly, w = 3.6; const side = shot.x * (1 - homeward);
       if (s.phase === 'title') { const u = Math.min(1, s.phaseT / 12); want.set(-15 + u * 3, 5 + u * 1.5, 71 - u * 4); wantL.set(1, 17 + u * 9, 10); w = 1.2; }
       else {
         if (s.phase === 'caught') { d += lerp(62, 40, tall); y += 46; ly = lerp(54, 52, tall); w = 1.9; }
         if (s.phase === 'home') { d += lerp(66, 120, tall); y -= 20; ly = 62; w = 1.1; }
         const lx = Math.cos(az), sx = Math.sin(az);
         wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(6, 14, tall));
-        want.set(fx * 0.55 + sx * d, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
+        want.set(fx * 0.6 + side + sx * d, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
         if (glide > 0) w = lerp(w, 1.5, clamp(glide - 0.9, 0, 1));
       }
       if (first) { pos.set(want); look.set(wantL); fov = shot.fov; first = false; }
