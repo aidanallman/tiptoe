@@ -21,7 +21,7 @@ const KINDS = new Set(['start', 'finish', 'write', 'edit', 'read', 'run', 'test'
 const FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,46}\.(js|mjs|json|jsonl|md|html|css|glsl|png|jpg|webp|svg|mp3|wav|ogg|m4a|mp4|txt|sh|woff2)$/;
 const NAME = /^[a-z]{2,12}$/, SHOT = /^[0-9a-f]{12}\.jpg$/;
 const ROLES = [['gameplay', /gameplay|feel/i], ['city', /city|light|mist|world/i], ['giant', /giant/i], ['sound', /music|sound|audio/i], ['studio', /live view|studio/i],
-  ['cinema', /cinema|film|video|trailer|clip/i], ['interface', /interface|\bui\b|hud|title/i], ['judge', /judge|critic|jury/i], ['tester', /test|qa|play|review|check/i]];
+  ['cinema', /cinema|film|video|trailer|clip|edit/i], ['interface', /interface|\bui\b|hud|title/i], ['tester', /test|robot|qa|play|review|check/i], ['judge', /judge|critic|jury/i]];
 // second net: anything that smells of this machine or its owner is dropped, even if it has the right shape
 const priv = new Set([os.userInfo().username, path.basename(os.homedir()), os.hostname().split('.')[0]]);
 for (const k of ['user.name', 'user.email']) try { for (const w of execFileSync('git', ['config', k], { cwd: REPO, encoding: 'utf8' }).trim().split(/[\s@.]+/)) if (w.length > 3) priv.add(w); } catch {}
@@ -83,8 +83,8 @@ function shot(f, t, who) { // a small copy of a picture an agent is looking at, 
   thumbs = thumbs.then(() => new Promise(r => execFile('ffmpeg', ['-v', 'error', '-y', '-i', keep, '-frames:v', '1', '-map_metadata', '-1', '-vf', "scale='if(gt(iw,ih),420,-2)':'if(gt(iw,ih),-2,420)'", '-q:v', '6', dst], () => { fs.rmSync(keep, { force: true }); r(); })));
   return id;
 }
-const roleOf = d => (ROLES.find(r => r[1].test(d.split(':').slice(1).join(':'))) || [])[0];
-const nameOf = d => { const m = /^([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
+const roleOf = d => /^Judge\s/.test(d) ? 'judge' : (ROLES.find(r => r[1].test(d.split(':').slice(1).join(':'))) || [])[0];
+const nameOf = d => { const m = /^(?:Judge\s+)?([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
 
 class Tail { // one transcript
   constructor(file, who, role) { this.file = file; this.who = who; this.role = role; this.pos = 0; this.rest = ''; this.open = new Map(); this.n = 0; this.begun = false; this.done = false; this.msgs = new Set(); }
