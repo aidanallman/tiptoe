@@ -1,6 +1,6 @@
 # Judge rig proof
 
-Measured by `tools/judge/prove.mjs` on 2026-12-29 06:06 UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Machine load at write time: 56.
+Measured by `tools/judge/prove.mjs` on 2026-12-29 06:07 UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Build played: the frozen copy of commit c80864d (`node tools/judge/freeze.mjs` refreshes it). Machine load at write time: 64.
 
 | bot | device | trusted events seen by page | steps | ground covered | final phase | times caught | people woken | reached home |
 |---|---|---|---|---|---|---|---|---|

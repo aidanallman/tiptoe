@@ -46,7 +46,7 @@ if (real?.length === 2) {
 
 const row = r => `| ${r.bot} | ${r.device} | ${r.trusted} | ${r.steps} | ${r.moved} | ${r.phase} | ${r.caught} | ${r.woken} | ${r.home ? 'yes' : 'no'} |`;
 const md = ['# Judge rig proof', '',
-  `Measured by \`tools/judge/prove.mjs\` on ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Build played: the frozen copy of commit ${commit} (`node tools/judge/freeze.mjs` refreshes it). Machine load at write time: ${os.loadavg()[0].toFixed(0)}.`, '',
+  `Measured by \`tools/judge/prove.mjs\` on ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Bots send only the arcade's input commands (real CDP touch, mouse and keyboard events). Build played: the frozen copy of commit ${commit} (\`node tools/judge/freeze.mjs\` refreshes it). Machine load at write time: ${os.loadavg()[0].toFixed(0)}.`, '',
   '| bot | device | trusted events seen by page | steps | ground covered | final phase | times caught | people woken | reached home |', '|---|---|---|---|---|---|---|---|---|', ...bots.map(row), '',
   'Ground covered is how far the leading foot got past its starting point, in world units.', '',
   ...(clock ? ['## Stepped clock against real clock (desktop, 5 careful steps each)', '', '| clock | landings | mean fall, release to touchdown (game s) | mean loudness 0 to 1 | mean touchdown speed |', '|---|---|---|---|---|',
