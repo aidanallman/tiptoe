@@ -3,7 +3,7 @@ import { edge } from './paper.js';
 import { wordmark } from './wordmark.js';
 const W = 1080, H = 1350;
 // Nobody loses the top of his head: the picture starts a little above his hair, wherever that is.
-function headroom(g, tall, h) { const p = g.views?.giant?.headPos, spare = tall - h; if (!p?.clone || spare < 1) return 0; const v = p.clone(); v.y += 27; v.project(g.camera); return v.z < 1 ? Math.max(0, Math.min(spare, (1 - v.y) / 2 * tall - h * .13)) : spare * .42; }
+function headroom(g, tall, h) { const p = g.views?.giant?.headPos, spare = tall - h; if (!p?.clone || spare < 1) return 0; const v = p.clone(); v.y += 38; v.project(g.camera); return v.z < 1 ? Math.max(0, Math.min(spare, (1 - v.y) / 2 * tall - h * .11)) : spare * .42; }
 /** A square-ish photograph of whatever is on screen right now. The picture is drawn again because the browser has already thrown the last one away. */
 export function snap(state) {
   const g = window.__tiptoe, c = g?.renderer?.domElement; if (!g?.post?.render || !c) return null;

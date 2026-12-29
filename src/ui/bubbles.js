@@ -35,7 +35,7 @@ export function createBubbles(root, THREE) {
         // never on the hand, never on the landing print: step over it, and if that lands on the other one, step aside
         const on = r => x < r.x + r.w && x + b.w > r.x && y < r.y + r.h && y + b.h + 13 > r.y;
         for (let pass = 0; pass < 3 && avoid.some(on); pass++) for (const r of avoid) if (on(r)) { if (pass < 2) y = r.y - b.h - 22 > H * 0.12 ? r.y - b.h - 22 : r.y + r.h + 12; else x = r.x + r.w / 2 > W / 2 ? 12 : W - b.w - 12; }
-        if (avoid.some(on)) { if (!b.off) b.life = Math.min(b.life, b.t); }      // no room beside the hand and the print: say it another time
+        if (avoid.some(on)) { b.life = Math.min(b.life, b.t); b.off = true; b.el.classList.add('off'); b.el.style.visibility = 'hidden'; }      // no room beside the hand and the print: say it another time
         prev = { x, y, w: b.w };
         b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
