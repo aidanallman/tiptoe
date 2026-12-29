@@ -6,6 +6,7 @@ import { createHand } from './hand.js';
 import { createBubbles } from './bubbles.js';
 import { createNote } from './note.js';
 import { CAUGHT } from './lines.js';
+import { createCinema } from '../cinema.js';
 
 const store = { get(k) { try { return localStorage.getItem('tiptoe.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('tiptoe.' + k, v); } catch {} } };
 const ICON = {
@@ -17,7 +18,7 @@ const ICON = {
 export function createHud(ctx) {
   const { THREE, sim, state: S0, rig } = ctx, game = () => window.__tiptoe, still = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style'); style.textContent = css(); document.head.append(style);
-  const root = document.createElement('div'); root.className = 'tui'; root.lang = 'en';
+  const root = document.createElement('div'); root.className = 'tui film'; root.lang = 'en';
   root.innerHTML = `<h1 class="sr">Tiptoe</h1><p class="sr" id="tiphow">Hold Space, a mouse button or a finger to lift a foot. Move or use the arrow keys to aim. Let go to step down. Press again to catch the foot before it lands.</p><div class="ttitle">${wordmark()}</div><div class="tcount" aria-hidden="true"></div><div class="tcap" aria-hidden="true"><b></b></div><div class="tbtns"><button type="button" class="tmute"></button><button type="button" class="tpause" aria-label="Pause">${ICON.pause}</button></div><div class="tveil"></div><div class="sr" role="status" aria-live="polite"></div>`;
   (ctx.root || document.body).append(root); const $ = q => root.querySelector(q), title = $('.ttitle'), count = $('.tcount'), cap = $('.tcap'), live = $('[role=status]'), veil = $('.tveil');
   document.getElementById('game')?.setAttribute('aria-describedby', 'tiphow');
@@ -44,7 +45,7 @@ export function createHud(ctx) {
   addEventListener('pointerdown', onPtr, true); addEventListener('keydown', onK, true);
 
   // ---- the night so far
-  let tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
+  let cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
   const fresh = () => ({ cats: 0, sneezed: false, seconds: 0, caughts: 0, pose: null }); tally = fresh();
   const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again() });
@@ -65,17 +66,18 @@ export function createHud(ctx) {
     root, showTitle, note, hand, bubbles, learned,
     get titleShown() { return titleOn; },
     /** The camera is telling a story: keep the meter out of the picture. */
-    setFilm(v) { film = v; }, veil(v) { veil.style.opacity = v; },
+    setFilm(v) { film = v; }, veil(v, secs = 0) { veil.style.transition = secs ? `opacity ${secs}s` : 'none'; veil.style.opacity = v; },
     update(dt, s, events, camera) {
+      cinema?.update(dt, s, events, camera);
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
-        if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); veil.style.opacity = 0; }
+        if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
         if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); }
         if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') hand.hide(); if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
       if (titleOn) titleT += dt;
-      if (phase === 'title' && !api.cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
+      if (phase === 'title' && !cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
       if (phase === 'title') { if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
       if (phase === 'play') { tally.seconds += dt; teach(dt, s); }
       for (const e of events || []) {
@@ -89,7 +91,8 @@ export function createHud(ctx) {
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
       if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera);
     },
-    dispose() { removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
+    dispose() { cinema?.dispose(); removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };
+  cinema = rig?.setOverride ? createCinema(ctx, api) : null; api.cinema = cinema;
   return api;
 }

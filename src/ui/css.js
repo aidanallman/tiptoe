@@ -43,8 +43,8 @@ export const css = () => `
 .tcap.on{animation:tcap 1.75s .62s both}
 @keyframes tcap{0%{opacity:0;transform:translateY(16px) rotate(-3deg)}12%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
 
-.ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(50vw,112vh);translate:0 -58%;visibility:hidden}
-@media (max-aspect-ratio:1/1){.ttitle{right:auto;left:50%;top:60%;width:min(92vw,68vh);translate:-50% 0}}
+.ttitle{position:absolute;right:max(4vw,env(safe-area-inset-right));top:50%;width:min(47vw,106vh);translate:0 -58%;visibility:hidden}
+@media (max-aspect-ratio:1/1){.ttitle{right:auto;left:50%;top:59%;width:min(90vw,66vh);translate:-50% 0}}
 .ttitle.on{visibility:visible}
 .ttitle .tt-l{transform-box:fill-box;transform-origin:50% 100%}
 .ttitle.on .tt-l{animation:tsneak 1.15s calc(var(--i)*.24s + .1s) both cubic-bezier(.35,0,.3,1),tidle 4.4s calc(var(--i)*.24s + 2s + var(--i)*.09s) infinite ease-in-out}
