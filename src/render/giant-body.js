@@ -100,7 +100,7 @@ export class Body {
       if (fx.shh > 0 && fx.sorry <= 0) { goal.L = 'shh'; goal.face = 'shh'; } } }
     if (fx.cat > 0 && up) { goal.hp += .08; goal.toe = 1; }
     if (fx.slip > 0) { goal.face = 'panic'; goal.L = ARM.panic; goal.armW = 20; }
-    if (sneezeK > .02 && fx.sneeze > 1.3 && !pose) { const k = sneezeK; goal.face = fx.pinch > 0 || k < .12 ? 'pinch' : 'tickle'; goal.hp -= .42 * k; goal.hunch -= .22 * k; goal.shrug = .5 + .6 * k; goal.L = k > .35 || fx.pinch > 0 ? 'pinch' : goal.L; goal.hitch = k; goal.eyes = [0, .1]; }
+    if (sneezeK > .02 && fx.sneeze > 1.3 && !pose) { const k = sneezeK; goal.face = st.pinch || fx.pinch > 0 ? 'pinch' : 'tickle'; goal.hp -= .42 * k; goal.hunch -= .22 * k; goal.shrug = .5 + .6 * k; goal.L = st.pinch || fx.pinch > 0 ? 'pinch' : k > .45 ? ARM.panic : ARM.tip; if (st.pinch) { goal.hp += .35 * k; goal.hunch += .3 * k; goal.shrug += .3; } goal.hitch = k; goal.eyes = [0, .1]; }
     if (fx.pinch > 0) { goal.face = 'pinch'; goal.L = 'pinch'; goal.shrug = 1.1; }
     if (fx.sneeze < 1.2 && !pose) { const k = fx.sneeze; if (k < .55) { goal.face = 'sneeze'; goal.hp = .55; goal.hunch = .62; goal.crouch = 7; goal.shrug = .9; goal.L = ARM.panic; goal.armW = 26; } else { goal.face = 'wince2'; goal.shrug = 1.2; goal.L = ARM.tuck; } }
     if (sm === 'title' || sm === 'shh') { goal.L = 'shh'; goal.face = 'shh'; goal.shrug = .55; goal.hunch = .20; goal.hp = .03; goal.hr = .07 + .03 * Math.sin(t * .7); goal.eyes = 'cam'; }

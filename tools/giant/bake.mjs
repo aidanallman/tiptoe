@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 // ---------------------------------------------------------------- shapes
 // SOCK. Local x is measured from the ankle, big toe toward the body's middle (-x on the left foot).
 const TOES = [[-3.7, 4.4, 20.9, 3.75], [0.3, 3.9, 22.0, 2.6], [2.9, 3.6, 20.9, 2.45], [5.1, 3.3, 19.0, 2.2]];
-const HOLE = [-3.85, 4.75, 22.9], HOLE_N = norm([-0.10, 0.16, 1]);
+const HOLE = [-3.9, 4.65, 22.7], HOLE_N = norm([-0.10, 0.16, 1]);
 function footShape(x, y, z) {
   let d = ellipsoid([x, y, z], [0, 5.0, -3.6], [5.4, 5.4, 5.9]);
   d = smin(d, cone([x, y, z], [0, 9, -0.2], [0, 6.2, 9], 5.1, 5.0), 3);
@@ -33,7 +33,7 @@ function sockD(p, k) {
   d = smax(d, 0.05 - y, 1.6);
   if (k > 0) { // the hole, with a rolled, tired edge
     const q = sub([x, y, z], HOLE), h = dot(q, HOLE_N), r = Math.hypot(...sub(q, mul(HOLE_N, h)));
-    if (h > -5) { d = smax(d, -Math.max(-0.1 - h, r - 4.1), 0.35); d = smax(d, -Math.max(-3.5 - h, r - 2.75), 0.3); const ang = Math.atan2(q[1], q[0]); d = smin(d, Math.hypot(r - 3.05 - 0.12 * Math.sin(ang * 5), h + 0.25 + 0.2 * Math.sin(ang * 3 + 1)) - 0.5, 0.6); }
+    if (h > -5) { d = smax(d, -Math.max(-0.1 - h, r - 3.25), 0.35); d = smax(d, -Math.max(-3.5 - h, r - 2.35), 0.3); const ang = Math.atan2(q[1], q[0]); d = smin(d, Math.hypot(r - 2.72 - 0.12 * Math.sin(ang * 5), h + 0.2 + 0.18 * Math.sin(ang * 3 + 1)) - 0.62, 0.7); }
   }
   return d;
 }
@@ -44,7 +44,7 @@ function trouserD(p) {
   const a = Math.atan2(x - HIP_X, z);
   leg -= 0.42 * Math.sin(y * 0.95 + Math.sin(a * 1 + 0.8) * 1.9) * sstep(20, 24, y) * sstep(39, 29, y); // knee and shin folds
   leg -= 0.3 * Math.sin(y * 1.5 - a * 1.5) * sstep(31, 25, y) * sstep(21, 23, y);
-  let d = smin(leg, ellipsoid(p, [0, 50, -0.5], [17.4, 9.5, 14]), 5);
+  let d = smin(leg, ellipsoid(p, [0, 49.5, -0.3], [15.4, 9.5, 12.4]), 5);
   d = smin(d, leg, 1); d = smax(d, -cone([x, y, z * 0.55], [0, 20, 0], [0, 35.5, 0], 1.15, 0.7), 0.6);
   // turn-up: a fat rolled band with a lip, open at the bottom
   const rr = Math.hypot(x - HIP_X, z), wob = 0.25 * Math.sin(a * 2 + 1) + 0.18 * Math.sin(a * 3);
@@ -91,13 +91,13 @@ const EYE = J.eyeL;
 function headD(p) {
   const q = mir(p), [x, y, z] = q;
   let d = ellipsoid(p, [0, 104, 0], [15.4, 14.6, 14.4]);
-  d = smin(d, ellipsoid(p, [0, 94.2, 2.4], [16.6, 12.2, 13.6]), 9);
-  d = smin(d, ellipsoid(q, [9.6, 92.6, 8.8], [6.6, 5.9, 6.4]), 5);           // cheeks
-  d = smin(d, ellipsoid(p, [0, 84.8, 11.2], [5.4, 3.7, 4.2]), 4);             // chin
+  d = smin(d, ellipsoid(p, [0, 94.8, 2.4], [15.3, 11.6, 13.4]), 9);
+  d = smin(d, ellipsoid(q, [9.3, 94.0, 9.0], [7.5, 6.3, 6.9]), 5.5);           // cheeks
+  d = smin(d, ellipsoid(p, [0, 85.4, 11.6], [4.6, 3.3, 3.8]), 4.5);             // chin
   d = smin(d, ellipsoid(p, [0, 88.4, 14.0], [5.2, 3.6, 2.9]), 3.5);           // muzzle
   d = smin(d, ellipsoid(q, [6.4, 109.4, 11.6], [5.6, 2.3, 3.0]), 3.4);        // brow ridge
   d = smax(d, -ellipsoid(q, [EYE[0] + 0.1, EYE[1], EYE[2] + 1.6], [EYE_R * 1.1, EYE_R * 1.22, EYE_R * 1.05]), 1.8);
-  d = smin(d, ellipsoid(q, [7.7, 95.9, 14.2], [3.8, 1.05, 1.9]), 1.9);        // tired bags
+  d = smin(d, ellipsoid(q, [7.7, 96.2, 14.0], [3.6, 0.8, 1.7]), 2.2);        // tired bags
   d = smin(d, ellipsoid(p, [0, 96.4, 19.4], [6.3, 5.6, 5.8]), 1.5);           // THE nose
   d = smin(d, ellipsoid(p, [0, 101.6, 15.2], [2.3, 4.6, 2.6]), 2.4);          // bridge
   for (const s of [1]) d = smax(d, -ellipsoid(q, [2.6, 91.9, 19.2], [1.15, 1.0, 1.4]), 0.8); // nostrils
@@ -124,51 +124,63 @@ function handD(p) {
 }
 // THE TOE
 const toeP = J.toe, toeT = J.toeTip;
-function toeD(p) {
-  let d = Math.min(cone(p, add(toeP, [0, 0, -2]), toeP, 2.5, 2.55), cone(p, toeP, toeT, 2.55, 3.15));
-  d = smin(d, ellipsoid(p, add(toeT, [0.05, 0.05, 0.5]), [3.2, 2.85, 3.3]), 0.8);
-  const n = add(toeT, [0, 1.95, 2.0]); // nail
-  const c = Math.cos(0.62), s = Math.sin(0.62), y = p[1] - n[1], z = p[2] - n[2], q = [p[0] - n[0], y * c + z * s, -y * s + z * c];
-  d = smax(d, -(ellipsoid(q, [0, 0.4, 0], [2.0, 0.75, 1.9])), 0.25);
-  return Math.min(d, ellipsoid(q, [0, -0.35, 0.05], [1.72, 0.75, 1.66]));
+const NAIL = add(toeT, [0, 2.12, 2.5]), NA_ = 0.38;
+const nailQ = p => { const c = Math.cos(NA_), s = Math.sin(NA_), y = p[1] - NAIL[1], z = p[2] - NAIL[2]; return [p[0] - NAIL[0], y * c + z * s, -y * s + z * c]; };
+const nailD = p => { const q = nailQ(p); return ellipsoid([q[0], q[1] + q[0] * q[0] * 0.10, q[2]], [0, -0.42, 0], [1.66, 0.72, 1.85]); };
+function toeD(p) { // a knuckle, a waist, then a fat soft pad with the nail on top
+  let d = cone(p, add(toeP, [0, 0, -2]), add(toeT, [0, -0.1, -1.4]), 2.45, 2.4);
+  d = smin(d, ellipsoid(p, add(toeT, [0, 0.55, -1.7]), [2.35, 2.3, 1.7]), 0.7);                 // knuckle
+  d = smin(d, ellipsoid(p, add(toeT, [-0.05, -0.15, 2.15]), [2.95, 2.55, 3.35]), 1.0);          // tip
+  d = smin(d, ellipsoid(p, add(toeT, [-0.05, -0.95, 2.7]), [2.6, 1.9, 2.5]), 0.8);              // pad
+  for (const [z, r] of [[-0.35, 0.22], [0.25, 0.16]]) d = smax(d, -(Math.hypot(p[2] - toeT[2] - z + 0.10 * (p[0] - toeT[0]) ** 2 * 0.5, Math.max(0, toeT[1] + 1.9 - p[1])) - r), 0.35); // creases over the joint
+  const q = nailQ(p); d = smax(d, -ellipsoid([q[0], q[1] + q[0] * q[0] * 0.10, q[2]], [0, 0.18, 0.05], [1.95, 0.62, 2.1]), 0.3);
+  return Math.min(d, nailD(p));
 }
-const nailM = p => { const n = add(toeT, [0, 1.95, 2.0]), c = Math.cos(0.62), s = Math.sin(0.62), y = p[1] - n[1], z = p[2] - n[2]; return ellipsoid([p[0] - n[0], y * c + z * s, -y * s + z * c], [0, -0.35, 0.05], [1.72, 0.75, 1.66]) < 0.06 ? 1 : 0; };
-// HAIR: a cap plus fat clumps, combed by nobody
+const nailM = p => nailD(p) < 0.05 ? 1 : 0;
+// HAIR: a dozen and a half big soft locks piled over each other, combed by nobody, with a nest in it
+const NEST = [-4.4, 121.6, 4.6], NEST_N = norm([-0.06, 1, 0.40]);
 const CL = (() => {
-  const R = rng(41), L = [], jit = s => (R() - 0.5) * 2 * s;
-  const cl = (a, b, c, d, r0, r1, tag) => { const pts = bez(a, b, c, d, 6), rs = pts.map((_, i) => { const t = i / 6; return mix(r0, r1, Math.pow(t, 1.5)) * (0.8 + 0.2 * Math.sin(Math.min(1, t * 2.2) * Math.PI / 2)); }); L.push({ pts, rs, tag, tint: R(), lo: [0, 1, 2].map(k => Math.min(...pts.map(q => q[k])) - r0), hi: [0, 1, 2].map(k => Math.max(...pts.map(q => q[k])) + r0) }); };
-  // fringe: fat locks tumbling forward, longest over the giant's right brow
-  const F = [[-15.4, 107.5, 3.4], [-12.6, 109.0, 3.9], [-9.2, 111.8, 4.2], [-5.6, 110.6, 4.2], [-2.0, 113.6, 4.0], [1.8, 112.6, 4.3], [5.6, 115.0, 4.0], [9.0, 113.2, 4.1], [12.6, 111.8, 3.8], [15.4, 107.0, 3.3]];
-  F.forEach(([x, y, r], i) => { const z = Math.sqrt(Math.max(0, 1 - (x / 18.2) ** 2)) * 16.4, o = i % 2 ? 1.5 : 0.2; cl([x * 0.35 + 2.5, 119.5, -1], [x * 0.55 + 2, 125.5 + jit(1.2), 6 + o], [x * 0.95 + 1.6, 121.5 + jit(1), z + 3.4 + o], [x - 1.6, y, z + 1.4 + o], r, 0.7, 'fringe'); });
-  // sides: thick, flicking out over the ears
-  for (const s of [1, -1]) for (let i = 0; i < 6; i++) { const z = 9.5 - i * 4.4, e = 102.5 - i * 1.6 + jit(1.6), fl = [1.2, 3.8, 2.2, 4.6, 2.0, 3.4][i]; cl([s * 5, 120, z * 0.4], [s * 15.5, 123, z * 0.8], [s * 20.4, 112.5, z], [s * (18.6 + fl), e, z - 0.8 + jit(1)], 4.6, 0.7, 'side'); }
-  // back
-  for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.5, s = Math.sin(a), c = -Math.cos(a); cl([s * 4, 120, -3], [s * 14, 121, c * 14], [s * 20, 107, c * 19], [s * (17.5 + R() * 3.5), 90 + jit(3), c * (17 + R() * 3.5)], 5.0, 0.9, 'back'); }
-  // bedhead: short fat tufts that gave up in different directions
-  const T = [[-17, 124.5, 1], [-12, 128, -3], [17.5, 123, 1], [13, 128.5, -3], [-5, 129.5, -5], [7, 130, -7], [-10, 126, -12], [11, 124, -13], [1, 127, -13], [18, 117.5, 8], [-18.5, 116, 7.5]];
-  T.forEach((t, i) => cl([t[0] * 0.40, 116, t[2] * 0.42], [t[0] * 0.55, 123, t[2] * 0.6], [t[0] * 0.80, 126.5, t[2] * 0.8], [t[0] * 1.10 + jit(1), t[1] - 1.2 + jit(1), t[2] * 1.12 + jit(1)], 4.6, 0.6, 'top'));
+  const L = []; let id = 0;
+  const cl = (a, b, c, d, r0, r1, tag, flat = 1) => { const n = 9, pts = bez(a, b, c, d, n), rs = pts.map((_, i) => { const t = i / n; return mix(r0 * 0.75, r0, sstep(0, 0.35, t)) * (1 - sstep(0.45, 1, t)) + r1 * sstep(0.45, 1, t); }); push(pts, rs, tag); };
+  const push = (pts, rs, tag) => { const n = pts.length - 1, r0 = Math.max(...rs);
+    // carry one frame along the curve so strands never twist
+    let u = norm(cross(norm(sub(pts[1], pts[0])), [0.3, 0.1, 1])); const fr = pts.map((q, i) => { const t = norm(sub(pts[Math.min(i + 1, n)], pts[Math.max(i - 1, 0)])); u = norm(sub(u, mul(t, dot(u, t)))); return [u, cross(t, u), t]; });
+    L.push({ pts, rs, fr, tag, id: id++, tint: (id * 0.618) % 1, lo: [0, 1, 2].map(k => Math.min(...pts.map(q => q[k])) - r0), hi: [0, 1, 2].map(k => Math.max(...pts.map(q => q[k])) + r0) }); };
+  // every lock starts at the parting, follows the skull, stops at the hairline and flicks out
+  const C = [0, 105.0, -1.6], E = [18.6, 17.2, 17.4], part = norm([0.42, 1, 0.10]);
+  const lineY = a => { const f = Math.abs(a); return mix(mix(113.6, 104.2, sstep(0.75, 1.35, f)), 95.5, sstep(1.7, 2.5, f)); };
+  const lock = (az, t0, r0, r1, off, flick, side, wave, tag, extra = 0) => { // az: 0 = face, + = giant's left
+    const y = (lineY(az) + extra - C[1]) / E[1], h = Math.sqrt(1 - y * y), end = [Math.sin(az) * h, y, Math.cos(az) * h], n = 11, pts = [], rs = [];
+    const om = Math.acos(clamp(dot(part, end), -1, 1)), sl = t => { const a = Math.sin((1 - t) * om) / Math.sin(om), b = Math.sin(t * om) / Math.sin(om); return [0, 1, 2].map(k => part[k] * a + end[k] * b); };
+    for (let i = 0; i <= n; i++) { const k = i / n, t = mix(t0, 1, k), u = sl(t), v = sl(Math.min(t + 0.02, 1.02)), dir = norm(sub(v, u)), lat = norm(cross(u, dir)); const lift = off + 1.4 * Math.sin(k * Math.PI) + flick * k ** 4, w = wave * Math.sin(k * 3.6) + side * k * k;
+      pts.push([0, 1, 2].map(q => C[q] + u[q] * (E[q] + lift) + lat[q] * w)); rs.push(r0 * (0.55 + 0.45 * sstep(0, 0.35, k)) * (1 - sstep(0.5, 1.02, k)) + r1 * sstep(0.5, 1.02, k)); }
+    push(pts, rs, tag); };
+  const R = rng(23), J2 = s => (R() - 0.5) * 2 * s;
+  // under layer, close and full
+  for (let i = 0; i < 15; i++) { const az = -Math.PI + (i + 0.5) / 15 * TAU, f = Math.abs(az) < 1.0; lock(az, 0.12, 5.2, 1.3, -1.6, f ? 0.6 : 1.6 + R(), J2(1.2) - (f ? 1.5 : 0), J2(0.8), f ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', f ? J2(1.0) + (i % 2 ? 1.0 : -0.8) : J2(1.6)); }
+  // top layer, bolder, with opinions
+  for (const [az, t0, r, fl, sd, ex] of [[-0.95, 0.10, 5.0, 2.6, 2.0, -1.0], [-0.42, 0.08, 5.6, 2.2, 3.4, -0.6], [0.10, 0.10, 5.2, 2.8, 3.2, 1.8], [0.62, 0.16, 4.8, 3.2, -2.4, 1.4], [1.22, 0.10, 5.4, 4.8, -1.0, 0.5], [-1.55, 0.14, 5.4, 5.2, 1.2, 0], [1.95, 0.14, 5.6, 5.4, 0.8, 1.5], [-2.15, 0.14, 5.6, 5.0, -1.2, 2], [2.65, 0.14, 5.6, 4.0, 1, 2], [-2.8, 0.14, 5.6, 4.2, -1, 1], [3.14, 0.4, 5.0, 4.6, 1, 6], [-1.85, 0.45, 4.4, 5.6, 2, 8], [1.6, 0.45, 4.4, 5.8, -2, 9]]) lock(az, t0, r, 1.0, 0.4, fl, sd, J2(1.0), Math.abs(az) < 0.9 ? 'fringe' : Math.abs(az) > 1.9 ? 'back' : 'side', ex);
   // the cowlick
-  cl([2.5, 118, 0], [3.6, 126, 1], [2.0, 133, 3], [8.6, 134.2, 4.5], 3.1, 0.55, 'tuft'); cl([0.5, 118, 0], [0.6, 125, 0], [0.4, 130.5, 1.5], [-3.4, 132.6, 1.6], 2.5, 0.5, 'tuft');
+  cl([9, 117, -3], [11, 127, -3], [9.5, 135, -1], [16.0, 134.6, 1.5], 3.9, 0.9, 'tuft'); cl([7, 117, -6], [6, 126, -8], [3, 131.5, -8], [-2.2, 130.0, -7], 3.9, 0.9, 'tuft');
   return L;
 })();
+const nestF = p => { const q = sub(p, NEST), h = dot(q, NEST_N), r = sub(q, mul(NEST_N, h)), a = Math.atan2(r[0], r[2]), R = len(r); return { h, R, a }; };
+function nestD(p) { const { h, R, a } = nestF(p); if (Math.abs(h) > 6 || R > 13) return 4; const t = Math.atan2(h - 0.6, R - 7.0); return Math.hypot(R - 7.0 - 0.35 * Math.sin(a * 3 + 1), (h - 0.6 - 0.3 * Math.sin(a * 2)) * 0.95) - 2.5 - 0.34 * Math.sin(t * 5 + a * 9); }
 function hairD(p) {
-  let d = ellipsoid(p, [0, 105.0, -1.8], [18.2, 16.6, 17.0]);
-  d = smax(d, -dot(sub(p, [0, 115.5, 12.5]), [0, 0.70, -0.71]), 1.6);
+  let d = ellipsoid(p, [0, 105.2, -1.7], [18.4, 17.0, 17.2]);
+  d = smax(d, -dot(sub(p, [0, 116.5, 12.5]), [0, 0.70, -0.71]), 1.6);
   for (const c of CL) {
     let m = 0; for (let k = 0; k < 3; k++) { const e = Math.max(c.lo[k] - p[k], p[k] - c.hi[k], 0); m += e * e; }
     if (m > 9 && m > (d + 1.2) * (d + 1.2) && d > -1) continue;
-    const e = chain(p, c.pts, c.rs); d = smin(d, e, 1.3);
+    d = smin(d, chain(p, c.pts, c.rs), 1.25);
   }
+  const f = nestF(p); if (f.R < 13 && Math.abs(f.h) < 9) { d = smax(d, -ellipsoid([f.R, f.h - 2.6, 0], [0, 0, 0], [6.4, 4.2, 6.4]), 1.0); d = smin(d, nestD(p), 0.8); }
   return d;
 }
-function hairFlow(p) { // which way the strands run here
-  let T = [0, 0, 0], W = 0, tint = 0, tip = 0, id = 0, best = 1e9;
-  for (const c of CL) for (let i = 0; i < c.pts.length - 1; i++) {
-    const a = c.pts[i], b = c.pts[i + 1], e = cone(p, a, b, c.rs[i], c.rs[i + 1]); if (e > 3) continue;
-    const w = Math.exp(-Math.max(e, -1.5) * 2.4), t = norm(sub(b, a)); T = add(T, mul(t, w)); tint += c.tint * w; tip += (i + 0.5) / 6 * w; W += w; if (e < best) { best = e; id = c.tag; }
-  }
-  if (!W) return { T: norm([p[0] * 0.3, -1, 0]), tint: 0.4, tip: 0.2, id: '' };
-  return { T: norm(T), tint: tint / W, tip: tip / W, id };
+function hairFlow(p) { // which lock are we on, and where along it
+  if (nestD(p) < 0.5) { const { h, R, a } = nestF(p), t = Math.atan2(h - 0.6, R - 7.0); return { k: [Math.cos(t + a * 2), Math.sin(t + a * 2), a * 7], tint: 0.85, tip: 0.5, id: 'nest' }; }
+  let best = 1e9, o = null; for (const c of CL) for (let i = 0; i < c.pts.length - 1; i++) { const a = c.pts[i], b = c.pts[i + 1], ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / dot(ab, ab)), q = add(a, mul(ab, t)), e = len(sub(p, q)) - mix(c.rs[i], c.rs[i + 1], t); if (e < best) { best = e; const r = sub(p, q), u = norm(add(mul(c.fr[i][0], 1 - t), mul(c.fr[i + 1][0], t))), v = norm(add(mul(c.fr[i][1], 1 - t), mul(c.fr[i + 1][1], t))), x = dot(r, u), y = dot(r, v), l = Math.hypot(x, y) || 1; o = { k: [x / l, y / l, (i + t) * 2.4 + c.id * 7], tint: c.tint, tip: (i + t) / (c.pts.length - 1), id: c.tag }; } }
+  return best > 2.5 ? { k: [p[0] / 18, p[2] / 18, p[1] * 0.2], tint: 0.3, tip: 0.1, id: '' } : o;
 }
 // BROWS: fat woolly caterpillars
 const browPts = (() => bez([3.1, 109.9, 17.4], [5.2, 112.0, 17.6], [8.6, 112.0, 16.6], [12.2, 109.6, 13.8], 8))();
@@ -234,7 +246,7 @@ function handW(p) { const s = p[0] > 0 ? 'L' : 'R', q = mir(p); let best = 0, d0
   const f = sstep(-1.6, 1.4, t) * (best === 3 ? sstep(3.2, 1.0, d0) : 1), g = sstep(L - 1.5, L + 1.5, t) * f; const wr = 0;
   return W('hand' + s, 1 - f, 'f' + best + s, f - g, 'g' + best + s, g); }
 function toeW(p) { const t = sstep(toeP[2] - 1.2, toeP[2] + 2.6, p[2]); return W('toe', 1 - t, 'toeTip', t); }
-function hairW(p, fl) { let t = fl.id === 'tuft' ? sstep(120, 130, p[1]) : 0, f = fl.id === 'fringe' ? sstep(118, 111, p[1]) * 0.7 : 0, b = fl.id === 'back' ? sstep(112, 94, p[1]) * 0.75 : fl.id === 'side' ? sstep(110, 101, p[1]) * 0.4 : 0; return W('tuft', t, 'hairF', f, 'hairB', b, 'head', 1 - t - f - b); }
+function hairW(p, fl) { let t = fl.id === 'tuft' ? sstep(121, 131, p[1]) : 0, f = fl.id === 'fringe' ? sstep(118, 111, p[1]) * 0.7 : 0, b = fl.id === 'back' ? sstep(112, 94, p[1]) * 0.75 : fl.id === 'side' ? sstep(110, 101, p[1]) * 0.4 : 0; return W('tuft', t, 'hairF', f, 'hairB', b, 'head', 1 - t - f - b); }
 const browW = p => { const s = p[0] > 0 ? 'L' : 'R', t = sstep(5, 10.4, Math.abs(p[0])); return W('browI' + s, 1 - t, 'browO' + s, t); };
 
 // ---------------------------------------------------------------- yarn coordinates: (cos, sin, along)
@@ -276,17 +288,17 @@ function build(lod) {
       return { w: sockW(p), k1: [...sockK(p), k], m: [ao(p, n, q => Math.min(sockD(q, k), trouserD(q), q[1] > 20 ? jumperD(q) : 9)), fray, sstep(24, 22, p[1]), 0] }; });
     if (k > 0) { // loose yarn ends round the hole
       const R = rng(7), n = norm(HOLE_N), u = norm(cross([0, 1, 0], n)), v = cross(n, u), c0 = add([HIP_X, 0, 0], HOLE);
-      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + R() * 0.5, d = add(mul(u, Math.cos(a)), mul(v, Math.sin(a))), b = add(c0, add(mul(d, 2.95), mul(n, -0.45))), l = 1.1 + R() * 1.7, si = add(mul(u, -Math.sin(a)), mul(v, Math.cos(a))), tw = (R() - 0.5) * 2.4;
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + R() * 0.8 + 0.4, d = add(mul(u, Math.cos(a)), mul(v, Math.sin(a))), b = add(c0, add(mul(d, 2.75), mul(n, 0.1))), l = 1.1 + R() * 1.7, si = add(mul(u, -Math.sin(a)), mul(v, Math.cos(a))), tw = (R() - 0.5) * 2.4;
         const e = add(b, add(mul(d, l * 0.55), add(mul(n, l * 0.75), mul(si, tw)))), g = [0, -0.5 * l * R(), 0];
-        finish('sock', S.tube(bez(b, add(b, add(mul(n, l * 0.5), mul(d, 0.2))), add(e, mul(n, -0.2)), add(e, g), lod === 'high' ? 6 : 3), t => 0.2 * (1 - 0.35 * t), lod === 'high' ? 5 : 3), p => ({ w: W('toe', 0.4, 'ballL', 0.6), k1: [Math.cos(a), Math.sin(a), 44, 1], m: [0.95, 1, 1, 1] })); }
+        finish('sock', S.tube(bez(b, add(b, add(mul(n, l * 0.5), mul(d, 0.2))), add(e, mul(n, -0.2)), add(e, g), lod === 'high' ? 6 : 3), t => 0.17 * (1 - 0.3 * t), lod === 'high' ? 5 : 3), p => ({ w: W('toe', 0.4, 'ballL', 0.6), k1: [Math.cos(a), Math.sin(a), 44, 1], m: [0.95, 1, 1, 1] })); }
     }
   }
   if (want('skin')) {
     const blush = p => { const q = mir(p); return clamp(Math.exp(-(len(sub(q, [10.8, 93.6, 13])) ** 2) / 26) * 0.85 + sstep(6.8, 4.4, len(sub(p, [0, 96.0, 20.2]))) * 0.8 + sstep(16.4, 19.5, q[0]) * 0.7); };
-    finish('skin', sculpt('head', p => Math.max(headD(p), 78 - p[1]), [-24, 77, -17], [24, 120, 28], 0.62, T.head, p => [blush(p) * 0.25], 0.6), (p, n) => ({ w: headW(p), k1: [0, 0, 0, 0], m: [ao(p, n, q => Math.min(headD(q), hairD(q), collarD(q))), blush(p), sstep(16.6, 19.5, Math.abs(p[0])) * sstep(8, 5, Math.abs(p[1] - 97.2)), 0] }));
+    finish('skin', sculpt('head', p => Math.max(headD(p), 78 - p[1]), [-24, 77, -17], [24, 120, 28], 0.62, T.head, p => [blush(p) * 0.25], 0.6), (p, n) => ({ w: headW(p), k1: [0, 0, 0, 0], m: [ao(p, n, q => Math.min(headD(q), hairD(q), collarD(q))), blush(p), Math.max(sstep(16.6, 19.5, Math.abs(p[0])) * sstep(8, 5, Math.abs(p[1] - 97.2)), 0.42 * sstep(7.4, 5.0, len(sub(p, [0, 96.0, 20.2])))), 0] }));
     const hm = sculpt('hand', p => Math.max(handD(p), dot(sub(mir(p), J.handL), A) * -1 - 3.4), [32, 31, -9], [60, 62, 13], 0.42, T.hand, null, 0.4);
     for (const m of [hm, mirrorMesh(hm)]) finish('skin', m, (p, n) => { const q = mir(p), tip = Math.min(...HB.concat([TH]).map(h => len(sub(q, h.tip)))); return { w: handW(p), m: [ao(p, n, q => Math.min(handD(q), sleeveD(q))), sstep(3.4, 1.2, tip) * 0.5 + 0.12, 0.25, 0] }; });
-    finish('skin', sculpt('toe', toeD, [-1, 0, 16], [9, 10, 30], 0.3, T.toe, p => [nailM(p) * 0.6], 0.4), (p, n) => ({ w: toeW(p), m: [ao(p, n, q => Math.min(toeD(q), sockD(q, 1))), 0.55 + 0.35 * sstep(24, 27, p[2]), 0.3, nailM(p) * 0.5] }));
+    finish('skin', sculpt('toe', toeD, [-1, 0, 16], [11, 10, 32], 0.27, T.toe, p => [nailM(p) * 0.6], 0.4), (p, n) => ({ w: toeW(p), m: [ao(p, n, q => Math.min(toeD(q), sockD(q, 1))), 0.30 + 0.35 * sstep(25, 28.5, p[2]), 0.45, nailM(p) * 0.5] }));
     for (const up of [1, 0]) { const NA = lod === 'high' ? 26 : 16, prof = []; const Ro = EYE_R * 1.145, Ri = EYE_R * 1.03, rm = (Ro + Ri) / 2, th = (Ro - Ri) / 2; const NP = lod === 'high' ? 7 : 5;
       for (let i = 0; i <= NP; i++) { const a = i / NP * Math.PI / 2 * 0.985; prof.push([Math.sin(a) * Ro, Math.cos(a) * Ro, Math.sin(a), Math.cos(a)]); } for (const b of [45, 90, 135]) { const t = b / 180 * Math.PI; prof.push([rm + Math.cos(t) * th, -Math.sin(t) * th, Math.cos(t), -Math.sin(t)]); } prof.push([Ri, 0.1, -1, 0], [Math.sin(1.2) * Ri, Math.cos(1.2) * Ri, -0.93, -0.36]);
       for (const k of [1, -1]) { const pos = [], nor = [], idx = [], f = up ? 1 : -1; for (const [r, h, nr, nh] of prof) for (let a = 0; a < NA; a++) { const c = Math.cos(a / NA * TAU), s = Math.sin(a / NA * TAU); pos.push(EYE[0] * k + c * r, EYE[1] + h * f, EYE[2] + s * r); nor.push(c * nr, nh * f, s * nr); }
@@ -294,14 +306,16 @@ function build(lod) {
         finish('skin', { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx) }, (p, n) => { const h = (p[1] - EYE[1]) * f; return { w: W((up ? 'lidU' : 'lidD') + (k > 0 ? 'L' : 'R'), 1), m: [0.86 + 0.14 * sstep(0, 2.5, h), up ? 0.40 : 0.5, 0.1, h < 0.2 ? 1 : 0.5 * sstep(1.6, 0.2, h) * (up ? 1 : 0.6)] }; }); } }
   }
   if (want('hair')) {
-    finish('hair', sculpt('hair', hairD, [-27, 82, -25], [27, 137, 26], 0.72, T.hair, null, 0.45), (p, n) => { const f = hairFlow(p); return { w: hairW(p, f), k1: [...f.T, 0], m: [ao(p, n, q => Math.min(hairD(q), headD(q))), f.tip, f.tint, 0] }; });
+    finish('hair', sculpt('hair', hairD, [-28, 82, -29], [28, 141, 27], 0.74, T.hair, null, 0.45), (p, n) => { const f = hairFlow(p); return { w: hairW(p, f), k1: [...f.k, 0], m: [ao(p, n, q => Math.min(hairD(q), headD(q))), f.tip, f.tint, f.id === 'nest' ? 0.4 : 0] }; });
     const bm = sculpt('brow', p => browD(p), [1, 106, 11], [14.5, 115, 20.5], 0.4, T.brow, null, 0.3);
-    for (const m of [bm, mirrorMesh(bm)]) finish('hair', m, (p, n) => ({ w: browW(p), k1: [p[0] > 0 ? 0.94 : -0.94, 0.3, -0.1, 0], m: [0.95, 0.25, 0.15, 1] }));
+    for (const m of [bm, mirrorMesh(bm)]) finish('hair', m, (p, n) => ({ w: browW(p), k1: [clamp(n[1], -1, 1), n[2], Math.abs(p[0]) * 0.5, 0], m: [0.95, 0.25, 0.15, 1] }));
   }
   if (want('props')) { // colours live in the mask here: rgb + occlusion in k1.w
     const bird = sculpt('bird', birdD, [-3.4, -0.6, -5.2], [3.4, 5.8, 4.4], 0.3, T.bird, null, 0.3);
     const pal = [[[0.62, 0.72, 0.80], [0.93, 0.90, 0.82]], [[0.78, 0.55, 0.42], [0.95, 0.86, 0.74]], [[0.55, 0.62, 0.58], [0.88, 0.88, 0.78]]];
     for (let i = 0; i < 3; i++) finish('props', place(bird, J['bird' + i], 1.3), (P, n) => { const p = mul(sub(P, J['bird' + i]), 1 / 1.3); let c = mix3(pal[i][0], pal[i][1], sstep(-0.1, 0.55, n[2] * 0.7 - n[1] * 0.35 + (p[2] - 1) * 0.22)); if (cone(p, [0.25, 3.15, 2.6], [0.35, 2.85, 3.75], 0.5, 0.1) < 0.1) c = [0.95, 0.62, 0.25]; const q = mir(sub(p, [0.25, 0, 0])); if (Math.abs(q[0] - 0.95) < 0.38 && Math.abs(p[1] - 3.55) < 0.17 && p[2] > 1.6) c = [0.12, 0.1, 0.12]; const o = ao(p, n, birdD); return { w: W('bird' + i, 1), k1: [0, 0, 1, o], m: [...c, 0] }; });
+    { const R = rng(19), u = norm(cross(NEST_N, [0, 0, 1])), v = cross(u, NEST_N); for (let i = 0; i < 13; i++) { const a = R() * TAU, g = (R() - 0.5) * 1.1, P = (t, r, h) => add(NEST, add(add(mul(u, Math.sin(a + t) * r), mul(v, Math.cos(a + t) * r)), mul(NEST_N, h))), h0 = 1.4 + R() * 2.0, l = 0.7 + R() * 0.7, c = i % 4 === 3 ? [0.80, 0.26, 0.22] : [0.82, 0.70, 0.46];
+      finish('props', S.tube([P(-l, 9.0 + g, h0 - 0.6), P(-l * 0.4, 8.9, h0 + 0.5), P(l * 0.3, 8.6, h0 + 0.7), P(l, 9.6 + R() * 1.6, h0 + 0.5 + R())], 0.26, lod === 'high' ? 4 : 3), () => ({ w: W('head', 1), k1: [0, 0, 1, 0.9], m: [...c, 0] })); } }
     const shoe = sculpt('shoe', shoeD, [-7, -15.5, -8], [7, 15.5, 9.5], 0.42, T.shoe, p => { const s = shoeParts(p); return [s.sole < 0.1 ? 0.4 : 0, s.cap < 0.1 ? 0.4 : 0]; }, 0.4);
     for (const s of ['L', 'R']) {
       finish('props', shoe, (p, n) => { const q = shoeParts(p), o = ao(p, n, shoeD); let c = [0.62, 0.70, 0.73]; if (q.tongue < 0.12) c = [0.80, 0.79, 0.72]; if (ellipsoid(p, [0, 7.6, 6.6], [3.2, 5.2, 7.2]) < 0.35) c = [0.42, 0.36, 0.33]; if (q.cap < 0.1) c = [0.90, 0.87, 0.78]; if (q.sole < 0.1) c = Math.abs(p[2] + 4.7) < 0.32 ? [0.72, 0.30, 0.25] : [0.92, 0.89, 0.80]; return { w: W('shoe' + s, 1), k1: [0, 0, 0.6, o], m: [...c, 0] }; });

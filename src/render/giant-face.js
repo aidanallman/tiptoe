@@ -5,15 +5,15 @@ import { REST, EYE_R } from './giant-rig.js';
 // bY brow height, bT worry tilt (inner ends up), bL/bR extra per brow, pup = pupil size
 // mw mouth half width, mo open, mc corners up, mk pucker, mz wobble, teeth, tongue, mx sideways, chk cheek puff, nos nose size, blush
 export const FACE = {
-  calm:    { uL: .52, uR: .50, dL: .1, dR: .1, slant: .5, bY: .1, bT: .55, bL: 0, bR: 0, pup: .56, mw: 3.3, mo: .16, mc: .05, mk: 0, mz: .15, teeth: 0, tongue: 0, mx: 0, chk: 0, nos: 1, blush: 0 },
-  sneak:   { uL: .60, uR: .57, dL: .12, dR: .12, slant: .6, bY: .35, bT: .8, bL: 0, bR: .2, pup: .52, mw: 2.6, mo: .18, mc: -.25, mk: .1, mz: .3, teeth: 0, tongue: 0, mx: .3, chk: .05, nos: 1, blush: 0 },
-  breath:  { uL: .74, uR: .70, dL: .22, dR: .22, slant: .5, bY: .8, bT: .85, bL: 0, bR: .25, pup: .47, mw: 1.25, mo: .22, mc: -.1, mk: .85, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: 1, nos: 1.03, blush: .45 },
+  calm:    { uL: .66, uR: .63, dL: .1, dR: .1, slant: .5, bY: .1, bT: .55, bL: 0, bR: 0, pup: .56, mw: 3.3, mo: .16, mc: .05, mk: 0, mz: .15, teeth: 0, tongue: 0, mx: 0, chk: 0, nos: 1, blush: 0 },
+  sneak:   { uL: .70, uR: .67, dL: .12, dR: .12, slant: .6, bY: .35, bT: .8, bL: 0, bR: .2, pup: .52, mw: 2.6, mo: .18, mc: -.25, mk: .1, mz: .3, teeth: 0, tongue: 0, mx: .3, chk: .05, nos: 1, blush: 0 },
+  breath:  { uL: .82, uR: .78, dL: .22, dR: .22, slant: .5, bY: .8, bT: .85, bL: 0, bR: .25, pup: .47, mw: 1.25, mo: .22, mc: -.1, mk: .85, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: 1, nos: 1.03, blush: .45 },
   wince1:  { uL: .03, uR: .46, dL: .95, dR: .4, slant: .2, bY: -.45, bT: .45, bL: -.7, bR: .7, pup: .42, mw: 4.3, mo: .85, mc: -.35, mk: 0, mz: .4, teeth: 1.4, tongue: 0, mx: .9, chk: .12, nos: .95, blush: .2 },
   wince2:  { uL: .0, uR: .0, dL: 1, dR: 1, slant: .3, bY: -.6, bT: .75, bL: 0, bR: 0, pup: .4, mw: 5.0, mo: 1.15, mc: -.55, mk: 0, mz: .45, teeth: 1.8, tongue: 0, mx: 0, chk: .15, nos: .92, blush: .4 },
   relief:  { uL: .14, uR: .14, dL: .3, dR: .3, slant: .5, bY: .55, bT: .7, bL: 0, bR: 0, pup: .56, mw: 1.7, mo: 1.0, mc: 0, mk: .55, mz: 0, teeth: 0, tongue: .3, mx: 0, chk: .2, nos: 1, blush: .15 },
   pleased: { uL: .42, uR: .42, dL: .5, dR: .5, slant: .3, bY: .6, bT: .5, bL: 0, bR: 0, pup: .6, mw: 4.3, mo: .22, mc: .95, mk: 0, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .18, nos: 1, blush: .5 },
-  sorry:   { uL: .60, uR: .60, dL: .15, dR: .15, slant: .9, bY: 1.0, bT: 1.15, bL: 0, bR: 0, pup: .62, mw: 2.4, mo: .9, mc: -.5, mk: .2, mz: 0, teeth: .5, tongue: .5, mx: 0, chk: 0, nos: 1, blush: .5 },
-  shh:     { uL: .62, uR: .60, dL: .15, dR: .15, slant: .6, bY: .7, bT: .95, bL: 0, bR: .3, pup: .54, mw: 1.3, mo: .45, mc: 0, mk: .9, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .08, nos: 1, blush: .15 },
+  sorry:   { uL: .72, uR: .72, dL: .15, dR: .15, slant: .9, bY: 1.0, bT: 1.15, bL: 0, bR: 0, pup: .62, mw: 2.4, mo: .9, mc: -.5, mk: .2, mz: 0, teeth: .5, tongue: .5, mx: 0, chk: 0, nos: 1, blush: .5 },
+  shh:     { uL: .72, uR: .69, dL: .15, dR: .15, slant: .6, bY: .7, bT: .95, bL: 0, bR: .3, pup: .54, mw: 1.3, mo: .45, mc: 0, mk: .9, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: .08, nos: 1, blush: .15 },
   panic:   { uL: 1, uR: 1, dL: 0, dR: 0, slant: .2, bY: 1.3, bT: .9, bL: 0, bR: 0, pup: .30, mw: 3.6, mo: 1.9, mc: -.6, mk: 0, mz: .5, teeth: .5, tongue: .4, mx: 0, chk: 0, nos: 1.02, blush: .1 },
   caught:  { uL: 1.08, uR: 1.08, dL: -.1, dR: -.1, slant: 0, bY: 1.5, bT: .75, bL: 0, bR: 0, pup: .24, mw: 1.5, mo: .7, mc: -.2, mk: .6, mz: 0, teeth: 0, tongue: 0, mx: 0, chk: 0, nos: 1, blush: 0 },
   statue:  { uL: .92, uR: .92, dL: 0, dR: 0, slant: .1, bY: 1.0, bT: .5, bL: .0, bR: .5, pup: .32, mw: 2.5, mo: .16, mc: -.15, mk: 0, mz: .8, teeth: 0, tongue: 0, mx: 0, chk: .1, nos: 1, blush: .2 },

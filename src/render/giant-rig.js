@@ -14,7 +14,7 @@ export const EYE_R = 4.7, EYE_SY = 1.16;
 const J = {};
 J.pelvis = [0, 48, 0]; J.belly = [0, 56, 8]; J.spine = [0, 56, 0]; J.chest = [0, 68, 0]; J.hem = [0, 47, 0];
 J.neck = [0, 81, 1]; J.head = [0, 84, 1]; J.jaw = [0, 90, 4]; J.nose = [0, 96.5, 15];
-J.tuft = [1, 116, 0]; J.hairF = [0, 112, 11]; J.hairB = [0, 104, -11];
+J.tuft = [9, 119, -2]; J.hairF = [0, 112, 11]; J.hairB = [0, 104, -11];
 for (const [s, k] of [['L', 1], ['R', -1]]) {
   const m = v => [v[0] * k, v[1], v[2]];
   J['clav' + s] = m([5, 76, 0]);
@@ -36,8 +36,8 @@ for (const [s, k] of [['L', 1], ['R', -1]]) {
   J['ear' + s] = m([15.4, 97, 0]);
   J['shoe' + s] = [0, 0, 0]; // sculpted at the origin, hung from the laces
 }
-J.toe = [HIP_X - 4.7, 4.6, 20.5]; J.toeTip = [HIP_X - 4.7, 4.7, 24.6];
-J.bird0 = [-12.6, 119.2, 7.5]; J.bird1 = [11.4, 120.8, 7.0]; J.bird2 = [-3.6, 124.4, 5.5];
+J.toe = [HIP_X - 3.9, 4.6, 21.6]; J.toeTip = [HIP_X - 4.05, 4.75, 25.4];
+J.bird0 = [-8.0, 121.3, 7.2]; J.bird1 = [-0.6, 121.5, 7.0]; J.bird2 = [-4.6, 123.4, 1.6];
 export const REST = J;
 export const BONES = Object.keys(J);
 export const BI = Object.fromEntries(BONES.map((n, i) => [n, i]));

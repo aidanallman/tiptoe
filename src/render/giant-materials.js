@@ -30,7 +30,7 @@ uniform float uTime, uHazeAmt, uRim, uFuzz, uPupil, uWide, uBlush, uTeeth, uTong
 uniform vec3 uMoonDir, uMoonCol, uFillDir, uFillCol, uHazeCol, uCity;
 uniform sampler2D uKnit;
 uniform vec3 uEyeC[2];
-varying vec4 vK1, vK2, vM; varying vec3 vRest, vWp; vec3 gHairT, gHairG; float gHairS;
+varying vec4 vK1, vK2, vM; varying vec3 vRest, vWp; float gHairS;
 float hash3(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float vnoise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); 
   return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y), mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }
@@ -129,24 +129,21 @@ export const CORDUROY = /* glsl */`{
 
 export const SKIN = /* glsl */`{
   float n = vnoise(vRest * 1.7) * .5 + vnoise(vRest * 5.) * .5, bl = saturate(vM.y * (1. + uBlush * .7) + uBlush * .15), nail = step(.4, vM.w) * step(vRest.y, 40.), lash = vM.w * step(80., vRest.y);
-  vec3 base = mix(vec3(.880,.480,.310), vec3(.950,.560,.375), n); base = mix(base, vec3(.860,.225,.165), bl * .80);
+  vec3 base = mix(vec3(.860,.550,.420), vec3(.925,.625,.485), n); base = mix(base, vec3(.820,.310,.250), bl * .55);
   vec2 fq = vec2(abs(vRest.x) - 9.4, vRest.y - 96.6); vec3 cell = vec3(floor(vRest.xy * 1.05), 1.); vec2 fo = fract(vRest.xy * 1.05) - .5 - (vec2(hash3(cell), hash3(cell + 7.)) - .5) * .6;
   float fr = step(.52, hash3(cell + 3.)) * smoothstep(.24, .10, length(fo)) * smoothstep(5.2, 2.6, length(fq * vec2(.8, 1.1))) * step(8., vRest.z) * step(lash, .01); base = mix(base, vec3(.52,.235,.150), fr * .62);
   base = mix(base, vec3(.93,.70,.62), nail * .7); base = mix(base, vec3(.105,.050,.045), smoothstep(.55, .92, lash)); 
-  diffuseColor.rgb = base; gScat = vec3(.95,.30,.18); gRimK = mix(.9, .05, smoothstep(.1, .5, lash)); gAO *= mix(1., .45, nail * 0.); }`;
+  diffuseColor.rgb = base; gScat = vec3(.42,.15,.10); gRimK = mix(.9, .05, smoothstep(.1, .5, lash)); gAO *= mix(1., .45, nail * 0.); }`;
 export const SKIN_LIGHT = /* glsl */`
-  outgoingLight += alb * vec3(1., .30, .16) * uMoonCol * (vM.z * 1.5 * saturate(dot(-Vw, uMoonDir) * .6 + .5) + .22 * pow(1. - ndv, 1.6)) * gAO;
+  outgoingLight += alb * vec3(1., .30, .16) * uMoonCol * (vM.z * 1.05 * saturate(dot(-Vw, uMoonDir) * .6 + .5) + .06 * pow(1. - ndv, 1.6)) * gAO;
   outgoingLight += uFillCol * .16 * pow(saturate(dot(Nw, normalize(uFillDir + Vw))), 26.) * gAO;`;
 
 export const HAIR = /* glsl */`{
-  vec3 T = normalize(vK1.xyz + 1e-4), q = vRest - T * dot(vRest, T) * .93; float brow = step(.9, vM.w);
-  float s1 = vnoise(q * 2.4), s2 = vnoise(q * 6.5), st = s1 * .55 + s2 * .45, far = smoothstep(.10, .5, length(fwidth(vRest))); st = mix(st, .5, far * .5);
-  vec3 base = mix(vec3(.130,.042,.014), vec3(.400,.155,.048), st * .75 + vM.z * .25); base = mix(base, vec3(.58,.265,.085), vM.y * vM.y * .5); base = mix(base, base * .72, brow);
-  diffuseColor.rgb = base * mix(.6, 1.1, smoothstep(.2, .7, st)); vec3 g = vec3(vnoise(q * 2.4 + vec3(.12,0,0)) - s1, vnoise(q * 2.4 + vec3(0,.12,0)) - s1, vnoise(q * 2.4 + vec3(0,0,.12)) - s1) * 5.;
-  gHairT = T; gHairG = g; gHairS = st; gRimK = 1.25; }`;
-export const HAIR_LIGHT = /* glsl */`{
-  vec3 H = normalize(uFillDir * .6 + vec3(0., .9, 0.) + Vw); float th = dot(normalize(gHairT + (gHairS - .5) * .35), H); outgoingLight += (uFillCol * .7 + uMoonCol * .12) * vec3(1., .78, .56) * pow(sqrt(max(0., 1. - th * th)), 34.) * .34 * gAO * mix(.4, 1.2, gHairS);
-  outgoingLight *= 1. + dot(gHairG, vec3(.3, .1, .3)) * .35; }`;
+  vec2 cs = normalize(vK1.xy + 1e-4); float brow = step(.9, vM.w), nest = step(.3, vM.w) * (1. - brow); vec3 q = vec3(cs + .10 * sin(vK1.z * .9 + cs.yx * 2.), vK1.z * .06);
+  float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = s1 * .30 + mix(s2, .5, far * .5) * .34 + mix(s3, .5, far) * .36;
+  vec3 base = mix(vec3(.155,.066,.028), vec3(.365,.170,.072), st * .85 + vM.z * .15); base = mix(base, vec3(.50,.255,.115), vM.y * vM.y * .55); base = mix(base, base * .72, brow);
+  base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.80, 1.10, smoothstep(.22, .70, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st); }`;
+export const HAIR_LIGHT = /* glsl */`outgoingLight += alb * uFillCol * .55 * pow(saturate(Nw.y * .6 + .4), 2.) * gAO * mix(.5, 1.3, gHairS);`;
 
 export const PROPS = /* glsl */`{ gAO = vK1.w; float n = vnoise(vRest * 3.) ; diffuseColor.rgb = pow(vM.rgb, vec3(2.0)) * (.86 + .28 * n); gSheen = .4; }`;
 
