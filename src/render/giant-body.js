@@ -86,6 +86,8 @@ export class Body {
     const fwd = clamp(((M.x - G.x) * Math.sin(G.yaw) + (M.z - G.z) * Math.cos(G.yaw)) / 40, -1, 1.3);
     if (up) { goal.L = wob > .08 ? null : ARM.out; goal.shrug = .72; goal.hunch = fwd < 0 ? .24 - fwd * .10 : lerp(.24, -.07, Math.min(fwd, 1)); if (st.falling) goal.hunch += .10; goal.rise = 1; goal.face = 'breath'; goal.breath = 0; goal.armW = 9; goal.R = ARM.shoesUp; }
     else { goal.face = this.noise > 55 ? 'sneak' : 'calm'; goal.hunch = .30 - .12 * ss(.3, 1.4, fx.land); goal.hp = -.14 + .1 * ss(.3, 1.4, fx.land); }
+    this.airT = up ? (this.airT || 0) + dt : 0; const hold = ss(.5, 1.6, this.airT), strain = ss(1.2, 5, this.airT); // a held pose is never still: sway, strain, a nervous look round
+    if (up) { goal.roll += hold * (.035 * Math.sin(t * 1.55) + .012 * strain * Math.sin(t * 19)); goal.hunch += hold * .03 * Math.sin(t * 1.15 + 1); goal.hr -= hold * .04 * Math.sin(t * 1.55 - .6); goal.shrug += strain * (.25 + .05 * Math.sin(t * 21)); const c = this.airT % 2.3; if (hold > .5 && c > 1.75 && c < 2.15) goal.dart = Math.sin(Math.floor(this.airT / 2.3) * 2.4 + 1) > 0 ? 1 : -1; }
     this.lookW.set(lx, 0, lz);
     if (!goal.L) { // balance: fingers spread, then windmills
       const w = ss(.35, .85, wob), ph = t * (6.5 + 5 * wob), W = this._wm ||= { p: [0, 0, 0], a: [0, 0, 0], n: [0, 0, 0], c: [-.1, -.05, 0, -.2], s: .6, pole: [1, -.4, -.4] };
@@ -145,7 +147,7 @@ export class Body {
     let ex = 0, ey = 0, hy = goal.hy, hp = goal.hp; const toCam = v[1].copy(camera ? camera.position : v[1].set(0, 90, P.chest.z + 150)).sub(P.head.lengthSq() ? P.head : P.chest); this.glance.t -= dt;
     if (Array.isArray(goal.eyes)) { ex = goal.eyes[0]; ey = -goal.eyes[1]; }
     else if (goal.eyes === 'cam') { ex = clamp(Math.atan2(toCam.x, toCam.z) - cyaw, -.5, .5); ey = clamp(Math.atan2(toCam.y, Math.hypot(toCam.x, toCam.z)), -.4, .4); }
-    else if (up) { const d = v[2].copy(this.lookW).sub(P.head), yaw = clamp(Math.atan2(d.x, Math.max(d.z, 6)) - hipYaw, -.9, .9), pit = Math.atan2(-d.y, Math.hypot(d.x, Math.max(d.z, 6))); hy += yaw * .45; hp += .12 + clamp(pit - .5, 0, .8) * .28; ex = clamp(yaw * .62, -.46, .46); ey = -clamp((pit - hp) * .55, .1, .52); }
+    else if (up) { const d = v[2].copy(this.lookW).sub(P.head), yaw = clamp(Math.atan2(d.x, Math.max(d.z, 6)) - hipYaw, -.9, .9), pit = Math.atan2(-d.y, Math.hypot(d.x, Math.max(d.z, 6))); hy += yaw * .45; hp += .12 + clamp(pit - .5, 0, .8) * .28; ex = clamp(yaw * .62, -.46, .46); ey = -clamp((pit - hp) * .55, .1, .52); if (goal.dart) { ex = .5 * goal.dart; ey = -.02; hy = goal.hy + .06 * goal.dart; } }
     else { const g = this.glance; if (g.t < 0) { const r = Math.abs(Math.sin(t * 77.7)) , r2 = Math.sin(t * 41.3); g.t = .7 + 1.6 * r; g.x = r2 * .42; g.y = r < .3 ? .22 : -.12 * r; g.bird = r > .86; } ex = g.x; ey = g.y; hy += g.x * .5; hp -= g.y * .2; }
     const hyaw = s.hyaw.to(hipYaw * .8 + hy, pose === 'lighthouse' ? 9 : 7.5, .62, dt, snap), hpit = s.hpitch.to(hp - (goal.hitch ? .06 * Math.max(0, Math.sin(t * 7)) : 0), 10, .55, dt, snap), hrol = s.hroll.to(goal.hr - cr * .55 + (up ? -side * .05 : 0), 8, .5, dt, snap);
     this.euler(Q.head, hpit, hyaw, hrol); Q.neck.copy(Q.chest).slerp(Q.head, .5);
@@ -205,7 +207,7 @@ export class Body {
     this.set('neck', P.neck, Q.neck); this.set('head', P.head, Q.head);
     // ---- face
     const F = FACE[goal.face] || FACE.calm, gf = this.goalFace; for (const kf of FACE_KEYS) gf[kf] = F[kf]; if (goal.mouthing) { const b = Math.max(0, Math.sin(t * 8.5)) * (Math.sin(t * 2.7) > -.5 ? 1 : 0); gf.mo = .2 + 1.1 * b; gf.mk = .1 + .6 * Math.max(0, Math.sin(t * 4.2)); gf.mw = 2 + 1.1 * Math.max(0, Math.cos(t * 4.2)); } if (goal.hitch) { gf.nos += .08 * Math.sin(t * 16) * goal.hitch; gf.mo *= .5 + goal.hitch * .8; }
-    if (up && !goal.hitch && goal.face === 'breath') gf.chk = .65 + .45 * clamp(wob * 1.5 + (st.held ? .25 : 0));
+    if (up && !goal.hitch && goal.face === 'breath') { gf.chk = .6 + .5 * clamp(strain + wob) + .04 * Math.sin(t * 23) * strain; gf.blush = .3 + .7 * strain; }
     if (snap) this.face.step(gf, dt, true); else this.face.step(gf, dt); const f = this.face.v, bl = pose || wob > .3 || goal.face === 'panic' ? 0 : this.face.blink;
     const exx = s.ex.to(ex, 24, .85, dt, snap), eyy = s.ey.to(ey, 24, .85, dt, snap);
     const rel = (name, dx = 0, dy = 0, dz = 0) => P[name].copy(rest[name]).sub(rest.head).add(v[8].set(dx, dy, dz)).applyQuaternion(Q.head).add(P.head);
