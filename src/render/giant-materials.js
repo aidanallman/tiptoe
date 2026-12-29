@@ -148,7 +148,7 @@ export const HAIR = /* glsl */`{
   vec2 cs = normalize(vK1.xy + 1e-4); float brow = step(.9, vM.w), nest = step(.3, vM.w) * (1. - brow); vec3 q = vec3(cs, vK1.z * .05);
   float s1 = vnoise(q * vec3(5., 5., 3.) + 7.), s2 = vnoise(q * vec3(15., 15., 5.)), s3 = vnoise(q * vec3(38., 38., 9.)), far = smoothstep(.05, .30, length(fwidth(vRest))); float st = .5 + ((mix(s2, .5, far * .5) - .5) * .16 + (mix(s3, .5, far) - .5) * .42) * .75;
   vec3 base = mix(vec3(.190,.076,.030), vec3(.390,.172,.068), saturate(.5 + (st - .5) * .42 + (vM.z - .5) * .30)); base = mix(base, vec3(.50,.255,.115), vM.y * vM.y * .55); base = mix(base, base * .72, brow);
-  base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.92, 1.05, smoothstep(.22, .75, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st); }`;
+  base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.92, 1.05, smoothstep(.22, .75, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st) * (1. - .92 * smoothstep(.06, .22, fwidth(dot(gN, normalize(vViewPosition))))); }`;          // where one lock turns away within a pixel or two the moon would draw a hard white line
 export const HAIR_LIGHT = /* glsl */`outgoingLight += alb * uFillCol * .55 * pow(saturate(Nw.y * .6 + .4), 2.) * gAO * mix(.5, 1.3, gHairS);`;
 
 export const PROPS = /* glsl */`{ gAO = vK1.w; float n = vnoise(vRest * 3.) ; diffuseColor.rgb = pow(vM.rgb, vec3(2.0)) * (.86 + .28 * n); gSheen = .4; }`;
