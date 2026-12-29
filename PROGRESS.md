@@ -71,3 +71,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 03:28 Fig fourth shift done (c0f013e): Mum holds 5.4 s, letter and photo fit in nine sizes, share always answers, bigger hints. Bramble committed his rules (6bba12b, 0d4804e), truth rerun still to come. Pip on the ending timing and rule sounds
 - 03:36 Bramble fifth shift done. My own truth rerun on a clean copy of c0f013e, 6900 landings: 0 quiet lies on nights 1, 2, 3; exact 97.7, 97.9, 94.7 percent; 45 of 45 tests. Pointer test: same pointer, same landing
 - 03:37 ROUND 3 opens on frozen commit c0f013e with new people, panels E, F, G, H. Papers in tools/judge/panels/round3. Live view shown afterwards with a new sheet from Wren (live-view-3.jpg)
+- 03:40 control lantern: the round 2 laptop people on the 01f126a early build, not told: 5 6 6 4 5 = 5.2, against 7.2 for the same people on the round 2 build. With kite: early build 5.6 over ten sittings (6.0 and 5.2). Panel F opens

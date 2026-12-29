@@ -1,0 +1,53 @@
+{
+ "panel": "D",
+ "device": "laptop",
+ "runs": [
+  {"ending": "home, 839 woken (won at 2:22, about 25 steps)", "notes": "Played as Fatima first: clicked, waited, clicked the foot. The second step (0:16) overshot the park and woke 381. Later tried long steps, a river landing, a wire, a car park and a moving yellow-green thing. Two z were lost in all, and both had come back by themselves within about 3 seconds."},
+  {"ending": "awake (lost on purpose at 2:54, third loud step)", "notes": "Started with Space and ArrowDown, which worked, then stamped on houses with the mouse. The whole city lit up and he hid behind his shoes. The next run began by itself about 3 seconds later with 40 already on the counter."},
+  {"ending": "stopped after one step, no ending", "notes": "A rushed first step on the automatic restart woke 261 people and cost no z."}
+ ],
+ "people": [
+  {"name": "Dmitri", "age": 31, "stop_scrolling": 6, "beauty": 6, "fun": 5, "clear_without_help": 5, "original": 7, "finished": 4, "would_share": 4, "overall": 5,
+   "best": "Every landing has a number, some landings add nothing, and the reach is long enough to skip a whole field.",
+   "worst": "The number cannot be read as a skill. A clean white footprint in the car park cost 84, a foot on houses and across a wire cost 0. No best score, no time, and lost z come back if you just stand still.",
+   "would_quit_at": "2:40, after one win, because the end screen gives no best score to beat",
+   "says": "I want to run this at zero, but the game will not tell me why I got 84."},
+  {"name": "Sofia", "age": 13, "stop_scrolling": 8, "beauty": 6, "fun": 7, "clear_without_help": 6, "original": 8, "finished": 5, "would_share": 7, "overall": 6,
+   "best": "Losing. The whole city turns yellow and he hides his face behind his shoes.",
+   "worst": "The city is plain boxes with almost nothing living in it. The one thing that moves in the parks is a tiny yellow block and I could not tell what it was.",
+   "would_quit_at": "about 4:00, after losing on purpose twice and getting home once",
+   "says": "He is so cute, but my Minecraft town has more going on than his."},
+  {"name": "Wei", "age": 40, "stop_scrolling": 8, "beauty": 7, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 4, "would_share": 6, "overall": 6,
+   "best": "The character: knitted jumper, holey sock, swinging shoes, eyes that look down at the foot. Far above the usual contest entry.",
+   "worst": "Two levels of finish in one picture. A film-quality puppet stands in untextured blocks, with flickering stripes where the parks meet and a flat brown slab for a front door.",
+   "would_quit_at": "never, but would not start a third run",
+   "says": "The hero could win this contest and the city he walks through could not."},
+  {"name": "Fatima", "age": 58, "stop_scrolling": 5, "beauty": 6, "fun": 4, "clear_without_help": 3, "original": 7, "finished": 5, "would_share": 3, "overall": 4,
+   "best": "His sleepy face, and the city going dark again after a mistake.",
+   "worst": "Nobody says what to do. The first picture is only legs and the word tiptoe, then z z z, then z z 381. She holds the mouse still and the footprint slides off the park by itself.",
+   "would_quit_at": "0:38, second loud step in which the mouse was held still and the foot still went wrong",
+   "says": "He is a dear boy, but I did what I was shown and it still went wrong."},
+  {"name": "Noah", "age": 27, "stop_scrolling": 7, "beauty": 6, "fun": 5, "clear_without_help": 5, "original": 7, "finished": 4, "would_share": 5, "overall": 5,
+   "best": "Danger is shown by broken dashes as well as red, and woken houses are bright yellow on dark blue, so red-green colour blindness does not matter for the main signals.",
+   "worst": "The footprint promises something the result does not keep: solid white still woke 84, 36 and 34 people. The small yellow-green thing on a green field nearly disappears for him.",
+   "would_quit_at": "1:22, the white footprint that woke 84 people",
+   "says": "The signal is accessible, it just is not telling me the truth."}
+ ],
+ "top_fixes": [
+  {"what": "Make the footprint outline agree with the result. Show a middle state when a landing will wake some people, and show what causes it (distance, cars, a wall too close).", "where": "1:06, 1:14 and 1:21 (solid white, +34, +36, +84) against 1:29 (on houses and a wire, partly red, +0)", "why": "It is the only teacher in the game. When white costs 84 and houses cost nothing, players stop trying to be careful.", "severity": 3},
+  {"what": "On the mouse, keep the footprint on the ground spot first chosen while the camera moves in, or finish the camera move before aiming starts.", "where": "0:14 and 0:34", "why": "With the pointer held still the footprint slid from inside the park onto houses. That caused both lost z in the first run.", "severity": 3},
+  {"what": "Bring the city up to the character: roofs, windows, some variety, water that reacts, and a front door that looks like a door.", "where": "whole game, worst at 0:01 and 2:22", "why": "The puppet looks like a studio film and everything else looks like a blockout. It is the first thing a critic will say.", "severity": 3},
+  {"what": "Give the win a real ending: door opens, he goes in, light, bed. Then show the best score and an invitation to try again.", "where": "2:22 to 2:38", "why": "He stands with his nose against a closed brown slab for 14 seconds and nothing more happens. Losing is far more fun to watch than winning.", "severity": 3},
+  {"what": "Light houses every time people are woken.", "where": "0:36 (+174) and 1:14 (+36)", "why": "The counter jumped and a z went, but the pictures show no lit house, so the punishment has no visible cause.", "severity": 2},
+  {"what": "Reward a landing that wakes nobody with something visible.", "where": "0:54, 0:57, 1:10", "why": "A perfect step looks the same as a slightly bad one, so there is nothing to chase.", "severity": 2},
+  {"what": "Make the small moving thing in the parks recognisable and give it a reaction when a foot comes near.", "where": "0:17, 1:00, 2:04", "why": "It is a plain yellow-green block a few pixels wide. Nobody on the panel could say what it was, and it almost vanishes on green.", "severity": 2},
+  {"what": "Show the first press and hold on the opening, and let the z and the number explain themselves.", "where": "0:00 to 0:20", "why": "Twenty seconds of the opening show legs and a title with no hint that anything can be pressed.", "severity": 2}
+ ],
+ "bugs": [
+  "0:36 to 0:40, pictures 0047 to 0050: the counter went from 418 to 592 and one z disappeared, but no house lit up in any picture. The same at 1:14 with +36, pictures 0089 to 0091.",
+  "1:30, pictures 0098 and 0100: the big toe shows through the front wall of a house as a loose pink blob, separate from the foot.",
+  "Flickering stripes where parks overlap plazas or other fields, for example picture 0080 (bottom centre), 0138 (left) and 0168 (beside the sock).",
+  "2:58, pictures 0163 and 0164: after losing, the new run starts with 40 on the counter before any step was taken. If it is a penalty, nothing says so.",
+  "1:57, picture 0113: he yawned while the mouse was pressed and dragged, the step was ignored, and 17 people were woken. Charming, but it reads as the game not responding."
+ ]
+}
