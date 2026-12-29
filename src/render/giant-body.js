@@ -123,6 +123,7 @@ export class Body {
     }
     if (fx.twitch > 0 && !up && !pose && !winceK && sm === 'play') { const u = (.85 - fx.twitch) / .85, d = Math.sin(u * Math.PI); goal.face = 'hmm'; goal.hy = .30 * Math.sin(u * 17) * d; goal.shrug = .95 * d + .3; goal.L = ARM.tip; goal.wig = Math.sin(u * 20) * d * .8; goal.hunch += .06 * d; goal.eyes = [.1, -.05]; } // no. Better not.
     if (!up && !pose && sm === 'play' && this.streak >= 3) goal.easy = Math.min(1, this.streak / 10);
+    if (up && !pose && sm === 'play') { const door = ss(.955, .972, st.progress || 0); goal.hunch = lerp(goal.hunch, Math.min(goal.hunch, -.06), door) - .10 * door; goal.hp += .05 * door; } // last step: he leans back from the lantern and the door
     // ---- weather
     const W0 = st.weather, cold = W0 && W0.kind === 'snow' ? 1 : 0; this.chill = cold; const wind = this.windS.to(W0 ? (W0.wind || 0) / 13 : 0, 7, .7, dt, snap), gst = Math.abs(wind); this.wind = wind;
     if (cold && !pose) { const sh = .5 + .5 * Math.sin(t * .9), q = up ? .5 : 1; goal.shrug += .28 * q; goal.roll += Math.sin(t * 47) * .011 * (.4 + sh) * q; goal.jit = Math.sin(t * 53) * .55 * (.3 + sh) * q; goal.chatter = up ? 0 : sh; goal.hunch += .05; }
