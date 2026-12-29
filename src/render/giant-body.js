@@ -103,7 +103,7 @@ export class Body {
       const arm = (o, k, g0, a0, rad, on) => { const W = this._wm[o]; const y = 10 + rad * Math.sin(ph * k + o * 2.6), z = 4 + rad * .62 * Math.cos(ph * k + o * 2.6), A = [28 + 3 * Math.cos(ph * k), y, z], D = [.72, .72 * Math.sin(ph * k + o * 2.6 + .5), .5 * Math.cos(ph * k + o * 2.6 + .5)], N = [-.5, .62, -.35]; for (let i = 0; i < 3; i++) { W.p[i] = lerp(g0.p[i], A[i], on); W.a[i] = lerp(g0.a[i], D[i], on); W.n[i] = lerp(g0.n[i], N[i], on); W.pole[i] = lerp(g0.pole[i], [1, -.4, -.4][i], on); } for (let i = 0; i < 4; i++) W.c[i] = lerp(g0.c[i], a0[i], w1); W.s = lerp(g0.s, .72, w1); return W; };
       goal.L = arm(0, 1, ARM.out, [-.22, -.12, -.10, -.35], 9 + 14 * w3, w2); goal.L.p[1] += Math.sin(t * 15) * 1.6 * w1 * (1 - w2); goal.R = arm(1, 1, ARM.shoesUp, ARM.shoesUp.c, 7 + 11 * w4, w3); goal.R.s = 0; goal.armR = lerp(9, 24, w3);
       goal.armW = lerp(12, 26, w2); goal.roll += Math.sin(rk) * (.05 * w1 + .13 * w2 + .13 * w4); goal.hunch += Math.cos(rk * .83) * (.03 * w1 + .10 * w2 + .12 * w4); goal.hr = -Math.sin(rk - .5) * (.05 * w1 + .13 * w2); goal.sway = Math.sin(rk) * (1.2 * w1 + 2.6 * w2 + 2.2 * w4); goal.crouch += 2.5 * w2 + 2 * Math.sin(rk * 1.9) * w4; goal.shrug += .25 * w2; goal.grip = w1;
-      goal.face = w3 > .5 ? 'panic' : w2 > .4 ? 'uhoh' : 'breath'; if (w2 > .3) goal.dart = 0;
+      goal.face = w3 > .5 ? 'panic' : w2 > .4 ? 'uhoh' : 'breath'; if (w2 > .3) goal.dart = 0; if (w3 > .4 && Math.sin(t * 2.3) > .15) goal.eyes = 'cam'; // help
     }
     let winceK = 0; if (fx.wince > 0 && !pose) { winceK = clamp(fx.wince * 2.5) * clamp(.35 + (fx.winceK || 0)); goal.face = (fx.winceK || 0) > .5 ? 'wince2' : 'wince1'; goal.shrug = lerp(goal.shrug, 1.25, winceK); goal.hunch += .10 * winceK; goal.crouch += 3.5 * winceK; goal.hr += .13 * winceK * side; goal.hp += .06; if (!up) { goal.L = ARM.tuck; goal.armW = 16; } }
     else { fx.winceK = 0; if (!up && !pose) {
@@ -114,7 +114,7 @@ export class Body {
     if (fx.proud > 0 && !up && !pose && winceK === 0) { // the half second is his: prouder the longer nobody hears him
       const n = this.proudN, e = Math.sin(clamp((.56 - fx.proud) / .56) * Math.PI), beat = Math.sin((.56 - fx.proud) * 23); goal.wig = Math.sin((.56 - fx.proud) * 28) * e; goal.quick = 1.7; goal.L = ARM.tip;
       if (n >= 3) { goal.face = 'smug'; goal.hr = .12 * side; goal.hunch -= .10; goal.eyes = 'cam'; }
-      if (n >= 5) { goal.shL = .55 * beat; goal.shR = -.55 * beat; goal.roll += .07 * beat; goal.sway = 1.6 * beat; goal.hr = -.14 * beat; }
+      if (n >= 5) { goal.shL = 1.1 * beat; goal.shR = -1.1 * beat; goal.roll += .11 * beat; goal.sway = 2.6 * beat; goal.L = ARM.tuck; goal.hr = -.14 * beat; }
       if (n >= 8) { goal.face = 'bliss'; goal.hp = -.16; goal.armW = 24; const k = n % 3; if (k === 0) { goal.L = ARM.pump; goal.crouch += 3 * e; } else if (k === 1) { goal.L = ARM.kiss; goal.hr = .2; } else { goal.L = ARM.tada; goal.sway = 3.2 * beat; goal.hr = -.2 * beat; } }
     }
     if (fx.twitch > 0 && !up && !pose && !winceK && sm === 'play') { const u = (.85 - fx.twitch) / .85, d = Math.sin(u * Math.PI); goal.face = 'hmm'; goal.hy = .30 * Math.sin(u * 17) * d; goal.shrug = .95 * d + .3; goal.L = ARM.tip; goal.wig = Math.sin(u * 20) * d * .8; goal.hunch += .06 * d; goal.eyes = [.1, -.05]; } // no. Better not.
@@ -234,7 +234,7 @@ export class Body {
     // ---- face
     const F = FACE[goal.face] || FACE.calm, gf = this.goalFace; for (const kf of FACE_KEYS) gf[kf] = F[kf]; if (goal.mouthing) { const b = Math.max(0, Math.sin(t * 8.5)) * (Math.sin(t * 2.7) > -.5 ? 1 : 0); gf.mo = .2 + 1.1 * b; gf.mk = .1 + .6 * Math.max(0, Math.sin(t * 4.2)); gf.mw = 2 + 1.1 * Math.max(0, Math.cos(t * 4.2)); } if (goal.hitch) { gf.nos += .08 * Math.sin(t * 16) * goal.hitch; gf.mo *= .5 + goal.hitch * .8; }
     if (up && !goal.hitch && goal.face === 'breath') { gf.chk = .6 + .5 * clamp(strain + wob) + .04 * Math.sin(t * 23) * strain; gf.blush = .3 + .7 * strain; }
-    if (goal.easy) { gf.mc += .75 * goal.easy; gf.dL += .25 * goal.easy; gf.dR += .25 * goal.easy; gf.mz *= 1 - goal.easy; } if (goal.chatter) { gf.mo = .25 + .35 * Math.abs(Math.sin(t * 31)) * goal.chatter; gf.teeth = 1.6; gf.mw = Math.max(gf.mw, 2.6); } if (cold) gf.blush = Math.max(gf.blush, .85); if (!up && !pose) this.exhale(dt, breathe, cold, goal.face === 'relief'); else this.held = 1;
+    if (goal.easy) { gf.mc += .75 * goal.easy; gf.dL += .25 * goal.easy; gf.dR += .25 * goal.easy; gf.mz *= 1 - goal.easy; } if (goal.chatter) { gf.mo = .25 + .35 * Math.abs(Math.sin(t * 31)) * goal.chatter; gf.teeth = 1.6; gf.mw = Math.max(gf.mw, 2.6); } if (cold) gf.blush = Math.max(gf.blush, .85); if (!up && !pose) this.exhale(dt, Math.sin(t * 2.9), cold, goal.face === 'relief'); else this.held = 1;
     this.face.step(gf, dt, snap, goal.quick || 1); const f = this.face.v, bl = pose || wob > .1 || fx.proud > 0 || goal.face === 'panic' ? 0 : this.face.blink;
     const exx = s.ex.to(ex, 24, .85, dt, snap), eyy = s.ey.to(ey, 24, .85, dt, snap);
     const rel = (name, dx = 0, dy = 0, dz = 0) => P[name].copy(rest[name]).sub(rest.head).add(v[8].set(dx, dy, dz)).applyQuaternion(Q.head).add(P.head);
