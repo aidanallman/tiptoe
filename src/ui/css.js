@@ -17,7 +17,8 @@ export const css = () => `
 .tz .ghost{fill:#4d6470}
 .tz .z{transform-box:fill-box;transform-origin:45% 90%}
 .tz .live{fill:#e8eef0;transition:fill .5s}
-.tz.danger .live{fill:var(--gold)}
+.tz .risk{fill:#ff9a3c}
+.tglow{position:absolute;left:0;top:0;width:150px;height:92px;margin:-46px 0 0 -75px;opacity:0;transition:opacity .6s;pointer-events:none}.tglow.on{opacity:1}.tglow i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,rgba(214,240,255,.55),rgba(190,228,255,.2) 55%,transparent);animation:tglow 1.5s ease-in-out infinite alternate}@keyframes tglow{from{transform:scale(.72);opacity:.55}to{transform:scale(1.04);opacity:1}}@media (prefers-reduced-motion:reduce){.tglow i{animation:none}}
 .tz .crumb{fill:#e8eef0}
 .tz .baby{fill:#e8eef0;stroke:var(--deep);stroke-width:5;paint-order:stroke fill;stroke-linejoin:round}
 .tshh{position:absolute;left:0;top:0;font-size:clamp(30px,4.8vmin,40px);line-height:1;will-change:transform;opacity:0;white-space:nowrap}

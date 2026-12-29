@@ -3,9 +3,9 @@ import * as THREE from 'three';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createInput(el, camera, sim, { onPress, aim: aimCam } = {}) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), keys = new Set();
-  let pid = null, type = 'mouse', sx = 0, sy = 0, px = 0, py = 0, steering = false, pointer = false, space = false, blend = 0, fresh = false;
+  let pid = null, type = 'mouse', sx = 0, sy = 0, px = 0, py = 0, steering = false, pointer = false, space = false, blend = 0, fresh = false, perch = false, eaten = false, spaceAt = 0, fromGround = false, wasUp = false;
   const st = { kind: 'none', enabled: true, over: null }, eye = () => aimCam?.(sim.state) || camera;
-  const held = () => pointer || space, push = () => { sim.precise?.(pointer && type === 'mouse'); sim.setHeld(st.enabled && held()); };
+  const held = () => pointer || space || perch, push = () => { sim.precise?.(pointer && type === 'mouse'); sim.setHeld(st.enabled && held()); };
   const at = (x, y, out) => { const r = el.getBoundingClientRect(); ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2); ray.setFromCamera(ndc, eye()); return ray.ray.intersectPlane(ground, out); };
   const p2 = { x: 0, y: 0 }, p3 = { x: 0, y: 0 }, want = { x: 0, z: 0 };
   const scr = (x, z, out) => { const r = el.getBoundingClientRect(), v = a.set(x, 0, z).project(eye()); out.x = r.left + (v.x + 1) / 2 * r.width; out.y = r.top + (1 - v.y) / 2 * r.height; return out; };
@@ -41,14 +41,20 @@ if (steering && type !== 'mouse') { const n = Math.min(10, Math.ceil(Math.hypot(
   el.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (e.target?.closest?.('button,input,a') && e.code !== 'Space') return;
-    if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; keys.add(e.code);
-    if (e.code === 'Space' || e.code === 'Enter') { st.kind = 'keys'; if (onPress?.() === false) return; space = true; push(); }
+    if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; keys.add(e.code); const S = sim.state;
+    if (e.code === 'Space' || e.code === 'Enter') { st.kind = 'keys'; if (onPress?.() === false) return; if (perch) { perch = false; eaten = true; push(); return; } space = true; spaceAt = S.t; fromGround = !S.up && !(S.sneeze > 0); push(); }
+    // One key at a time is enough. An arrow alone lifts the foot and steers it, and there it stays until Space or Enter sets it down.
+    else if (/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code) && !e.metaKey && !e.ctrlKey) { st.kind = 'keys'; if (S.phase === 'title' || S.phase === 'caught') { onPress?.(); return; } if (S.phase === 'play' && !S.up && !held() && !(S.sneeze > 0)) { perch = true; push(); } }
   });
-  addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space' || e.code === 'Enter') { space = false; push(); } });
-  const drop = () => { keys.clear(); pointer = space = false; pid = null; push(); };
+  addEventListener('keyup', e => {
+    keys.delete(e.code); if (e.code !== 'Space' && e.code !== 'Enter') return; if (eaten) { eaten = false; return; } if (!space) return;
+    space = false; if (fromGround && sim.state.phase === 'play' && sim.state.t - spaceAt < 0.24) perch = true; push();      // a short tap from the ground lifts the foot and leaves it up. A long press lands on release, as ever
+  });
+  const drop = () => { keys.clear(); pointer = space = perch = eaten = false; pid = null; push(); };
   addEventListener('blur', drop);
   st.release = drop;
   st.update = dt => {
+    if (perch && ((wasUp && !sim.state.up) || sim.state.phase !== 'play' || sim.state.sneeze > 0)) { perch = false; push(); } wasUp = sim.state.up; sim.state.perch = perch;
     if (!sim.state.up || !held()) { st.over = null; sim.strain?.(0); return; }
     // A press means the place it points at, or the nearest the leg can do. Only a press up in the sky or on his face keeps the easy step.
     if (fresh && pointer) { fresh = false; if (type === 'mouse' && !steering && at(px, py, hit)) { const q = sim.nearest(hit.x, hit.z); if (Math.hypot(q.x - hit.x, q.z - hit.z) < 40) steering = true; } }

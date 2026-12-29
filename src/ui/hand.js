@@ -20,7 +20,7 @@ export function createHand(root, still) {
     /** Stand well clear of the spot (sx, sy) where the foot will land. Picks a corner when it appears and stays there. */
     aside(on, sx = 0, sy = 0, W = 0, H = 0) {
       box.classList.toggle('aside', on); if (!on || (box.classList.contains('on') && t > .1)) return; const big = box.classList.contains('big'), w = big ? 126 : 82, h = big ? 168 : 110; let best = -1e9, bx = 0, by = 0;
-      for (const [x, y, like] of [[22, H - h - 34, 40], [W - w - 22, H - h - 34, 40], [22, H * .52, 0], [W - w - 22, H * .52, 0]]) { if (big && like === 0) continue; const d = Math.min(420, Math.hypot(x + w / 2 - sx, y + h / 2 - sy)) + like; if (d > best) { best = d; bx = x; by = y; } }
+      for (const [x, y, like] of [[22, H - h - 62, 40], [W - w - 22, H - h - 62, 40], [22, H * .52, 0], [W - w - 22, H * .52, 0]]) { if (big && like === 0) continue; const d = Math.min(420, Math.hypot(x + w / 2 - sx, y + h / 2 - sy)) + like; if (d > best) { best = d; bx = x; by = y; } }
       box.style.setProperty('--hx', bx.toFixed(0) + 'px'); box.style.setProperty('--hy', by.toFixed(0) + 'px');
     },
     /** Where it stands on screen right now, with a little air, or null when nobody sees it. */
@@ -31,6 +31,7 @@ export function createHand(root, still) {
       const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
       if (mode === 'press') { const u = t % 2.3; down = ease((u - 0.35) / 0.22) - ease((u - 1.85) / 0.25); ringK = u; }
       else if (mode === 'drag') { down = 1; x = Math.sin(Math.max(0, t - 0.2) * 3.1) * 30; y = Math.sin(Math.max(0, t - 0.2) * 1.7) * 6; }
+      else if (mode === 'wait') { down = 1; ringK = t; }
       else if (mode === 'lift') { down = 1 - ease((t % 1.7 - 0.35) / 0.2) + ease((t % 1.7 - 1.45) / 0.25); }
       else if (mode === 'tap') { const u = t % 0.52; down = u < 0.24 ? ease(u / 0.09) : 1 - ease((u - 0.24) / 0.12); }
       const tip = what.firstElementChild; if (!tip) return;
@@ -38,7 +39,7 @@ export function createHand(root, still) {
       if (kind === 'keys') { cap.setAttribute('transform', `translate(0 ${(down * 6).toFixed(1)})`); btn.setAttribute('fill', down > 0.5 ? RED : CREAM); arr.style.opacity = mode === 'drag' ? 1 : 0; [...arr.children].forEach((p, i) => { if (i % 2 === 0) p.setAttribute('fill', mode === 'drag' && ((x > 9 && i === 6) || (x < -9 && i === 2)) ? RED : CREAM); }); return; }
       if (btn) btn.setAttribute('fill', down > 0.5 ? RED : CREAM);
       tip.setAttribute('transform', kind === 'touch' ? `translate(${(x + (1 - down) * 7).toFixed(1)} ${(y + (1 - down) * 13).toFixed(1)}) rotate(${((1 - down) * 5).toFixed(1)} 80 150)` : `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      const hold = mode === 'press' ? Math.max(0, ringK - 0.5) : t; ring.setAttribute('cx', (57 + x).toFixed(1)); ring.setAttribute('cy', (24 + y).toFixed(1)); ring.setAttribute('r', (17 + down * (6 + Math.min(1, hold) * 9)).toFixed(1)); ring.style.opacity = down; ring.setAttribute('stroke-dashoffset', (-hold * 14).toFixed(1));
+      const hold = mode === 'wait' ? 1 - (t % 1.8) / 1.8 * 1.5 : mode === 'press' ? Math.max(0, ringK - 0.5) : t; ring.setAttribute('cx', (57 + x).toFixed(1)); ring.setAttribute('cy', (24 + y).toFixed(1)); ring.setAttribute('r', (17 + down * (6 + Math.min(1, hold) * 9)).toFixed(1)); ring.style.opacity = down; ring.setAttribute('stroke-dashoffset', (-hold * 14).toFixed(1));
     },
   };
 }

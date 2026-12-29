@@ -45,12 +45,12 @@ export function createSim(map, opts = {}) {
     noise: 0, woken: 0, asleep: people, steps: 0, silent: 0, mask: 0, sneeze: 0, trams: [], cats: [], dogs: [], progress: 0,
     // extras beyond the contract, safe to ignore
     heard: 0, heardNow: 0, quiet: true, quietNow: true, stir: [], wakes: 0, twitch: false, streak: 0,   // the noise ring: units past the edge of the sock
-    wire: null, airT: 0, landIn: 0, falling: false, slipping: false, pinch: false, caughts: 0, strain: 0, over: null, steady: 0, waitable: false, cost: 0, hint: null, hitStop: 0, pose: null, people, clockIn: 0, creak: 0, assist: 0,
+    wire: null, airT: 0, landIn: 0, falling: false, slipping: false, pinch: false, caughts: 0, strain: 0, over: null, perch: false, spent: false, steady: 0, waitable: false, cost: 0, hint: null, hitStop: 0, pose: null, people, clockIn: 0, creak: 0, assist: 0,
     // what the note on the kitchen table wants to know. seconds counts play only.
     stats: { seconds: 0, steps: 0, silent: 0, streak: 0, bestStreak: 0, cats: 0, dogs: 0, houses: 0, trams: 0, caught: 0, sneezed: false, loudest: 0 },
   };
   // private
-  let armed = false, peaked = false, back = false, from = { x: 0, z: 0 }, tottered = false, stumbles = 0, endV = 0, aim = { x: 0, z: 0 }, wantHeld = false, needRelease = false, liftT = 0, fallT = 0, mag = { x: 0, z: 0 }, magWant = { x: 0, z: 0 }, skidWant = 0, spry = 1, sang = false, plucked = false, treat = 0, hush = 0, precise = false, deep = 1, grace = 0, stillT = 0, drift = 0, searchT = 0, seekN = 0, seekBest = null, white = null, was = { x: 0, z: 0 }, held0 = 0, tickN = 0, sinceNoise = 9, clockT = 0, sneezeMode = 'none', sneezeT = 0, wokeSet = new Set(), base = 0, twanged = new Set(), settled = true, trams = [], cats = [], dogs = [], homeFrom = null, skid = 0, slip = null, flumped = new Set(), catches = 0, H = T.help[0];
+  let armed = false, peaked = false, back = false, from = { x: 0, z: 0 }, tottered = false, stumbles = 0, endV = 0, aim = { x: 0, z: 0 }, wantHeld = false, needRelease = false, liftT = 0, fallT = 0, mag = { x: 0, z: 0 }, magWant = { x: 0, z: 0 }, skidWant = 0, spry = 1, sang = false, plucked = false, treat = 0, hush = 0, precise = false, strict = false, deep = 1, grace = 0, stillT = 0, drift = 0, searchT = 0, seekN = 0, seekBest = null, white = null, was = { x: 0, z: 0 }, held0 = 0, tickN = 0, sinceNoise = 9, clockT = 0, sneezeMode = 'none', sneezeT = 0, wokeSet = new Set(), base = 0, twanged = new Set(), settled = true, trams = [], cats = [], dogs = [], homeFrom = null, skid = 0, slip = null, flumped = new Set(), catches = 0, H = T.help[0];
   const setHelp = () => { state.assist = catches >= 3 ? 2 : catches >= 2 ? 1 : 0; H = T.help[state.assist]; };
   const emit = (type, o = {}) => { events.push({ type, ...o }); };
 
@@ -273,15 +273,15 @@ export function createSim(map, opts = {}) {
     if (state.phase === 'title') { state.held = false; return; }
     state.stats.seconds += dt; W.tick(dt, emit); glide(dt);
 
-    if (!wantHeld || !needRelease) held0 = 0; else if ((held0 += dt) > 0.4) needRelease = false;      // a button that stays down is a wish, whenever it was pressed
-    if (!wantHeld) needRelease = false;
-    const pressing = wantHeld && !needRelease && !slip;
+    if (!wantHeld || !needRelease) held0 = 0; else if ((held0 += dt) > 0.4 && !strict) needRelease = false;      // a button that stays down is a wish, whenever it was pressed
+    if (!wantHeld) needRelease = strict = false;
+    const pressing = wantHeld && !needRelease && !slip; state.spent = strict;
     if (sneezeMode === 'soon') { sneezeT += dt; if (sneezeT > 0.35) { sneezeMode = 'on'; sneezeT = 0; state.sneeze = 0.35; emit('sneezeStart'); } state.held = false; }
     else if (sneezeMode === 'on') {                                              // ah... ah... A button that is already down counts, and works at once
-      sneezeT += dt; needRelease = false; state.pinch = wantHeld && sneezeT > 0.55; state.held = false; state.sneeze = clamp(state.sneeze + (state.pinch ? -0.27 : 0.15) * dt, 0, 1);
-      if (state.sneeze <= 0) { sneezeMode = 'phew'; sneezeT = 0; state.pinch = false; emit('sneezeHeld'); }
+      sneezeT += dt; needRelease = strict = false; state.pinch = wantHeld && sneezeT > 0.55; state.held = false; state.sneeze = clamp(state.sneeze + (state.pinch ? -0.27 : 0.15) * dt, 0, 1);
+      if (state.sneeze <= 0) { sneezeMode = 'phew'; sneezeT = 0; state.pinch = false; if (wantHeld) needRelease = strict = true; emit('sneezeHeld'); }
       else if (state.sneeze >= 1) { sneezeMode = 'phew'; sneezeT = 0; state.pinch = false; state.sneeze = 0; state.stats.sneezed = true; const f = state.feet[1 - state.active]; emit('sneeze', { x: f.x, z: f.z }); makeNoise(58, f.x, f.z + 30, 'sneeze'); if (state.noise >= 100) return caught(); }
-    } else if (sneezeMode === 'phew') { sneezeT += dt; state.held = false; if (sneezeT > 0.5) sneezeMode = 'done';       // then the foot is yours again, even if you never let go
+    } else if (sneezeMode === 'phew') { sneezeT += dt; state.held = false; if (sneezeT > 0.5) sneezeMode = 'done';       // then the foot is yours again. The press that held the sneeze has done its job: it must be let go before it can lift anything
     } else if (!state.up) { state.held = pressing; if (pressing) lift(); }
     if (state.up) air(dt, pressing); hush = state.up && !state.held ? 0.6 : Math.max(0, hush - dt);
     if (state.phase !== 'play') return;
@@ -334,6 +334,7 @@ export function createSim(map, opts = {}) {
   function moveCats(dt) {
     const f = state.feet[state.active], over = state.up && state.phase === 'play' && f.y > 3, d = state.drop;
     for (const c of cats) {
+      if (state.falling && c.mode !== 'bolt') continue;      // too late to run: he freezes and stares up. So an orange print over a cat is never suddenly free
       c.t += dt; const under = over && inFoot(d.x, d.z, d.yaw, c.x, c.z, 3);
       if (c.mode === 'sit') { c.seen = under ? c.seen + dt : 0; if (c.seen > 0.12) { c.mode = 'look'; c.t = 0; c.dir = c.x >= d.x ? 1 : -1; emit('catLook', { id: c.id, x: c.x, z: c.z }); } }
       else if (c.mode === 'look') { if (c.t > 0.55) { c.mode = 'walk'; c.t = 0; c.yaw = c.dir * Math.PI / 2; } }

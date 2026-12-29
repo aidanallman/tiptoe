@@ -58,7 +58,7 @@ export function createHud(ctx) {
   // ---- the night so far
   let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
   const fresh = () => ({ seconds: 0, pose: null }); tally = fresh();
-  const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: false }; if (S0.night > 1) learned.hold = learned.drag = learned.drop = true; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
+  const spot = new ctx.THREE.Vector3(), learned = { hold: false, drag: false, drop: false, catch: true, wait: store.get('waited') === '1' }; if (S0.night > 1) learned.hold = learned.drag = learned.drop = true; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again(true) });
   function again(next) { note.hide(); veil.style.opacity = 0; (next && sim.nextNight ? sim.nextNight : sim.restart)?.call(sim); rig?.snap?.(); }
   // Small lettering in the corner: which night it is, where he has got to, and how late.
@@ -68,26 +68,34 @@ export function createHud(ctx) {
   function showTitle(v) { if (v === titleOn) return; titleOn = v; titleT = 0; title.classList.toggle('on', v); title.classList.toggle('out', !v && title.dataset.was === '1'); title.dataset.was = v ? '1' : ''; if (v && (S0.night || 1) !== curfNight) { curfNight = S0.night || 1; curf.insertAdjacentHTML('afterend', curfew(curfNight)); curf.remove(); curf = $('.tcurf'); } curf.classList.toggle('out', !v && curf.classList.contains('on')); curf.classList.toggle('on', v); if (v) say('Tiptoe. Mum’s note says: home by ten. It is 2:47 in the morning.'); }
 
   // Each lesson goes away for good once it has been obeyed twice. It never stands on the landing spot.
-  const obeyed = { hold: 0, drag: 0, drop: 0, catch: 0 }, obey = (k) => { if (!heeded[k]) { heeded[k] = true; if (++obeyed[k] >= 2) learned[k] = true; } }; let heeded = {}, pinched = false, tapping = 0, calmT = 0, ahN = 0; const box = root.querySelector('.tteach');
+  const obeyed = { hold: 0, drag: 0, drop: 0, catch: 0 }, obey = (k) => { if (!heeded[k]) { heeded[k] = true; if (++obeyed[k] >= 2) learned[k] = true; } }; let heeded = {}, pinched = false, tapping = 0, calmT = 0, ahN = 0, soonT = 0, waited = false, closing = false, sinceWord = 9, lastWord = '', good = 0, retired = S0.night > 1; const box = root.querySelector('.tteach');
   function teach(dt, s, events, camera) {
-    for (const e of events || []) { if (e.type === 'lift') heeded = {}; else if (e.type === 'twitch') { idle = 1.2; tapping = 3; learned.hold = false; } } tapping -= dt;      // a quick click only twitches the toes: show the long press
+    for (const e of events || []) { if (e.type === 'lift') heeded = {}; else if (e.type === 'land') { if (e.unheard && ++good >= 4) retired = true; if (closing) { closing = waited = false; if (e.unheard) { learned.wait = true; store.set('waited', '1'); } } } else if (e.type === 'twitch') { idle = 1.2; tapping = 3; learned.hold = false; } } tapping -= dt;      // a quick click only twitches the toes: show the long press
     spot.set(s.drop.x, 0, s.drop.z).project(camera); const W = root.clientWidth, H = root.clientHeight; hand.aside(true, (spot.x + 1) / 2 * W, (1 - spot.y) / 2 * H, W, H);
     if (s.sneeze > 0) { if (s.pinch) pinched = true; idle = s.pinch ? 0 : idle + dt; box.classList.add('big'); if (idle > (pinched ? 0.8 : 0.15)) hand.show('press', 'hold'); else hand.hide(); return; } box.classList.remove('big');
-    if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; obey('drop'); } if (idle > (learned.hold ? 12 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
+    if (s.spent) { hand.show('lift', 'let go'); return; }      // the sneeze is over, and this press is used up
+    if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; obey('drop'); } if (idle > (learned.hold || retired ? 12 : 1.1)) hint(dt, 'press', 'hold'); else hint(dt); return; }
     if (s.twitch || (tapping > 0 && s.airT < 0.5)) { hand.show('press', 'hold'); return; } tapping = 0; idle = 0; if (s.airT > 0.5) obey('hold'); if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
     if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 1.5) obey('drag');
-    if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && obeyed.drop && tries < 3 && fallT > 0.22 && f.y > 5 && !s.slipping) hand.show('tap'); else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
-    if (wasFalling) { wasFalling = false; obey('catch'); }
-    // Hold, then slide until the print goes quiet, and only then let go. Never "let go" over somebody's roof.
-    calmT = s.quiet && !s.hits?.length ? calmT + dt : 0; const know = learned.drag || heeded.drag;
-    if (!learned.drag && !heeded.drag && s.airT > 0.9 && s.airT < 3.1) hand.show('drag', 'slide');
-    else if (!learned.drop && calmT === 0 && s.airT > (know ? 1.2 : 0.9)) hand.show('drag', 'slide');
-    else if (!learned.drop && calmT > 0.3 && s.airT > (know ? 1.4 : 3.1)) hand.show('lift', 'let go'); else hand.hide();
+    if (s.falling) { fallT += dt; wasFalling = true; hint(dt); return; }      // the hand is gone before the foot comes down
+    if (wasFalling) wasFalling = false;
+    // One word at a time, and only what is true right now. White: let go. Orange that closes by itself: wait. Any other orange: slide.
+    calmT = s.quiet ? calmT + dt : 0; soonT = s.waitable && !s.quiet ? soonT + dt : 0; if (soonT > 0.5) waited = true;
+    if (waited && s.quiet && !learned.wait) { waited = false; closing = true; }
+    if (s.airT < 0.8 || (retired && learned.wait && !closing)) { hint(dt); return; }
+    if (s.quiet) { if (calmT > 0.2 && (!learned.drop || closing)) s.perch ? hint(dt, 'press', 'space') : hint(dt, 'lift', 'let go'); else hint(dt); }
+    else if (!learned.wait && soonT > 0.25) hint(dt, 'wait', 'wait');
+    else if (!retired && !learned.drag && soonT === 0) hint(dt, 'drag', 'slide'); else hint(dt);
+  }
+  // A word that has been said stays said for a second. It may leave early, but no other word takes its place before that.
+  function hint(dt, mode = null, word = '') {
+    sinceWord += dt; if (!mode) { hand.hide(); return; }
+    if (word !== lastWord) { if (sinceWord < 1.1) { hand.hide(); return; } lastWord = word; sinceWord = 0; } hand.show(mode, word);
   }
 
   function ending(s) {
     veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; const key = 'best.' + (s.night || 1), had = store.get(key), was = had === null ? null : +had, clean = !s.stats?.caught, best = was === null || !(was >= 0) ? '' : !clean ? `Quietest so far: ${was.toLocaleString('en')} awake.` : s.woken < was ? `Your quietest yet. It was ${was.toLocaleString('en')}.` : `Quietest so far: ${was.toLocaleString('en')} awake.`; if (clean && (was === null || !(was <= s.woken))) store.set(key, s.woken);      // only a night without a statue can be the quietest
-    const shame = s.stats?.caught || 0, statues = (+store.get('statues') || 0) + shame; if (shame) store.set('statues', statues); const tail = statues ? ` Statues so far: ${statues}.` : '';
+    store.set('last.' + (s.night || 1), s.woken); const shame = s.stats?.caught || 0, statues = (+store.get('statues') || 0) + shame; if (shame) store.set('statues', statues); const tail = statues ? ` Statues so far: ${statues}.` : '';
     const caption = photoOf === 'home' ? 'Just now.' : `As a ${tally.pose || 'statue'}.`;
     note.show({ woken: s.woken, keys: kind === 'keys', ...(s.stats || {}), steps: s.steps, silent: s.silent, pose: tally.pose, seconds: s.stats?.seconds ?? tally.seconds }, { photo, caption, best: best + tail, forecast: sim.nextNight ? forecastAfter(s.night || 1) : '' });
   }
@@ -97,6 +105,10 @@ export function createHud(ctx) {
   function stretch(s, camera) {
     const o = phase === 'play' && s.up && !s.falling ? s.over : null; thread.classList.toggle('on', !!o); if (!o) return; spot.set(s.drop.x, 0, s.drop.z).project(camera); const x = (spot.x + 1) / 2 * root.clientWidth, y = (1 - spot.y) / 2 * root.clientHeight, dx = o.x - x, dy = o.y - y, l = Math.hypot(dx, dy) || 1, from = Math.min(l * .5, 30), hum = Math.sin(s.t * 46) * 2.2 * Math.min(1, s.strain), d = `M${(x + dx / l * from).toFixed(1)} ${(y + dy / l * from).toFixed(1)}Q${(x + dx * .55 - dy / l * hum).toFixed(1)} ${(y + dy * .55 + dx / l * hum).toFixed(1)} ${(o.x - dx / l * 9).toFixed(1)} ${(o.y - dy / l * 9).toFixed(1)}`; for (const p of thread.children) p.setAttribute('d', d);
   }
+
+  // He has searched for a while: the nearest quiet place gives a pale breath of light.
+  const lit = document.createElement('div'); lit.className = 'tglow'; lit.setAttribute('aria-hidden', 'true'); lit.innerHTML = '<i></i>'; root.prepend(lit);
+  function glow(s, camera) { const h = phase === 'play' && s.up && !s.falling ? s.hint : null; lit.classList.toggle('on', !!h); if (!h) return; spot.set(h.x, 0, h.z).project(camera); lit.style.transform = `translate(${((spot.x + 1) / 2 * root.clientWidth).toFixed(1)}px,${((1 - spot.y) / 2 * root.clientHeight).toFixed(1)}px)`; }
 
   const api = {
     root, showTitle, note, hand, bubbles, learned,
@@ -108,7 +120,7 @@ export function createHud(ctx) {
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
-        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; placeQ.length = 0; if (sim.nextNight || s.night > 1) signpost(nightName(s.night || 1, s.weather?.kind), 2.3); where(s); }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; placeQ.length = 0; if (sim.nextNight || s.night > 1) { signpost(nightName(s.night || 1, s.weather?.kind), 2.3); const had = store.get('last.' + (s.night - 1)); if (s.night > 1 && had !== null) signpost(+had === 0 ? 'Last night: nobody. Again?' : `Last night: ${(+had).toLocaleString('en')} awake. Beat it.`, 3); } where(s); }
         if (phase === 'caught') cap.classList.remove('on'); if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') { hand.hide(); hush.clear(); place.classList.remove('on'); placeQ.length = 0; } if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
@@ -122,9 +134,10 @@ export function createHud(ctx) {
         else if (e.type === 'dog' && phase === 'play') bubbles.pop(e.x, 7, e.z, ['en', e.level > 1 ? 'Woof!' : 'Grrr']);      // whoever wakes the street is seen doing it
         else if (e.type === 'tramBell' && phase === 'play') bubbles.pop(e.x, 9, e.z, ['en', 'Ding ding!']);
         else if (e.type === 'alarm' && phase !== 'title') { bubbles.clear(); bubbles.pop(e.x + 9, 7, e.z, ['en', 'WEE-OO WEE-OO!']); }      // whatever costs him dearly says its own name, on the spot
-        else if (e.type === 'wire' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x, 12, e.z, ['en', 'TWANNNG!']); }
+        else if (e.type === 'wire' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x, 12, e.z, ['en', e.woke ? 'TWANNNG!' : 'plink?']); }      // only a wire somebody heard may shout
+        else if (e.type === 'cat' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x + (e.dir || 1) * 9, 8, e.z, ['en', 'MRRROW!']); }
         else if (e.type === 'checkpoint' && phase === 'play') where(s);
-        else if (e.type === 'land' && phase === 'play') { if (e.unheard && !e.stumble) { hush.land(e); zs.cheer(e.streak || 1); } if (!learned.catch && learned.drop && fallT > 0) tries++; }
+        else if (e.type === 'land' && phase === 'play') { if (e.unheard && !e.stumble) { if (!e.plucked) hush.land(e); zs.cheer(e.streak || 1); } }
         else if (e.type === 'caught') { idle = -1.2; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = (s.stats?.caught || 0) === 3 ? NEST : l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = H.letter - H.click;
         else if (e.type === 'lift') bubbles.hush();
@@ -135,7 +148,7 @@ export function createHud(ctx) {
       if (s.phase === 'home' && !photoOf && s.phaseT > H.photo && s.phaseT < H.back) { photoOf = 'home'; photo = snap(s); }
       if (noteT > 0 && ((noteT -= dt) <= 0 || (s.phase === 'home' && s.phaseT >= H.letter))) { noteT = -1; ending(s); }
       if (countT > 0 && (countT -= dt) <= 0) count.classList.remove('on'); sayT -= dt;
-      stretch(s, camera); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
+      stretch(s, camera); glow(s, camera); if (phase === 'play' || phase === 'caught') zs.update(dt, s); hand.update(dt); bubbles.update(dt, camera, keepOut(s, camera)); hush.update(dt, camera); if (phase === 'play') posts(dt);
     },
     dispose() { cinema?.dispose(); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true); removeEventListener('keydown', onK, true); document.removeEventListener('visibilitychange', onHide); root.remove(); style.remove(); },
   };

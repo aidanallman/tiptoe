@@ -1,7 +1,7 @@
 // Real pointer events on a pretend canvas, through the real camera: does the print follow the finger?
 import test from 'node:test'; import assert from 'node:assert/strict'; import * as THREE from 'three';
 import { buildMap } from '../../src/map/map.js'; import { createSim } from '../../src/core/sim.js'; import { createRig } from '../../src/camera.js';
-globalThis.addEventListener ??= () => {}; const { createInput } = await import('../../src/input.js'); const map = buildMap(7);
+const typed = {}; globalThis.addEventListener = (k, f) => { typed[k] = f; }; const { createInput } = await import('../../src/input.js'); const map = buildMap(7);
 function stage(W, H, district = 1) {
   const on = {}, el = { addEventListener: (k, f) => { on[k] = f; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }), setPointerCapture() {} }, sim = createSim(map), cam = new THREE.PerspectiveCamera(46, W / H, 1, 1600), rig = createRig(cam, map); rig.setAspect(W / H); sim.start(); sim.teleport(district); const input = createInput(el, cam, sim, { aim: rig.aimCamera });
   const run = (s) => { for (let i = 0; i < s * 60; i++) { input.update(1 / 60); sim.advance(1 / 60, 1); rig.update(1 / 60, sim.state, sim.drain()); } }, send = (k, type, x, y) => on[k]({ pointerId: 1, pointerType: type, button: 0, clientX: x, clientY: y, preventDefault() {} });
@@ -49,4 +49,10 @@ test('the very drags the judges reported', () => {
     const g = stage(W, H, d); g.send('pointerdown', type, a[0], a[1]); g.run(1); const R = g.sim.state.reach; if (type === 'touch') { g.send('pointermove', type, a[0], a[1] + 8); g.send('pointermove', type, a[0], a[1]); g.sim.aimTo(R.x + ox * R.rx, R.z + oz * R.rz); } else { g.send('pointermove', type, a[0] + 9, a[1]); g.send('pointermove', type, a[0], a[1]); g.run(0.4); }
     const eye = g.rig.aimCamera(g.sim.state), p0 = g.screen(g.sim.aim, eye); for (let i = 1; i <= 5; i++) { g.send('pointermove', type, a[0] + (b[0] - a[0]) * i / 5, a[1] + (b[1] - a[1]) * i / 5); g.input.update(1 / 60); } const p1 = g.screen(g.sim.aim, eye), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), mx = p1.x - p0.x, my = p1.y - p0.y, along = (mx * dx + my * dy) / l, side = Math.abs(mx * dy - my * dx) / l;
     assert.ok(along > -0.6 && side < l * 0.75, `${type} ${a} to ${b}: ${mx.toFixed(0)},${my.toFixed(0)}`); if (type === 'mouse') assert.ok(mx < 14, `pointer left, print ${mx.toFixed(0)} px right`); }
+});
+const key = (code, down = true) => typed[down ? 'keydown' : 'keyup']({ code, preventDefault() {}, target: null });
+test('one key at a time: an arrow lifts and steers, Space sets down, a tap lifts and a tap lands, and holding works as ever', () => {
+  const g = stage(1280, 720), S = g.sim.state; key('ArrowRight'); g.run(0.7); assert.ok(S.up, 'an arrow alone was silent'); const x = g.sim.aim.x; key('ArrowRight', false); g.run(1); assert.ok(S.up && S.held, 'it stays up with nothing pressed'); key('ArrowLeft'); g.run(0.4); key('ArrowLeft', false); assert.ok(g.sim.aim.x < x, 'and steers'); key('Space'); g.run(0.1); key('Space', false); g.run(2.5); assert.equal(S.up, false); assert.equal(S.steps, 1); g.run(1); assert.equal(S.up, false, 'and rests');
+  key('Space'); g.run(0.1); key('Space', false); g.run(1); assert.ok(S.up && S.held, 'a tap lifts'); key('Enter'); g.run(2.5); assert.equal(S.steps, 2); assert.equal(S.up, false, 'a landing key that stays down lifts nothing'); key('Enter', false); g.run(0.5);
+  key('Space'); g.run(1.2); assert.ok(S.up); key('ArrowUp'); g.run(0.2); key('ArrowUp', false); key('Space', false); g.run(2.5); assert.equal(S.steps, 3, 'hold and let go'); assert.equal(S.up, false);
 });
