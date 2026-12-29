@@ -20,8 +20,7 @@ export function createWeather(map, seed) {
     tune: snow ? { skid: 5, wobbleFrom: 2.6, wobbleTo: 8.2 } : {},
     reset() { u = 0; Object.assign(state, { wind: 0, gustIn: 0, gustDir: 0, gust: 0, flash: 0, rollIn: 0, rumble: 0 }); },
     get wind() { return state.wind; }, maskIn: (h) => (storm ? maskAt(u + h) : 0),
-    /** Where the wind will have carried a foot that follows its aim with stiffness w, h seconds from now, beyond where it would be in still air. */
-    drift(h, w) { let y = 0, v = 0; const d = 1 / 60; for (let t = 0; t < h; t += d) { v += (w * w * (windAt(u + t) - y) - 2 * w * v) * d; y += v * d; } return y; },
+    windIn: (h) => (storm ? windAt(u + h) : 0),
     tick(dt, emit) {
       if (!storm) return; const was = u; u += dt; const g = find(gusts, u, 0), r = find(rolls, u, RUMBLE.fall), hit = (t) => was < t && u >= t;
       if (g) { const s = clamp((u - g.a) / g.dur, 0, 1), soon = g.a - u; state.gustIn = soon > 0 && soon < 1.6 ? soon : 0; state.gustDir = soon < 1.6 ? g.dir : 0; state.gust = soon < 0 ? g.power * Math.sin(Math.PI * s) ** 2 : 0; state.wind = windAt(u); if (hit(g.a - 1.6)) emit('gustSoon', { in: 1.6, dir: g.dir, dur: g.dur }); if (hit(g.a)) emit('gust', { dir: g.dir, dur: g.dur, power: g.power }); }
