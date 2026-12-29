@@ -101,8 +101,8 @@ export function footTexture(renderer) {
   const rt = new THREE.WebGLRenderTarget(300, 500, { depthBuffer: false, type: THREE.HalfFloatType });
   const m = fs(`varying vec2 vUv; float el(vec2 p, vec2 c, vec2 r){ p -= c; float k0 = length(p / r), k1 = length(p / (r * r)); return k0 * (k0 - 1.) / max(k1, 1e-4); }
     float sm(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
-    void main(){ vec2 p = (vUv - .5) * vec2(30., 50.); float d = el(p, vec2(-.2, -11.4), vec2(4.7, 5.6)); d = sm(d, el(p, vec2(1.7, -2.6), vec2(3.6, 8.6)), 3.4); d = sm(d, el(p, vec2(.2, 6.2), vec2(6.9, 5.6)), 3.6);
-      float t = el(p, vec2(-4.3, 13.6), vec2(2.75, 3.5)); t = min(t, el(p, vec2(-.65, 14.7), vec2(1.62, 2.35))); t = min(t, el(p, vec2(2.35, 13.75), vec2(1.45, 2.05))); t = min(t, el(p, vec2(4.95, 12.15), vec2(1.32, 1.8))); t = min(t, el(p, vec2(7.1, 9.85), vec2(1.2, 1.6)));
-      d = sm(d, t, .5); gl_FragColor = vec4(clamp((d + 6.) / 16., 0., 1.)); }`);
+    void main(){ vec2 p = (vUv - .5) * vec2(30., 50.); float d = el(p, vec2(-.1, -11.6), vec2(4.9, 5.4)); d = sm(d, el(p, vec2(2.0, -3.4), vec2(3.3, 8.6)), 3.2); d = sm(d, el(p, vec2(.3, 4.6), vec2(7.2, 5.4)), 3.4);
+      float t = el(p, vec2(-4.6, 13.3), vec2(3.0, 3.7)); t = min(t, el(p, vec2(-.2, 14.4), vec2(1.55, 2.6))); t = min(t, el(p, vec2(3.0, 13.2), vec2(1.45, 2.3))); t = min(t, el(p, vec2(5.75, 11.3), vec2(1.35, 2.0))); t = min(t, el(p, vec2(7.9, 8.7), vec2(1.2, 1.7)));
+      d = sm(d, t, .35); gl_FragColor = vec4(clamp((d + 6.) / 16., 0., 1.)); }`);
   pass(renderer, m, rt); m.dispose(); return rt.texture;
 }

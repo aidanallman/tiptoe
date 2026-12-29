@@ -37,18 +37,18 @@ export function groundMaterial(U, tex, maps, low) {
       float dR = max(dC, dT), pave = max(dR, -10.); 
       if (dR > -1.6) {
         float walk = smoothstep(-1.5 - aa, -1.5 + aa, dR), kerb = smoothstep(-.34 - aa, -.34 + aa, dR), road = smoothstep(-aa, aa, dR); if (hills > .5 && dC < -4.9) { }
-        vec3 fc = mix(vec3(.15, .165, .17), vec3(.34, .34, .32), fl.a) * mix(.6, 1.08, fl.b); alb = mix(alb, fc, walk); sl = mix(sl, (fl.rg - .5) * .8, walk); spec = mix(spec, .5, walk); gloss = mix(gloss, .45, walk);
+        vec3 fc = mix(vec3(.09, .10, .105), vec3(.235, .235, .22), fl.a) * mix(.6, 1.08, fl.b); alb = mix(alb, fc, walk); sl = mix(sl, (fl.rg - .5) * .8, walk); spec = mix(spec, .5, walk); gloss = mix(gloss, .45, walk);
         float ks = smoothstep(.06, .0, abs(fract((p.x + p.y) * .62) - .5) - .0) ; alb = mix(alb, vec3(.42, .42, .39) * (.75 + .4 * n3) * (1. - .5 * ks * (1. - farK)), kerb * (1. - road));
         vec3 cc = mix(vec3(.060, .078, .092), vec3(.235, .245, .245), co.a) * mix(.35, 1.12, smoothstep(.02, .7, co.b)); vec2 cs = (co.rg - .5) * 1.7; if (dT > dC) { vec4 as_ = mt(${M.ASPHALT}., p * .25); cc = mix(vec3(.050, .060, .070), vec3(.115, .125, .130), as_.a) * (.8 + .4 * n2); cs = (as_.rg - .5) * .55; float cl = smoothstep(.10 + aa, .10, abs(dT - 2.5)) * step(.5, fract((p.y + p.x) * .22)) * step(2.2, dT); cc = mix(cc, vec3(.42, .40, .33), cl * .55); float man = 0.; }
         alb = mix(alb, cc, road); sl = mix(sl, cs, road); float gut = smoothstep(1.0, .0, dR) * road; wet = road * (.46 + .5 * smoothstep(.45, .7, n1 + (n2 - .5) * .5) + gut * .4); alb *= 1. - .40 * smoothstep(.9, 0., abs(dR - .0)) * road; ao *= mix(1., .7, smoothstep(.5, 0., dR) * road);
       }
-      if (dH > -.6) { float k = smoothstep(-aa, aa, dH), ed = smoothstep(.9 + aa, .9 - aa, dH) ; vec3 sc; vec2 ss; if (pid == ${PADID.carpark}) { vec4 as_ = mt(${M.ASPHALT}., p * .25); sc = mix(vec3(.055, .064, .074), vec3(.12, .13, .135), as_.a); ss = (as_.rg - .5) * .5; } else if (pid == ${PADID.step}) { vec4 bo = mt(3., p.yx * .035); sc = mix(vec3(.10, .062, .040), vec3(.26, .175, .115), bo.a) * mix(.3, 1.1, bo.b); ss = (bo.rg - .5) * 4.; } else { vec2 r = floor(p / 3.4); vec4 f2 = mt(${M.FLAG}., p * .19 + 4.); sc = mix(vec3(.155, .165, .168), vec3(.33, .325, .30), f2.a) * mix(.55, 1.08, f2.b); sc *= mod(r.x + r.y, 2.) < .5 ? .90 : 1.06; ss = (f2.rg - .5) * .9; }
-        sc = mix(sc, vec3(.36, .355, .33) * (.7 + .4 * n3), ed * .75); alb = mix(alb, sc, k); sl = mix(sl, ss, k); wet = mix(wet, .22 + .5 * smoothstep(.52, .72, n1 + (n2 - .5) * .4), k); spec = mix(spec, .7, k); gloss = mix(gloss, .5, k); alb *= 1. - .45 * smoothstep(-.5, 0., dH) * (1. - k); }
+      if (dH > -.6) { float k = smoothstep(-aa, aa, dH), ed = smoothstep(.9 + aa, .9 - aa, dH) ; vec3 sc; vec2 ss; if (pid == ${PADID.carpark}) { vec4 as_ = mt(${M.ASPHALT}., p * .25); sc = mix(vec3(.055, .064, .074), vec3(.12, .13, .135), as_.a); ss = (as_.rg - .5) * .5; } else if (pid == ${PADID.step}) { vec4 bo = mt(3., p.yx * .035); sc = mix(vec3(.10, .062, .040), vec3(.26, .175, .115), bo.a) * mix(.3, 1.1, bo.b); ss = (bo.rg - .5) * 4.; } else { vec2 r = floor(p / 3.4); vec4 f2 = mt(${M.FLAG}., p * .19 + 4.); sc = mix(vec3(.075, .085, .092), vec3(.215, .212, .195), f2.a) * mix(.45, 1.1, f2.b); sc *= mod(r.x + r.y, 2.) < .5 ? .90 : 1.06; ss = (f2.rg - .5) * .9; }
+        sc = mix(sc, vec3(.36, .355, .33) * (.7 + .4 * n3), ed * .75); alb = mix(alb, sc, k); sl = mix(sl, ss, k); wet = mix(wet, .22 + .5 * smoothstep(.52, .72, n1 + (n2 - .5) * .4), k); spec = mix(spec, .45, k); gloss = mix(gloss, .45, k); alb *= 1. - .45 * smoothstep(-.5, 0., dH) * (1. - k); }
       // rails
       if (rail < 2.4) { float r = abs(rail - .62), bed = smoothstep(1.5 + aa, 1.5, rail) * road_(dC); vec3 bc = mix(vec3(.10, .11, .115), vec3(.24, .245, .24), fl.a) * mix(.5, 1.05, fl.b); alb = mix(alb, bc, bed * .7); float gv = smoothstep(.17 + aa, .17, r), st = smoothstep(.085 + aa, .085, r); alb = mix(alb, vec3(.012), gv * .85); alb = mix(alb, vec3(.46, .49, .52), st); sl = mix(sl, vec2(0.), st); spec = mix(spec, 3.2, st); gloss = mix(gloss, .82, st); wet = mix(wet, .9, st); }
       // stone lip along the water
       if (dW > -3.) { float cp = smoothstep(-1.0 - aa, -1.0, dW); alb = mix(alb, vec3(.34, .34, .315) * (.65 + .5 * fl.a) * (1. - .5 * smoothstep(.05, .0, abs(fract((p.x + p.y) * .45) - .5) * 2.2) * (1. - farK)), cp); sl = mix(sl, (n3 - .5) * vec2(.4), cp); wet = max(wet, cp * .55); alb *= 1. - .3 * smoothstep(-1.5, -1., dW) * (1. - cp); spec = max(spec, cp * .8); gloss = max(gloss, cp * .5); }
-      float pud = smoothstep(.80, .97, wet + (1. - co.b) * .12); alb *= mix(1., .55, wet * .8); gloss = max(gloss, wet * .80); spec = max(spec, wet * 1.5); sl *= mix(1., .12, pud); gloss = mix(gloss, .97, pud);
+      float pud = smoothstep(.80, .97, wet + (1. - co.b) * .12); alb *= mix(1., .55, wet * .8); gloss = max(gloss, wet * .80); spec = max(spec, wet * .9); sl *= mix(1., .12, pud); gloss = mix(gloss, .97, pud);
       N = normalize(N + vec3(-sl.x, 0., -sl.y) * .55 * (1. - farK * .75)); if (farK > .5) ao *= .97;`,
     glow: /* glsl */`
       // wet stone throws the lamps back at you in long streaks
@@ -61,13 +61,13 @@ export function waterMaterial(U, refl, low) {
     name: 'water' + (low ? 'L' : ''), uniforms: { tRef: refl.tex, wRefK: refl.k, wRefM: refl.m }, mark: true,
     fDecl: `uniform sampler2D tRef; uniform float wRefK; uniform mat4 wRefM; ${HASH}`,
     color: /* glsl */`
-      vec2 p = wP.xz; float px = fwidth(p.x) + fwidth(p.y), fk = 1. - smoothstep(.3, 2., px); vec2 a = texture2D(wNoise, p * .030 + vec2(wT * .006, wT * .004)).rb, b = texture2D(wNoise, p * vec2(.083, .061) - vec2(wT * .010, -wT * .007)).rb, c = texture2D(wNoise, p * .21 + vec2(-wT * .03, wT * .022)).rb;
+      vec2 p = wP.xz; float px = fwidth(p.x) + fwidth(p.y), fk = 1. - smoothstep(.3, 2., px); vec2 a = texture2D(wNoise, p * .050 + vec2(wT * .006, wT * .004)).rb, b = texture2D(wNoise, p * vec2(.17, .12) - vec2(wT * .010, -wT * .007)).rb, c = texture2D(wNoise, p * .47 + vec2(-wT * .05, wT * .035)).rb;
       vec2 rip = (a - .5) * .9 + (b - .5) * .7 + (c - .5) * .45 * fk; float push = wMist(p); rip += (push - 1.) * vec2(sin(p.x * 1.3), cos(p.y * 1.3)) * .6;
-      N = normalize(vec3(rip.x * .16, 1., rip.y * .16)); alb = vec3(.010, .030, .036); gloss = .93; spec = 0.;`,
+      N = normalize(vec3(rip.x * .07, 1., rip.y * .07)); alb = vec3(.010, .030, .036); gloss = .93; spec = 0.;`,
     glow: /* glsl */`
       { vec3 R = reflect(-V, N); R.y = abs(R.y) + .02; R = normalize(R); float fr = .10 + .90 * pow(1. - saturate(dot(V, N)), 3.2); vec3 sk = wSky(R); vec3 rf = sk;
         vec2 q = wP.xz + R.xz / max(R.y, .12) * 3.8; vec3 lampR = (wLamp(q) + wGlow(q)) * .55;
-        if (wRefK > .5) { vec4 rc = wRefM * vec4(wP, 1.); vec2 uv = rc.xy / rc.w; uv += rip * vec2(.016, .050); vec4 t = texture2D(tRef, uv); t += texture2D(tRef, uv + vec2(0., .010)) + texture2D(tRef, uv - vec2(0., .012)); t /= 3.; rf = t.rgb; lampR *= .25; } 
+        if (wRefK > .5) { vec4 rc = wRefM * vec4(wP, 1.); vec2 uv = rc.xy / rc.w; uv += rip * vec2(.006, .022); vec4 t = texture2D(tRef, uv); t += texture2D(tRef, uv + vec2(0., .010)) + texture2D(tRef, uv - vec2(0., .012)); t /= 3.; rf = t.rgb; lampR *= .25; } 
         float ml = pow(saturate(dot(R, wMoonVis)), 380.) * 7. + pow(saturate(dot(R, wMoonVis)), 40.) * .35;
         outgoingLight = outgoingLight * .6 + rf * fr * 1.25 + lampR * (fr + .12) + vec3(.80, .92, 1.) * ml * fr; }`,
   });

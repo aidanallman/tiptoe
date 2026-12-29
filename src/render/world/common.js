@@ -10,7 +10,7 @@ export function makeUniforms() {
     wT: { value: 0 }, wLampTex: { value: null }, wGlowTex: { value: null }, wMistTex: { value: null }, wNoise: { value: null }, wMat: { value: null },
     wAct: { value: v4(0, 0, 1 / ACT, 0) },                            // x0, z0, 1/size
     wMoonDir: { value: v3(-0.70, 0.58, -0.56).normalize() },          // where the light comes from
-    wMoonVis: { value: v3(-0.17, 0.235, -1).normalize() },            // where the moon is drawn, lower and more central
+    wMoonVis: { value: v3(-0.17, 0.19, -1).normalize() },            // where the moon is drawn, lower and more central
     wMistAmt: { value: 1 }, wHazeAmt: { value: 1 }, wLampAmt: { value: 1 }, wWarm: { value: 0 },
     wFoot: { value: null }, wDrop: { value: v4(0, 0, 1, 0) }, wDropB: { value: v4(0, 0, 1, 0) }, wHits: { value: Array.from({ length: 6 }, () => v4(0, 0, -1, 0)) },
     wCaught: { value: v4(0, 0, -1, 0) },                              // centre and radius of the big wave
@@ -25,9 +25,9 @@ uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; 
 #endif
 vec3 wSky(vec3 rd) {                       // the sky as light: used for haze, reflections and the dome itself
   float y = max(rd.y, 0.), m = max(dot(normalize(vec3(rd.x, rd.y * .8, rd.z)), normalize(vec3(wMoonVis.x, wMoonVis.y * .8, wMoonVis.z))), 0.);
-  vec3 c = mix(vec3(.0165, .0510, .0760), vec3(.0026, .0100, .0205), 1. - exp(-y * 3.4));
-  c += vec3(.060, .104, .118) * pow(m, 5.) * exp(-y * 1.6) * .62 + vec3(.30, .37, .39) * pow(m, 34.) * .26;
-  c += vec3(.20, .085, .022) * wWarm * exp(-y * 7.);
+  vec3 c = mix(vec3(.0105, .0350, .0550), vec3(.0020, .0078, .0168), 1. - exp(-y * 3.4));
+  c += vec3(.046, .084, .098) * pow(m, 5.) * exp(-y * 1.6) * .60 + vec3(.30, .38, .40) * pow(m, 34.) * .20;
+  c += vec3(.075, .030, .008) * wWarm * exp(-y * 9.);
   return c;
 }
 vec4 wLampG(vec2 p) { vec2 u = (p - vec2(${RECT.x0}., ${RECT.z0}.)) / vec2(${RECT.w}., ${RECT.h}.); vec4 l = texture2D(wLampTex, u); l.rgb *= wLampAmt; return l; }   // a: how high the ground is here
@@ -43,7 +43,7 @@ vec3 wLocal(vec3 p, vec3 n) {
 vec3 wAir(vec3 col, vec3 P, float mistK) {
   vec3 d = P - cameraPosition; float dist = length(d); vec3 rd = d / max(dist, 1e-3);
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
-  float od = .0034 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 1.5e-6 * wHazeAmt;
+  float od = .0030 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 1.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
@@ -53,7 +53,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
     float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .70 + texture2D(wNoise, (B.xz + w2) * .037).r * .42;
     float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.40, 1.02, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .42) + .05 * min(mA, 1.);
     float t = exp(-seg * dens * .105 * wMistAmt * mistK);
-    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.006, .013, .018);
+    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
     col = mix(cool + warm * .55, col, max(t, .10));
   }
   return col;
@@ -82,13 +82,13 @@ vec3 wMark(vec3 col, vec3 P, vec3 N) {
   if (wDropB.x < .004) return col; vec2 r = P.xz - wDrop.xy; if (dot(r, r) > 640.) return col;
   vec2 l = vec2(r.x * wDrop.z - r.y * wDrop.w, r.x * wDrop.w + r.y * wDrop.z); float d = wFootD(l), bad = 0.;
   for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
-  float near_ = wDropB.z, gap = mix(3.4, .35, near_), a = atan(l.y * .5, l.x) * 9.;
-  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), aa = fwidth(d) + .02, w = mix(.36, .50, near_) + bad * .22;
+  float near_ = wDropB.z, gap = mix(1.7, .25, near_), a = atan(l.y * .5, l.x) * 9.;
+  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32), aa = fwidth(d) + .02, w = mix(.34, .46, near_) + bad * .22;
   float line = 1. - smoothstep(w - aa * .5, w + aa, ring), dash = smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)); line *= mix(1., dash, smoothstep(.25, .6, bad));
   float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = mix(.45, 1., smoothstep(.0, .5, N.y));
   vec3 lc = mix(vec3(.80, .95, 1.06), vec3(1.7, .40, .24), smoothstep(.2, .55, bad));
   col = mix(col, col * vec3(.13, .16, .22) + vec3(.002, .006, .012) + vec3(.16, .022, .01) * bad * fill, max(fill * mix(.62, .86, near_), soft) * wDropB.x);
-  float halo = exp(-ring * 1.5) * .10; return col + lc * (line * mix(1.35, 1.7, near_) * up + halo) * wDropB.x;
+  float halo = exp(-ring * 1.5) * .10; return col + lc * (line * mix(1.0, 1.35, near_) * up + halo) * wDropB.x;
 }`;
 
 const REFL = /* glsl */`
