@@ -1,6 +1,6 @@
 // node tools/judge/panels/tally.mjs round1  : real averages from the judges' own files, nothing else
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-const r = process.argv[2] || 'round1', dir = new URL(`./${r}/`, import.meta.url).pathname;
+const r = process.argv[2] || 'round1', dir = decodeURIComponent(new URL(`./${r}/`, import.meta.url).pathname);
 const J = readdirSync(dir).filter(f => /^[A-Z]\w*\.json$/.test(f)).map(f => JSON.parse(readFileSync(dir + f, 'utf8')));
 const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : null, med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
 const P = J.flatMap(j => j.people.map(p => ({ ...p, device: j.device, panel: j.panel }))), L = J.flatMap(j => j.live_view || []);

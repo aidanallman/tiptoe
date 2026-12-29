@@ -36,3 +36,5 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 00:40 one panel at a time and a fresh Chrome per panel from now on (swap is eating the disk). Otto: arcade change and memory check (notes/MEMORY.md)
 - Round 1 fix list for Fig after Bramble: note from Mum at the start ("be home by ten"), share button must answer visibly, reward for silence, place names, reason to play a second night, early hint of home, flat roses at the cottage, pale fog stripe over the jumper (Moss), long step print leaving the screen
 - 00:37 control panel kite (early build, not told): overall 6 6 5 6 7, average 6.0, and it called the grey city plain boxes. Compare with panel C (same people, current build)
+- 00:45 panel C (current build): 8 7 6 7 8, average 7.2 against 6.0 from the same five people on the early build
+- 00:50 Moss fourth shift: noise ring, silent prize, dawn through the night, judge bugs. Tuck next: twitch, totter, hair seam. Then Fig.
