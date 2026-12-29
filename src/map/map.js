@@ -1,4 +1,8 @@
 // buildMap(seed): the whole sleeping city as plain data. Pure and deterministic.
+// Building yaw follows three.js rotation.y: w runs along local x, d along local z, and the front door faces local +z.
+// Beyond the contract: boats [{id,x,z,yaw,len,w}], bridges [{id,x,z,yaw,len,w,main}] (also listed in props), rails [{path,w}],
+// route [{pad,foot,x,z}], people (total), sneezeZ, clock.building (index into buildings), wires[].kind 'power' | 'washing',
+// home {x,z,w,d,h,doorX,doorZ,doorW,doorH}: the cottage as big as a mountain. Pads also carry x,z,w,l,yaw. Pad type 'step' is the doorstep.
 import { rng, inPoly, rectPoly, pathLength, alongPath, clamp, rectsOverlap } from './geom.js';
 import { DISTRICTS } from './route.js';
 

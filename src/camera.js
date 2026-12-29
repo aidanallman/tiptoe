@@ -7,7 +7,7 @@ import { reachFrom } from './core/foot.js';
 // d: distance ahead of the landing zone, y: height, ly/lz: where to look relative to the landing zone, fov: vertical degrees
 export const SHOTS = {
   wide: { rest: { d: 146, y: 90, ly: 57, lz: -14, fov: 52 }, held: { d: 88, y: 86, ly: 10, lz: -7, fov: 47 } },
-  tall: { rest: { d: 150, y: 104, ly: 32, lz: -14, fov: 60 }, held: { d: 82, y: 92, ly: 8, lz: -6, fov: 60 } },
+  tall: { rest: { d: 150, y: 104, ly: 32, lz: -14, fov: 60 }, held: { d: 74, y: 85, ly: 7, lz: -6, fov: 60 } },
 };
 const mix = (a, b, t) => ({ d: lerp(a.d, b.d, t), y: lerp(a.y, b.y, t), ly: lerp(a.ly, b.ly, t), lz: lerp(a.lz, b.lz, t), fov: lerp(a.fov, b.fov, t) });
 class Spring3 { constructor() { this.v = new THREE.Vector3(); this.p = new THREE.Vector3(); } go(to, w, dt) { const e = Math.exp(-w * dt), d = this.p.clone().sub(to), t = this.v.clone().addScaledVector(d, w).multiplyScalar(dt); this.v.addScaledVector(t, -w).multiplyScalar(e); this.p.copy(to).add(d.add(t).multiplyScalar(e)); return this.p; } set(p) { this.p.copy(p); this.v.set(0, 0, 0); } }
@@ -39,7 +39,7 @@ export function createRig(camera, map) {
         const lx = Math.cos(az), sx = Math.sin(az);
         wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(6, 14, tall));
         want.set(fx * 0.55 + sx * d, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
-        if (glide > 0) w = lerp(w, 1.5, clamp(glide, 0, 1));
+        if (glide > 0) w = lerp(w, 1.5, clamp(glide - 0.9, 0, 1));
       }
       if (first) { pos.set(want); look.set(wantL); fov = shot.fov; first = false; }
       pos.go(want, w, dt); look.go(wantL, w * 1.12, dt); fov += ((s.phase === 'title' ? 52 : shot.fov) - fov) * (1 - Math.exp(-3 * dt));
