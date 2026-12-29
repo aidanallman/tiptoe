@@ -1,0 +1,42 @@
+{
+ "round": "round3",
+ "judges": 20,
+ "panels": 4,
+ "game": {
+  "stop_scrolling": 7.9,
+  "beauty": 8.55,
+  "fun": 6.85,
+  "clear_without_help": 7.2,
+  "original": 8.55,
+  "finished": 8.18,
+  "would_share": 7.55,
+  "overall": 7.58
+ },
+ "median_overall": 8,
+ "lowest": [
+  "Zara 17 (laptop) 6: Some steps looked lost before she started, because the wrong foot was up and every reachable spot was houses. That feels like luck.",
+  "Shira 60 (laptop) 6: Every step means holding Space and an arrow together, then letting go exactly. About thirty steps of that is tiring for a sore hand, and arrows alone do nothing.",
+  "Harold 78 (phone) 6.5: His foot goes sideways when he slides further down, and the small grey cat and the pale thin 'shh' text are beyond his eyes. He did not know why the outline was orange on an empty square.",
+  "Sam 35 (phone) 6.5: The outline often starts on a perfect spot, so press and let go gets you through many steps. Losing costs nothing: the statue puts you back at the start with full zzz.",
+  "Mateo 22 (phone) 7: The first two seconds are an empty street at night, which is all the time he gives anything. After that every step is the same slow lift, aim, let go.",
+  "Bill 67 (phone) 7: The control is not true at full reach. He pushes straight ahead and the foot goes off to the side, three separate times."
+ ],
+ "phone": 7.55,
+ "laptop": 7.6,
+ "would_quit": [
+  "Mateo: 0:02 if the thumb is already moving, because nothing has happened yet. If he stays, about 0:40, when the foot kept sliding onto the church while he pulled the other way.",
+  "Bill: 0:40, at the church, annoyed at the foot. He would come back once because the character is well made.",
+  "Raj: 0:51, after half a dozen tries to place one foot at the Canals; he stays only because the statue joke comes soon after",
+  "Zara: about 4:30, a few steps into the second night, with no best score to chase that she could see",
+  "Harold: about 0:37, when the foot refused to go to the yellow field and moved right while his finger moved left and down",
+  "Sam: after the first ending, about 2:50; tries the snow, stops within a minute",
+  "Shira: about 1:10, tired hand, sooner after a restart from the first square"
+ ],
+ "live_view": {
+  "judges": 20,
+  "fun_to_watch": 6.65,
+  "understood": 6.8,
+  "charm": 8.2,
+  "overall": 7.03
+ }
+}

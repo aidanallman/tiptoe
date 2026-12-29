@@ -1,0 +1,194 @@
+{
+ "panel": "G",
+ "device": "phone",
+ "runs": [
+  {
+   "ending": "Home. Mum in the armchair: woke 90 people, 28 steps, 21 silent, 'You sneak like a wardrobe on the stairs.' Finished at about 2:49 of game time.",
+   "notes": "Started as Mei: two taps did little except show the next word (hold), then hold, slide, let go was understood. First step landed on a roof, 21 awake. Played on through The Old Town, The Canals, Tram Town, The Hills and Nearly home. Used the outline exactly where it first appeared for about 10 of 28 steps and it was already white. Took risks: waited out a cat, waded in the canal, held a long step until he wobbled, stepped into a car park (WEE-OO), left a dog growling, caught the sneeze only because I was already pressing for the next step."
+  },
+  {
+   "ending": "'Just a statue.' after two loud steps in the snow, then straight back to the start of the night. Played three more steps, paused, stopped there.",
+   "notes": "Second night is a new one: snow, breath, prints that stay, Mum's note now shouts TEN. Mei's way of playing (aim at the houses) reaches the statue in about ten seconds. The awake count carried on from before the statue (21, then 41 after the next small mistake), nothing else is lost. Second night was not finished."
+  }
+ ],
+ "people": [
+  {
+   "name": "Mei",
+   "age": 5,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 8,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 9,
+   "would_share": 8,
+   "overall": 8.5,
+   "best": "The big toe through the sock, the car alarm going WEE-OO, and him freezing as a statue when everybody wakes up.",
+   "worst": "She taps and he only half lifts his foot. Hold, slide, let go are words she cannot read, so Grandfather has to say them.",
+   "would_quit_at": "never, but she plays only to wake everybody",
+   "says": "Again! Step on the houses again!"
+  },
+  {
+   "name": "Harold",
+   "age": 78,
+   "stop_scrolling": 7,
+   "beauty": 8,
+   "fun": 6,
+   "clear_without_help": 5,
+   "original": 8,
+   "finished": 8,
+   "would_share": 6,
+   "overall": 6.5,
+   "best": "One finger, no clock pushing him, and the outline turning from white to orange tells him before he lets go.",
+   "worst": "His foot goes sideways when he slides further down, and the small grey cat and the pale thin 'shh' text are beyond his eyes. He did not know why the outline was orange on an empty square.",
+   "would_quit_at": "about 0:37, when the foot refused to go to the yellow field and moved right while his finger moved left and down",
+   "says": "I moved my finger down and his foot went to the right, so I let him step on the house."
+  },
+  {
+   "name": "Lucia",
+   "age": 28,
+   "stop_scrolling": 9,
+   "beauty": 8.5,
+   "fun": 7,
+   "clear_without_help": 8,
+   "original": 8,
+   "finished": 8.5,
+   "would_share": 8,
+   "overall": 8,
+   "best": "The first seven seconds: town, foot, toe pops out, face, finger to the lips. And the acting: the wince with one eye shut, the held breath before a landing.",
+   "worst": "The first two districts sit under a pale blue-grey haze and the same camera and pose repeat for nearly 20 steps. The boy in Mum's doorway is blown out to flat yellow, and that is the photo on the final card.",
+   "would_quit_at": "never on the first night; might stop after the statue on the second",
+   "says": "The toe popping out is the shot I would send to my whole team."
+  },
+  {
+   "name": "Sam",
+   "age": 35,
+   "stop_scrolling": 8,
+   "beauty": 8,
+   "fun": 6,
+   "clear_without_help": 8,
+   "original": 8,
+   "finished": 8,
+   "would_share": 6,
+   "overall": 6.5,
+   "best": "Holding a long step too long costs you, and a dog under your planted foot forces a hurry. Those are the two moments with a real decision.",
+   "worst": "The outline often starts on a perfect spot, so press and let go gets you through many steps. Losing costs nothing: the statue puts you back at the start with full zzz.",
+   "would_quit_at": "after the first ending, about 2:50; tries the snow, stops within a minute",
+   "says": "Lovely thing, but half the time the game had already picked my step for me."
+  },
+  {
+   "name": "Ngozi",
+   "age": 50,
+   "stop_scrolling": 8,
+   "beauty": 8.5,
+   "fun": 7,
+   "clear_without_help": 8,
+   "original": 9,
+   "finished": 9,
+   "would_share": 8,
+   "overall": 8,
+   "best": "Mum. 'You woke 90 people. And me.' then 'Dinner is in the oven.' The sleepers murmuring in their own languages is a generous touch.",
+   "worst": "Houses wake but you barely see any people, and the statue joke is over in about three seconds with no word from Mum about how it went.",
+   "would_quit_at": "never",
+   "says": "That is every mother I know, waiting up in the chair with dinner still in the oven."
+  }
+ ],
+ "live_view": [
+  {
+   "name": "Mei",
+   "fun_to_watch": 7,
+   "understood": 4,
+   "charm": 9,
+   "overall": 7,
+   "worst": "She likes the green leaf monster and the balloon but cannot read any of the signs."
+  },
+  {
+   "name": "Harold",
+   "fun_to_watch": 5,
+   "understood": 5,
+   "charm": 7,
+   "overall": 5.5,
+   "worst": "The first picture has ten tiny rooms and name labels he cannot read on a phone, and he could not see any hole inside the red circle."
+  },
+  {
+   "name": "Lucia",
+   "fun_to_watch": 8,
+   "understood": 7,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The same blurry red-circle still is used twice, and the big sign is cut off at the edge in the last two frames."
+  },
+  {
+   "name": "Sam",
+   "fun_to_watch": 6,
+   "understood": 7,
+   "charm": 7,
+   "overall": 6.5,
+   "worst": "One small repair fills the whole film, and the judges' frame interrupts it without adding anything."
+  },
+  {
+   "name": "Ngozi",
+   "fun_to_watch": 7,
+   "understood": 8,
+   "charm": 8,
+   "overall": 7.5,
+   "worst": "'These 9 AIs make a game' is clear, but it never says who asked them or what Moss actually did to mend the wall."
+  }
+ ],
+ "top_fixes": [
+  {
+   "what": "At full stretch, keep the foot following the finger. When the finger goes further down past the leg's reach, the outline slides sideways, once in the opposite direction to the finger. Hold the last sideways position and let it stop, with a visible limit.",
+   "where": "0:36 to 0:38 (right foot, moved right while the finger went left and down) and about 0:44 (left foot, swung from the square onto two houses)",
+   "why": "This is the only control in the game and it feels broken exactly when the player is trying hardest. It caused one of my loud landings.",
+   "severity": 3
+  },
+  {
+   "what": "Do not start the outline on a perfect spot so often. Start it near one, so that a small slide is always needed after the first few steps.",
+   "where": "The Canals and Tram Town, 0:48 to 1:37",
+   "why": "I pressed and let go without aiming for about 10 of 28 steps and got 'shhh' and 'soft as butter' for it. Praise for doing nothing empties the middle of the game.",
+   "severity": 3
+  },
+  {
+   "what": "Show what is making the outline orange: light up or outline the one roof, tree or cat that is touched, clearly, including when it is under the finger.",
+   "where": "0:28 to 0:30, on the big square with a cat",
+   "why": "It stayed orange for over two seconds on what looked like empty paving. A slow or older player cannot fix what they cannot see.",
+   "severity": 2
+  },
+  {
+   "what": "Give the statue its due: hold it longer and add one line from Mum with the count before going back.",
+   "where": "3:11 to 3:15",
+   "why": "It is the funniest picture in the game and is gone in about three seconds. Then the night simply starts again, and it is not clear that you lost.",
+   "severity": 2
+  },
+  {
+   "what": "Give the player a real choice between a safe short step and a risky long one, for example a visible reward for a long quiet landing.",
+   "where": "From The Canals onward",
+   "why": "Risk is possible but nothing I saw asks for it, so somebody who plays games a lot has no reason to stretch.",
+   "severity": 2
+  },
+  {
+   "what": "Make sure every patch has a quiet place within reach of the foot that is up.",
+   "where": "0:36 (Old Town, right foot) and 2:10 to 2:15 (The Hills, dog growling)",
+   "why": "I tried four or five spots each time and found no white one. A forced mistake feels unfair, more so with the dog counting down.",
+   "severity": 2
+  },
+  {
+   "what": "Bring the exposure down on the boy in Mum's doorway and in the photo on her note.",
+   "where": "2:44 and the final card",
+   "why": "His face and jumper go flat pale yellow in the one picture people will keep.",
+   "severity": 2
+  },
+  {
+   "what": "Retire the pointing hand once the player has made several good steps.",
+   "where": "Still there at 2:35 and all through the second night",
+   "why": "It covers the shoes and the town and keeps teaching somebody who already knows.",
+   "severity": 1
+  }
+ ],
+ "bugs": [
+  "Outline moves against the finger at full stretch. Finger went from 95,745 to 80,785 (left and down) and the outline moved right, from about 200,735 to about 255,735. Pictures 0042 and 0044, about 37 s.",
+  "Same with the other foot. Finger went from 312,722 to 300,765 and the outline swung about 60 pixels left, off the square and onto two houses. Pictures 0056 and 0058, about 44 s.",
+  "Stepped on a black cat that was highlighted inside the outline: no visible reaction from the cat in the six frames, only a sleeper's bubble and 3 more awake. Pictures 0256 and 0257, about 215 s. The frames are 0.4 s apart, so a very short reaction could have been missed.",
+  "The boy is overexposed in Mum's doorway and in the photo on the note. Pictures 0213 (164.48 s) and 0216."
+ ]
+}
