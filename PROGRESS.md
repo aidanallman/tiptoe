@@ -20,5 +20,7 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 22:25 Tuck's giant done (first shift), Moss's city in, Pip's sound in, Fig's wordmark and HUD in. Real input walk looks superb.
 - Next shifts: Bramble 2 (keep the face in frame while a foot is held; reaction beat after landing; scoring spread; bigger cats), Wren 2 (live view art pass), bots and judge rig
 - 22:35 Pip done (no human has listened). Bramble second shift started: face framing, choices, scoring, difficulty
-- 23:10 Fig done: title, HUD, opening, caught, homecoming, Mum's note (src/cinema.js, src/render/mum-room.js). Otto (Sonnet) started on the judge rig (tools/judge, tools/bots, port 5227)
+- 23:07 Fig done: title, HUD, opening, caught, homecoming, Mum's note (src/cinema.js, src/render/mum-room.js). Otto (Sonnet) started on the judge rig (tools/judge, tools/bots, port 5227)
 - For the release: og:image needs the full live address; check fonts load from the bundled docs/
+- 23:08 Moss done (world, caught wave, wet square, canals). Wren second shift: live view art pass, judges queue, docs/studio build. Juno: release bundle into docs/
+- 23:12 tools/release.mjs builds the site into docs/; checked served from a plain static folder
