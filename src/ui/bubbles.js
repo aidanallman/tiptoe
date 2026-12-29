@@ -20,7 +20,9 @@ export function createBubbles(root, THREE) {
   }
   return {
     live, pop, clear() { while (live.length) drop(live[0]); },
-    wake(e) { if (e.radius > 400 || !(e.people > 0) || (cool > 0 && live.length)) return; const n = e.power > 0.45 ? 2 : 1; for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), r = Math.min(26, e.radius * 0.7); this.queue.push({ t: 0.35 + i * 0.5 + Math.random() * 0.2, x: e.x + Math.cos(a) * r + (i ? 14 : -14), z: e.z + Math.sin(a) * r * 0.6 - 6 }); } cool = 1.1; },
+    /** The next foot is up: whatever is being said is said. */
+    hush() { this.queue.length = 0; for (const b of live) b.life = Math.min(b.life, b.t); },
+    wake(e) { if (e.radius > 400 || !(e.people > 0) || (cool > 0 && live.length)) return; const n = e.power > 0.45 ? 2 : 1; for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), r = Math.min(26, e.radius * 0.7); this.queue.push({ t: 0.18 + i * 0.4 + Math.random() * 0.15, x: e.x + Math.cos(a) * r + (i ? 14 : -14), z: e.z + Math.sin(a) * r * 0.6 - 6 }); } cool = 1.1; },
     queue: [],
     update(dt, camera, avoid = []) {
       cool -= dt; for (let i = this.queue.length - 1; i >= 0; i--) { const q = this.queue[i]; if ((q.t -= dt) <= 0) { this.queue.splice(i, 1); pop(q.x, 9, q.z); } }

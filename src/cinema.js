@@ -23,7 +23,7 @@ const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.4, 1.8, 57.
 export const moodFor = s => s.woken <= 0 ? 'asleep' : s.woken <= 25 ? 'proud' : s.woken <= 130 ? 'raised' : s.woken <= 420 ? 'cross' : 'done';
 
 // ---- coming home, in seconds since the last step
-export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.0, back: 8.35 };
+export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.75, photo: 8.7, back: 9.4, letter: 12.1 };      // her, him, her again: one look at each other, and only then the letter
 const YARD = track([[0, -52, 30, 1132, 1, 13, 1184, 50, 1], [1.05, -52, 28, 1108, 1, 24, 1186, 50], [2.6, -30, 11, 1052, 0, 92, 1210, 58], [5, -36, 9, 1022, 0, 96, 1210, 57, 1]]);
 const YARD_T = track([[0, -58, 36, 1124, 1, 16, 1184, 64, 1], [1.05, -52, 34, 1098, 1, 26, 1186, 64], [2.6, -14, 11, 1030, 0, 92, 1210, 70], [5, -16, 9, 1000, 0, 96, 1210, 69, 1]]);
 
@@ -80,13 +80,15 @@ export function createCinema(ctx, hud) {
       const j = t - T.land; if (j > 0 && j < .8) o.pos.y -= Math.sin(j / .8 * Math.PI) * .10 * Math.exp(-j * 2);
     }
   }
+  let meet = 0;
   function shootHome(dt, s, o) {
+    const him = G().views?.giant?.body; if (s.phaseT < H.oops && him?.s?.hyaw) meet = clamp(150 * Math.tan((him.s.hyaw.x || 0) + (hush ? 0 : .25 * Math.sin((him.t + H.photo - s.phaseT) * .9))), -60, 60);
     const h = s.phaseT, k = tallness(), put = (p, l, f, at) => { o.pos.set(...p).add(at); o.look.set(...l).add(at); o.fov = f; };
     if (h < H.black) { YARD(h, A); YARD_T(h, B); o.pos.lerpVectors(A.pos, B.pos, k); o.look.lerpVectors(A.look, B.look, k); o.fov = lerp(A.fov, B.fov, k); if (h < H.walk) clearOf(s, o.pos); return; }
     const drift = Math.sin(s.t * .5) * .8;
-    if (h < H.oops) { const u = ss(H.click, H.oops, h); put([lerp(-4, 6, k) + drift, 86, lerp(lerp(182, 150, u), lerp(200, 172, u), k)], [lerp(5, 13, k), lerp(77, 74, k), 0], lerp(40, 58, k), AT); }
-    else if (h < H.back) { const u = (h - H.oops) / (H.back - H.oops); put([-14 + drift, 74, 158 - 10 * u], [0, lerp(66, 62, k), 0], lerp(47, 62, k), DOOR); }
-    else { const u = ss(H.back, H.back + 2.5, h); put([lerp(lerp(2, 30, u), 0, k) + drift, 88, lerp(142, 176, k)], [lerp(lerp(4, 37, u), 2, k), lerp(84, lerp(76, 58, u), k), 0], lerp(40, 58, k), AT); }
+    if (h < H.oops) { const u = ss(H.click, H.oops + .4, h); put([lerp(-4, 6, k) + drift, 86, lerp(lerp(182, 150, u), lerp(200, 172, u), k)], [lerp(5, 13, k), lerp(77, 74, k), 0], lerp(40, 58, k), AT); }
+    else if (h < H.back) { const u = (h - H.oops) / (H.back - H.oops); put([meet + drift * .4, 66, 158 - 12 * u], [0, lerp(68, 63, k), 0], lerp(47, 62, k), DOOR); }      // the lens is where his eyes come to rest: he is looking at her
+    else { const u = ss(H.letter - .9, H.letter + 1.6, h), near = 1 - .07 * ss(H.back, H.letter - .7, h); put([lerp(lerp(2, 30, u), 0, k) + drift, 88, lerp(142, 160 + 16 * u, k) * near], [lerp(lerp(4, 37, u), 2, k), lerp(84, lerp(76, 58, u), k), 0], lerp(40, 58, k), AT); }
   }
   // Caught: the ring races away first, then the camera whips in close on the frozen giant and creeps nearer while nothing moves.
   const spot = new THREE.Vector3();
@@ -103,8 +105,8 @@ export function createCinema(ctx, hud) {
     if (v?.uniforms) { if (on) { keep = [v.uniforms.uRim.value, v.uniforms.uCity.value.clone()]; v.uniforms.uRim.value = .22; } else if (keep) v.uniforms.uRim.value = keep[0]; } }
   function home(dt, s, events) {
     const h = s.phaseT, W = G().views?.world, post = G().post; room ||= makeRoom();
-    if (!set) { set = true; const m = moodFor(s); hush = m === 'asleep'; room.setMood({ mood: m, people: s.woken, minutes: 167 + (s.stats?.seconds || 0) / 60 }); }
-    if (hush && events) for (const [i, at, line] of [[0, H.click + .6, 'mm… Gary?'], [1, H.back + 1.1, 'zzzzz']]) if (h >= at && !(murmured & 1 << i)) { murmured |= 1 << i; const b = hud.bubbles?.pop(room.headPos.x + 6, room.headPos.y + 14, room.headPos.z + 14, ['en', line]); if (b) b.life = i ? 9 : 1.1; if (!i) try { G().views?.audio?.update?.(0, s, [{ type: 'settle' }], ctx.camera); } catch {} } W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
+    if (!set) { set = true; const m = moodFor(s); hush = m === 'asleep'; room.setMood({ mood: m, people: s.woken, minutes: 167 + (s.stats?.seconds || 0) / 60, look: H.back - H.click }); }
+    if (hush && events) for (const [i, at, line] of [[0, H.click + .6, 'mm… Gary?'], [1, H.back + 1.1, 'zzzzz']]) if (h >= at && !(murmured & 1 << i)) { murmured |= 1 << i; const b = hud.bubbles?.pop(room.headPos.x + 6, room.headPos.y + 14, room.headPos.z + 14, ['en', line]); if (b) b.life = i ? 12 : 1.7; if (!i) try { G().views?.audio?.update?.(0, s, [{ type: 'settle' }], ctx.camera); } catch {} } W?.home?.setDoor?.(ss(H.door, H.door + 1.1, h));
     if (h < H.click) hud.veil(ss(H.dark, H.black - .05, h), 0); else if (!layered || !lit) { lit = true; hud.veil(0, 0); }
     layers(h >= H.black); if (layered) room.update(dt, h - H.click);
     post?.focusOn?.(h < 1.4 ? focus.set(s.feet[0].x, 4, s.feet[0].z + 8) : h < H.black ? focus.set(0, 60, 1190) : h >= H.oops && h < H.back ? focus.copy(DOOR).setY(80) : focus.copy(room.headPos), h < H.black ? 60 : 70);
@@ -114,7 +116,7 @@ export function createCinema(ctx, hud) {
   function prepare() { const post = G().post; room = makeRoom(); if (!post?.warm) return; const eye = ctx.camera.clone(), r = room; eye.layers.set(LAYER); r.group.visible = true; post.warm([r.group, G().views?.giant?.group].filter(Boolean), eye, 5).catch(() => {}).then(() => { if (!layered) r.group.visible = false; }); }
   function endHome() { layers(false); lit = set = hush = false; murmured = 0; mode = null; hud.veil(0, .3); G().post?.focusOn?.(null); G().views?.world?.home?.setDoor?.(0); rig.snap(); rig.clearOverride(.01); if (room) { scene.remove(room.group); room.dispose(); room = null; } }
   function fakeHome(s) {                                            // two last tiptoe steps, through the door
-    const h = s.phaseT; if (h >= H.black) return Object.assign(Object.create(s), { up: false, feet: [{ ...s.feet[0], x: 10, y: 0, z: DOOR.z + 4, yaw: .12, planted: true }, { ...s.feet[1], x: -10, y: 0, z: DOOR.z + 2, yaw: -.12, planted: true }] });
+    const h = s.phaseT; if (h >= H.black) return Object.assign(Object.create(s), { ...(hush ? { phase: 'title' } : {}), up: false, feet: [{ ...s.feet[0], x: 10, y: 0, z: DOOR.z + 4, yaw: .12, planted: true }, { ...s.feet[1], x: -10, y: 0, z: DOOR.z + 2, yaw: -.12, planted: true }] });
     if (h < H.walk) return s; const go = (f, a, d) => { const u = clamp((h - H.walk - a) / .6); return { ...f, z: f.z + d * ss(0, 1, u), y: Math.sin(u * Math.PI) * 9, planted: u <= 0 || u >= 1 }; }, a = go(s.feet[0], 0, 30), b = go(s.feet[1], .55, 34); return Object.assign(Object.create(s), { up: !a.planted || !b.planted, active: a.planted ? 1 : 0, held: true, feet: [a, b] });
   }
 
@@ -126,15 +128,24 @@ export function createCinema(ctx, hud) {
     setTimeout(() => { t = T.end; let was = performance.now(), calm = 0; const late = was + 1200; requestAnimationFrame(function open() { const now = performance.now(); calm = now - was < 45 ? calm + 1 : 0; was = now; if (calm < 3 && now < late) return requestAnimationFrame(open); blink = false; hud.veil(0, .45); }); }, 100);
   }
 
+  // Straight to the letter, eyes shut on the way. If tonight has no photograph yet, it is taken in the dark.
+  function toLetter() {
+    if (blink) return; blink = true; hud.veil(1, .09);
+    setTimeout(() => { const go = () => { if (S0.phase === 'home') S0.phaseT = Math.max(S0.phaseT, H.letter); blink = false; hud.veil(0, .4); }; if (hud.photoless && S0.phaseT < H.photo) { S0.phaseT = H.photo + .01; setTimeout(go, 120); } else go(); }, 100);
+  }
+
   // Any press while the film runs jumps to the title. The next press plays.
   const jump = e => {
+    if (mode === 'home' && S0.phase === 'home') {                 // a press on the way to the letter opens it. Beside the letter it does nothing.
+      if (e.target?.closest?.('button,.tnote') || (e.type === 'keydown' && !/^(Space|Enter|Arrow)/.test(e.code))) return; e.stopPropagation(); e.preventDefault?.(); if (!e.repeat && !hud.note.open && S0.phaseT > H.click + .6 && S0.phaseT < H.letter - .3) toLetter(); return;
+    }
     if (e.type === 'keydown' && (e.repeat || !/^(Space|Enter|Escape|Arrow)/.test(e.code))) return; if (e.target?.closest?.('button')) return;
     if (mode !== 'opening' || S0.phase !== 'title' || t > T.title + .35) return; e.stopPropagation(); e.preventDefault?.(); try { G().views?.audio?.unlock?.(); } catch {} toTitle();
   };
   addEventListener('pointerdown', jump, true); addEventListener('keydown', jump, true);
 
   const api = {
-    get mode() { return mode; }, get t() { return t; }, T, begin, seek(v) { t = v; }, toTitle,
+    get mode() { return mode; }, get t() { return t; }, T, H, begin, seek(v) { t = v; }, toTitle,
     update(dt, s, events) {
       install(); const post = G().post;
       if (!room && s.phase === 'play' && s.district >= 3 && !s.up && !s.held) prepare();

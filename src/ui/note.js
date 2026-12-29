@@ -12,24 +12,33 @@ export function createNote(root, { onAgain }) {
   // The button answers in the same breath as the press. What it says is what has happened.
   function answer(btn, text, secs = 2.6) { const span = btn.querySelector('span'); btn.dataset.say ||= span.textContent; span.textContent = text; btn.classList.remove('nod'); void btn.offsetWidth; btn.classList.add('nod'); root.dispatchEvent(new CustomEvent('tui-say', { detail: text })); clearTimeout(back); back = setTimeout(() => { if (btn.isConnected) span.textContent = btn.dataset.say; }, secs * 1000); }
   function copy() { const a = document.createElement('textarea'); a.value = words(); a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; box.append(a); a.select(); a.setSelectionRange(0, a.value.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok; }
+  // Under the buttons, one plain sentence that stays: what happened, and what to do next.
+  function told(text, link = false) {
+    const p = box?.querySelector('.told'); if (!p) return; p.hidden = false; p.textContent = text; root.dispatchEvent(new CustomEvent('tui-say', { detail: text }));
+    if (link) { const a = document.createElement('input'); a.type = 'text'; a.readOnly = true; a.value = LINK; a.setAttribute('aria-label', 'The link'); a.onfocus = a.onclick = () => { a.select(); a.setSelectionRange(0, 99); }; p.append(a); a.focus({ preventScroll: true }); }
+    p.scrollIntoView?.({ block: 'nearest' });
+  }
+  const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+  // The words are copied first, whatever comes next, so the answer is true even where no share sheet ever opens.
   async function share(btn) {
+    const mine = box, here = () => box === mine; let ok = copy(); btn.focus({ preventScroll: true }); const copied = () => { answer(btn, 'Copied', 3); told('The link is copied. Paste it to a friend.'); }, byHand = () => told(matchMedia('(pointer: coarse)').matches ? 'Here is the link. Press and hold it to copy.' : 'Here is the link, ready to copy.', true);
+    if (ok) copied(); else answer(btn, 'One moment', 4);
     if (phone()) {
-      const file = card && new File([card], 'home-late.jpg', { type: 'image/jpeg' }), files = file && navigator.canShare?.({ files: [file] }) ? [file] : null; answer(btn, 'Whisper it…', 6);
-      try { await navigator.share(files ? { text: words(), files } : { title: 'Tiptoe', text: shareText(stats), url: LINK }); answer(btn, 'Your secret is out'); return; } catch (e) { if (e.name === 'AbortError') { answer(btn, 'Lips are sealed', 1.6); return; } }
-    }
-    if (copy()) { btn.focus({ preventScroll: true }); answer(btn, 'Copied, go tell them'); return; } answer(btn, 'One moment…', 6);
-    try { await navigator.clipboard.writeText(words()); answer(btn, 'Copied, go tell them'); } catch { answer(btn, 'Could not copy'); }
+      const file = card && new File([card], 'home-late.jpg', { type: 'image/jpeg' }), files = file && navigator.canShare?.({ files: [file] }) ? [file] : null, sent = navigator.share(files ? { text: words(), files } : { title: 'Tiptoe', text: shareText(stats), url: LINK }).then(() => true);
+      try { await (ok ? sent : soon(sent, 2500)); if (here()) { answer(btn, 'Sent', 3); told('Sent. Your secret is out.'); } return; } catch { if (ok || !here()) return; }
+    } else if (ok) return;
+    try { await soon(navigator.clipboard.writeText(words()), 1200); if (here()) copied(); } catch { if (here()) { answer(btn, 'Tell someone', .1); byHand(); } }
   }
   function keep(btn) { if (!card) { answer(btn, 'Still drying…', 1.4); return; } const a = document.createElement('a'), u = URL.createObjectURL(card); a.href = u; a.download = 'tiptoe-note-from-mum.jpg'; box.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); answer(btn, 'Saved'); }
   return {
     get open() { return !!box; },
     /** extra: { photo: canvas, caption, forecast, best } and every one of them may be missing. */
     show(s, { photo = null, caption = '', forecast = '', best = '' } = {}) {
-      if (box) return; stats = s; card = null; const n = noteFor(s); box = document.createElement('div'); box.className = 'tnote' + (n.secret ? ' secret' : ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'tnh'); box.tabIndex = -1; box.addEventListener('keydown', e => e.stopPropagation());
-      box.innerHTML = `<div class="paper">${PAPER}<div class="cols"><div class="top"><figure class="snap" hidden><i></i><figcaption></figcaption></figure><h2 id="tnh"></h2><p class="me"></p></div><div class="list"></div></div><p class="rank"></p><div class="bye"><span></span><b></b></div><div class="him"></div><div class="last"><span class="fore"></span><span class="best"></span></div><div class="acts"><button type="button" class="go"><svg viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="${BLOB}" fill="#c93a32"/></svg><span style="background:none">Sneak out again</span></button><button type="button" class="sh"><span>Tell someone</span></button><button type="button" class="kp"><span>Keep the note</span></button></div></div>`;
+      if (box) return; stats = s; card = null; const n = noteFor(s); box = document.createElement('div'); box.className = 'tnote' + (n.secret ? ' secret' : '') + (photo && !n.secret ? ' pic' : ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'tnh'); box.tabIndex = -1; box.addEventListener('keydown', e => e.stopPropagation());
+      box.innerHTML = `<div class="paper">${PAPER}<div class="cols"><div class="top"><figure class="snap" hidden><i></i><figcaption></figcaption></figure><h2 id="tnh"></h2><p class="me"></p></div><div class="list"></div></div><p class="rank"></p><div class="bye"><span></span><b></b></div><div class="him"></div><div class="last"><span class="fore"></span><span class="best"></span></div><div class="acts"><button type="button" class="go"><svg viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="${BLOB}" fill="#c93a32"/></svg><span style="background:none">Sneak out again</span></button><button type="button" class="sh"><span>Tell someone</span></button><button type="button" class="kp"><span>Keep the note</span></button></div><p class="told" hidden></p></div>`;
       const $ = q => box.querySelector(q), fill = (q, t) => { const e = $(q); e.textContent = t; e.hidden = !t; }; fill('h2', n.head); fill('.me', n.me); fill('.rank', n.rank); fill('.bye span', n.bye); fill('.bye b', n.sign); fill('.fore', forecast); fill('.best', best); $('.last').hidden = !forecast && !best;
-      const lines = (q, a) => { for (const l of a || []) { const p = document.createElement('p'); p.textContent = l; $(q).append(p); } $(q).hidden = !a?.length; }; lines('.list', n.lines); lines('.him', n.him);
-      if (photo) { const f = $('.snap'), small = document.createElement('canvas'); small.width = 288; small.height = 324; small.getContext('2d').drawImage(photo, 0, photo.height * .04, photo.width, photo.width * 1.125, 0, 0, 288, 324); small.setAttribute('role', 'img'); small.setAttribute('aria-label', 'A photograph of the giant tonight'); f.querySelector('i').append(small); f.querySelector('figcaption').textContent = caption; f.hidden = false; }
+      const lines = (q, a) => { for (const [i, l] of (a || []).entries()) { const p = document.createElement('p'); p.textContent = l; if (q === '.list' && i === 2 && a.length > 3) p.className = 'more'; $(q).append(p); } $(q).hidden = !a?.length; }; lines('.list', n.lines); lines('.him', n.him);
+      if (photo) { const f = $('.snap'), small = document.createElement('canvas'); small.width = 480; small.height = 540; const x = small.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(photo, 0, photo.height * .04, photo.width, photo.width * 1.125, 0, 0, 480, 540); small.setAttribute('role', 'img'); small.setAttribute('aria-label', 'A photograph of the giant tonight'); f.querySelector('i').append(small); f.querySelector('figcaption').textContent = caption; f.hidden = false; }
       const mine = box; postcard(n, photo).then(b => { if (box === mine) card = b; }).catch(() => {}); $('.kp').hidden = phone();
       $('.go').onclick = () => onAgain(); $('.sh').onclick = e => share(e.currentTarget); $('.kp').onclick = e => keep(e.currentTarget); root.append(box); setTimeout(() => (s.keys ? $('.go') : box)?.focus({ preventScroll: true }), 850);
     },
