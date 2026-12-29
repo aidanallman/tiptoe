@@ -47,7 +47,7 @@ export function createHud(ctx) {
   // ---- where no bubble may sit: the teaching hand, and the place the foot is about to land
   const keep = [];
   function keepOut(s, camera) {
-    keep.length = 0; if (!bubbles.live.length) return keep; const h = hand.rect(); if (h) keep.push(h);
+    keep.length = 0; if (!bubbles.live.length) return keep; const h = hand.rect(); if (h) { const o = root.getBoundingClientRect(), q = root.querySelector('.tteach .word').getBoundingClientRect(), l = Math.min(h.x, q.left - o.left - 10), t = Math.min(h.y, q.top - o.top - 10); keep.push({ x: l, y: t, w: Math.max(h.x + h.w, q.right - o.left + 10) - l, h: Math.max(h.y + h.h, q.bottom - o.top + 10) - t }); }
     if (s.up && s.phase === 'play') { spot.set(s.drop.x, 0, s.drop.z).project(camera); const W = root.clientWidth, H = root.clientHeight, w = Math.max(90, W * (W < H ? .3 : .11)), k = Math.max(70, H * .13); keep.push({ x: (spot.x + 1) / 2 * W - w / 2, y: (1 - spot.y) / 2 * H - k / 2, w, h: k }); }
     return keep;
   }
@@ -111,7 +111,7 @@ export function createHud(ctx) {
   const lit = document.createElement('div'); lit.className = 'tglow'; lit.setAttribute('aria-hidden', 'true'); lit.innerHTML = '<i></i>'; root.prepend(lit);
   function glow(s, camera) { const h = phase === 'play' && s.up && !s.falling ? s.hint : null; lit.classList.toggle('on', !!h); if (!h) return; spot.set(h.x, 0, h.z).project(camera); lit.style.transform = `translate(${((spot.x + 1) / 2 * root.clientWidth).toFixed(1)}px,${((1 - spot.y) / 2 * root.clientHeight).toFixed(1)}px)`; }
 
-  const culprit = createCulprit(ctx, root);
+  const culprit = createCulprit(ctx, root); let lastSecs = 0; const forget = () => { photo = null; photoOf = ''; rung = 0; };
 
   const api = {
     root, showTitle, note, hand, bubbles, learned,
@@ -120,10 +120,11 @@ export function createHud(ctx) {
     setFilm(v) { film = v; }, veil(v, secs = 0) { veil.style.transition = secs ? `opacity ${secs}s` : 'none'; veil.style.opacity = v; },
     update(dt, s, events, camera) {
       cinema?.update(dt, s, events, camera);
+      const secs = s.stats?.seconds ?? 0; if (secs < lastSecs) { tally = fresh(); forget(); bubbles.clear(); bubbles.queue.length = 0; } lastSecs = secs;      // a night begun again from the pause screen: nothing of the old one goes on the note
       if (s.phase !== phase) {
         if (phase === '' && muted) setMuted(true);
         if (s.phase === 'title') { note.hide(); tally = fresh(); bubbles.clear(); if (!cinema) veil.style.opacity = 0; }
-        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); photo = null; photoOf = ''; rung = 0; placeQ.length = 0; if (sim.nextNight || s.night > 1) { signpost(nightName(s.night || 1, s.weather?.kind), 2.3); const had = store.get('last.' + (s.night - 1)); if (s.night > 1 && had !== null) signpost(+had === 0 ? 'Last night: nobody. Again?' : `Last night: ${(+had).toLocaleString('en')} awake. Beat it.`, 3); } where(s); }
+        if (s.phase === 'play' && phase !== 'caught') { note.hide(); tally = fresh(); idle = 0; showTitle(false); forget(); placeQ.length = 0; if (sim.nextNight || s.night > 1) { signpost(nightName(s.night || 1, s.weather?.kind), 2.3); const had = store.get('last.' + (s.night - 1)); if (s.night > 1 && had !== null) signpost(+had === 0 ? 'Last night: nobody. Again?' : `Last night: ${(+had).toLocaleString('en')} awake. Beat it.`, 3); } where(s); }
         if (phase === 'caught') { cap.classList.remove('on'); mum.classList.remove('on'); if (s.phase === 'play' && s.woken > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 4; } } if (s.phase !== 'home') noteT = -1; if (s.phase !== 'play') { hand.hide(); hush.clear(); place.classList.remove('on'); placeQ.length = 0; } if (s.phase === 'caught' || s.phase === 'home') { showTitle(false); bubbles.clear(); bubbles.queue.length = 0; }
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }

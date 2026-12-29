@@ -1,4 +1,4 @@
-// Mumbles from the windows. Two at a time at most, each on its own torn scrap of paper.
+// Mumbles from the windows. One at a time, each on its own torn scrap of paper.
 import { MUMBLES, RTL } from './lines.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 /** A soft hand-cut bubble around w by h, tail dropping toward (tx, h + 13). */
@@ -13,7 +13,7 @@ export function createBubbles(root, THREE) {
   const next = () => { if (!bag.length) { bag = MUMBLES.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if (first) { bag = bag.filter(i => i !== 0); bag.push(0); first = false; } } return MUMBLES[bag.pop()]; };
   const drop = b => { b.el.remove(); live.splice(live.indexOf(b), 1); };
   function pop(x, y, z, line = next()) {
-    if (live.length >= 2) return null; const [lang, text] = line, el = document.createElement('div'); el.className = 'tb'; el.setAttribute('aria-hidden', 'true');
+    while (live.length) drop(live[0]); const [lang, text] = line, el = document.createElement('div'); el.className = 'tb'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<div class="pop"><svg><path/></svg><span></span></div>'; const span = el.querySelector('span'); span.textContent = text; span.lang = lang; span.dir = RTL.has(lang) ? 'rtl' : 'ltr'; root.append(el);
     const w = span.offsetWidth, h = span.offsetHeight, side = Math.random() < 0.5 ? -1 : 1, tx = w / 2 - side * Math.min(w * 0.24, 34), po = el.firstChild; po.style.setProperty('--tx', tx + 'px'); po.style.setProperty('--r', rnd(-3.5, 3.5).toFixed(1) + 'deg'); el.querySelector('path').setAttribute('d', blob(w, h, tx));
     const b = { el, x, y, z, w, h, tx, t: 0, life: 1.7 + Math.min(1.1, text.length * 0.045), off: false }; live.push(b); return b;
@@ -25,7 +25,7 @@ export function createBubbles(root, THREE) {
     wake(e) { if (e.radius > 400 || !(e.people > 0) || (cool > 0 && live.length)) return; const n = e.power > 0.45 ? 2 : 1; for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), r = Math.min(26, e.radius * 0.7); this.queue.push({ t: 0.18 + i * 0.4 + Math.random() * 0.15, x: e.x + Math.cos(a) * r + (i ? 14 : -14), z: e.z + Math.sin(a) * r * 0.6 - 6 }); } cool = 1.1; },
     queue: [],
     update(dt, camera, avoid = []) {
-      cool -= dt; for (let i = this.queue.length - 1; i >= 0; i--) { const q = this.queue[i]; if ((q.t -= dt) <= 0) { this.queue.splice(i, 1); pop(q.x, 9, q.z); } }
+      cool -= dt; for (let i = this.queue.length - 1; i >= 0; i--) { const q = this.queue[i]; if ((q.t -= dt) > 0) continue; q.late = (q.late || 0) + dt; if (live.length && q.late < 1.6) continue; this.queue.splice(i, 1); if (!live.length) pop(q.x, 9, q.z); }
       const W = root.clientWidth, H = root.clientHeight; let prev = null;
       for (const b of [...live]) {
         b.t += dt; if (b.t > b.life + 0.22) { drop(b); continue; } if (b.t > b.life && !b.off) { b.off = true; b.el.classList.add('off'); }
@@ -35,6 +35,7 @@ export function createBubbles(root, THREE) {
         // never on the hand, never on the landing print: step over it, and if that lands on the other one, step aside
         const on = r => x < r.x + r.w && x + b.w > r.x && y < r.y + r.h && y + b.h + 13 > r.y;
         for (let pass = 0; pass < 3 && avoid.some(on); pass++) for (const r of avoid) if (on(r)) { if (pass < 2) y = r.y - b.h - 22 > H * 0.12 ? r.y - b.h - 22 : r.y + r.h + 12; else x = r.x + r.w / 2 > W / 2 ? 12 : W - b.w - 12; }
+        if (avoid.some(on)) { if (!b.off) b.life = Math.min(b.life, b.t); }      // no room beside the hand and the print: say it another time
         prev = { x, y, w: b.w };
         b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }

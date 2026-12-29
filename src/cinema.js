@@ -132,7 +132,8 @@ export function createCinema(ctx, hud) {
   // Skipping the film is a blink: eyes shut first, the heavy frame happens in the dark, and they open once the picture runs smoothly again.
   let blink = false;
   function toTitle(play = false) {
-    if (blink) return; blink = true; hud.veil(1, .09);
+    if (blink) return; if (play && t >= T.end) { G().start?.(); return; }      // no film tonight, so nothing to close our eyes for
+    blink = true; hud.veil(1, .09);
     setTimeout(() => { t = T.end; if (play) G().start?.(); let was = performance.now(), calm = 0; const late = was + 1200; requestAnimationFrame(function open() { const now = performance.now(); calm = now - was < 45 ? calm + 1 : 0; was = now; if (calm < 3 && now < late) return requestAnimationFrame(open); blink = false; hud.veil(0, .45); }); }, 100);
   }
 

@@ -2,10 +2,12 @@
 import { edge } from './paper.js';
 import { wordmark } from './wordmark.js';
 const W = 1080, H = 1350;
+// Nobody loses the top of his head: the picture starts a little above his hair, wherever that is.
+function headroom(g, tall, h) { const p = g.views?.giant?.headPos, spare = tall - h; if (!p?.clone || spare < 1) return 0; const v = p.clone(); v.y += 27; v.project(g.camera); return v.z < 1 ? Math.max(0, Math.min(spare, (1 - v.y) / 2 * tall - h * .13)) : spare * .42; }
 /** A square-ish photograph of whatever is on screen right now. The picture is drawn again because the browser has already thrown the last one away. */
 export function snap(state) {
   const g = window.__tiptoe, c = g?.renderer?.domElement; if (!g?.post?.render || !c) return null;
-  try { g.post.render(0, state); const p = document.createElement('canvas'), k = Math.min(c.width / 4, c.height / 5), w = k * 4, h = k * 5; p.width = 864; p.height = 1080; const x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, (c.width - w) / 2, (c.height - h) * .42, w, h, 0, 0, 864, 1080); return p; } catch { return null; }
+  try { g.post.render(0, state); const p = document.createElement('canvas'), k = Math.min(c.width / 4, c.height / 5), w = k * 4, h = k * 5, top = headroom(g, c.height, h); p.width = 864; p.height = 1080; const x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, (c.width - w) / 2, top, w, h, 0, 0, 864, 1080); return p; } catch { return null; }
 }
 const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 function wrap(x, text, max) { const out = ['']; for (const w of text.split(' ')) { const t = (out.at(-1) + ' ' + w).trim(); if (x.measureText(t).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }
