@@ -1,0 +1,53 @@
+{
+ "panel": "D",
+ "device": "laptop",
+ "runs": [
+  {"ending": "Home at 2:49 on a clear night. Woke 22 people. 23 steps, 17 silent. Mum: 'You sneak like a very polite ghost.'", "notes": "Played first as Fatima: extra clicks, unaimed steps, one church stepped on. Then as Sofia: canal, car park, a dog on purpose. About 2 min 15 s from page open to the front door. Sneeze scene: let go after about 2 s, had to hold again, then it passed."},
+  {"ending": "Snow night. Caught once as 'Just a statue' (43 awake) after stomping rooftops on purpose, restarted from a checkpoint, then got home. Woke 60 people. 25 steps, 20 silent. Mum: 'You sneak like a brass band.'", "notes": "Played as Dmitri. Most of the early steps were made with the pointer parked at 640,700 and never moved, and they landed silent. Tried the keyboard (Space and arrows work), the pause menu, a long wait over the tram line, the clock tower and an ignored sneeze. The church in the Hills and the last two steps at the gate were the only places that needed real aiming."}
+ ],
+ "people": [
+  {"name": "Dmitri", "age": 31, "stop_scrolling": 8, "beauty": 9, "fun": 5, "clear_without_help": 8, "original": 9, "finished": 8, "would_share": 6, "overall": 6,
+   "best": "Squeezing the foot into the gap beside the snowy church in the Hills while the outline slid from orange to white. That was a real decision.",
+   "worst": "No skill ceiling. In the snow run I parked the pointer in one place and nearly every early step was silent. The foot takes over a second to come down however fast I play, waiting in the air costs nothing, and being caught only sends me back a few steps.",
+   "would_quit_at": "about 5:00, after the second ending, because there is no time, no rank and no reason to route it",
+   "says": "Beautiful toy, but I beat half of it without moving my mouse."},
+  {"name": "Sofia", "age": 13, "stop_scrolling": 9, "beauty": 9, "fun": 8, "clear_without_help": 8, "original": 9, "finished": 8, "would_share": 9, "overall": 8,
+   "best": "Getting caught: he freezes like the Statue of Liberty with his shoes in the air and it says 'Just a statue.' Then the photo of it is on Mum's note.",
+   "worst": "I stepped on the big clock tower on purpose and it just disappeared. No bong, no one woke up, nothing.",
+   "would_quit_at": "never in the first two nights; would play again to see the storm",
+   "says": "I got caught on purpose just to see the statue again and then the tiny angry neighbours were standing on his mum."},
+  {"name": "Wei", "age": 40, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 8, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+   "best": "One idea carried all the way through: the Z meter, the outlined thing you are about to wake, neighbours complaining in several languages, and a closing note written from what you really did.",
+   "worst": "The middle is the same safe step repeated. Tension only appears at the church and at the gate, and the sneeze can be ignored with no visible cost to the meter.",
+   "would_quit_at": "never",
+   "says": "Most contest entries have a mechanic or a mood; this one has both and a punchline, it just needs harder streets."},
+  {"name": "Fatima", "age": 58, "stop_scrolling": 7, "beauty": 8, "fun": 7, "clear_without_help": 6, "original": 8, "finished": 8, "would_share": 7, "overall": 7,
+   "best": "Mum's handwritten note at the end, 'I saved you the big piece', and 'a librarian nods' along the way.",
+   "worst": "It told me to hold and to let go, but never that I can choose where the foot goes. I found that only when I moved the mouse by chance.",
+   "would_quit_at": "0:30, if she had stepped on the church again without knowing she could aim; otherwise finishes one night",
+   "says": "It is my own mother waiting in the armchair, but someone should have told me the foot follows the mouse."},
+  {"name": "Noah", "age": 27, "stop_scrolling": 8, "beauty": 8, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 7, "would_share": 7, "overall": 7,
+   "best": "Danger never depends on red against green: the outline goes from white to orange, the culprit gets a box and an arrow, and the Zs show the cost before you commit.",
+   "worst": "On the snow night the white outline on white ground at the front door is close to invisible, and the thing I am told to avoid is hidden behind a flower pot.",
+   "would_quit_at": "about 4:45, at the front door in the snow, after trying four spots that were all marked bad",
+   "says": "The feedback design is excellent until the last step, where the camera hides the one thing I need to see."}
+ ],
+ "top_fixes": [
+  {"what": "Give the streets more bite after the first few steps: put houses, cars, cats and trams on the straight-ahead line so the player has to aim nearly every step.", "where": "Old Town to Tram Town, both nights", "why": "With the pointer parked at 640,700 most steps on the snow night were silent. The meter refilled quickly and tension disappeared.", "severity": 3},
+  {"what": "Fix the last two steps at the house: keep the pots and the boy out of the way of the landing area, show the safe patch clearly, and make sure a safe patch exists.", "where": "Front door, 2:12 on the clear night and 4:43 to 4:52 on the snow night", "why": "The obstacle being warned about is behind the flower pot, and four different spots were all marked bad. The climax feels unfair where it should feel tight.", "severity": 3},
+  {"what": "Teach aiming in the first two steps, for example a mouse picture that slides, or the outline following the pointer to a marked spot.", "where": "0:09 to 0:20", "why": "The only words are 'hold' and 'let go'. A beginner does not learn that the foot follows the pointer.", "severity": 2},
+  {"what": "Make the clock tower pay off: a huge bong, the tower wobbling, many people awake.", "where": "Tram Town, 3:51", "why": "It is the most tempting thing in the city to touch, and it vanished with no reaction.", "severity": 2},
+  {"what": "Give the ignored sneeze a visible result: a big ATCHOO, windows lighting up, a clear loss on the meter. Show how long to hold as well.", "where": "The Hills, 1:40 and 4:13", "why": "Ignoring the prompt showed no cost on the meter, so the best surprise in the game is an empty threat. In the first run the hold gave no sign of when it was done.", "severity": 2},
+  {"what": "Add a reason to replay for skilled players: a clean-night title, best streak, step count to beat, or reward for long steps.", "where": "Mum's note and the opening line of the next night", "why": "'Last night: 22 awake. Beat it.' is a good hook but the only one. Long, brave steps earn nothing visible.", "severity": 2},
+  {"what": "Make the outline readable on snow with a dark edge or a tinted fill.", "where": "Snow night, worst at the front door", "why": "White on white, washed out further by the lamp glow.", "severity": 2},
+  {"what": "Do not praise a landing in the same moment as an alarm or a bark, and make 'plink?' understandable.", "where": "1:11 and 1:06", "why": "'soft as butter' beside 'WEE-OO WEE-OO!' tells the player two opposite things.", "severity": 1}
+ ],
+ "bugs": [
+  "Clock tower vanishes. Snow night, Tram Town, about 3:51. Picture 0222 (and strip 0221) shows the tower under the foot with an orange warning. In strip 0223 at 232.00 s the tower is already gone while the foot is still in the air and the warning box marks empty space. The foot lands, nobody wakes, the meter stays full, no words appear. Picture 0224 shows no tower.",
+  "Front door obstacle hidden. Snow night, about 4:45. Picture 0272: the warning box sits on the snowy flower pot in the foreground, so the thing to avoid cannot be seen. Pictures 0276, 0280 and 0284: three more spots also marked bad. Clear night, strip 0121: the same, with the box on the red flowers.",
+  "Praise and alarm together. Clear night, about 1:11, picture 0066: 'soft as butter' and 'WEE-OO WEE-OO!' on the same silent landing, meter full.",
+  "Ignored sneeze shows no consequence. Snow night, about 4:13 to 4:20, strips 0247 and 0249: 'AAAH...' then he covers his mouth. No sneeze word, no drop on the meter and no change in the count in these pictures, though Mum's note later says 'Bless you' (0288).",
+  "Outline white with a tram inside it. Snow night, about 3:48, picture 0218: a lit tram is under the toes and the outline says safe. The landing was silent (strip 0219). It may be allowing for the tram moving on, but it reads as a mistake.",
+  "Shoe across the face. Snow night, about 4:51, picture 0284: while the foot hovers at the door the hanging shoe swings up and covers his cheek and mouth."
+ ]
+}
