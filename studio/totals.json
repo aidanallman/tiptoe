@@ -1,68 +1,77 @@
 {
- "updated": "2026-12-29T04:04:44.694Z",
+ "updated": "2026-12-29T05:54:25.733Z",
  "agents": {
   "juno": {
-   "tools": 46,
-   "errors": 1,
-   "written": 199,
-   "input": 82,
-   "output": 50637,
-   "cacheRead": 5486900,
-   "cacheWrite": 160997
+   "tools": 97,
+   "errors": 2,
+   "written": 253,
+   "input": 168,
+   "output": 75906,
+   "cacheRead": 14105739,
+   "cacheWrite": 249207
   },
   "moss": {
-   "tools": 17,
-   "errors": 0,
-   "written": 295,
-   "input": 26,
-   "output": 53855,
-   "cacheRead": 1198406,
-   "cacheWrite": 257661
+   "tools": 155,
+   "errors": 4,
+   "written": 1992,
+   "input": 206,
+   "output": 302286,
+   "cacheRead": 26304352,
+   "cacheWrite": 1361929
   },
   "tuck": {
-   "tools": 17,
-   "errors": 0,
-   "written": 1148,
-   "input": 30,
-   "output": 120337,
-   "cacheRead": 1672496,
-   "cacheWrite": 193885
+   "tools": 59,
+   "errors": 3,
+   "written": 1497,
+   "input": 96,
+   "output": 170017,
+   "cacheRead": 9238877,
+   "cacheWrite": 337874
   },
   "pip": {
-   "tools": 8,
+   "tools": 37,
    "errors": 0,
-   "written": 241,
-   "input": 16,
-   "output": 27906,
-   "cacheRead": 430030,
-   "cacheWrite": 176940
+   "written": 780,
+   "input": 60,
+   "output": 117916,
+   "cacheRead": 5009388,
+   "cacheWrite": 313119
   },
   "bramble": {
-   "tools": 36,
+   "tools": 87,
    "errors": 1,
-   "written": 1115,
-   "input": 62,
-   "output": 101252,
-   "cacheRead": 4745009,
-   "cacheWrite": 218815
+   "written": 1500,
+   "input": 142,
+   "output": 158793,
+   "cacheRead": 17579315,
+   "cacheWrite": 1325528
   },
   "wren": {
-   "tools": 15,
-   "errors": 0,
-   "written": 801,
-   "input": 30,
-   "output": 128908,
-   "cacheRead": 1472911,
-   "cacheWrite": 202054
+   "tools": 74,
+   "errors": 3,
+   "written": 1526,
+   "input": 132,
+   "output": 256234,
+   "cacheRead": 17441790,
+   "cacheWrite": 629081
   },
   "fig": {
-   "tools": 6,
+   "tools": 99,
    "errors": 2,
-   "written": 0,
-   "input": 12,
-   "output": 6204,
-   "cacheRead": 364324,
-   "cacheWrite": 65744
+   "written": 993,
+   "input": 126,
+   "output": 146621,
+   "cacheRead": 15606883,
+   "cacheWrite": 485422
+  },
+  "otto": {
+   "tools": 54,
+   "errors": 4,
+   "written": 546,
+   "input": 88,
+   "output": 60770,
+   "cacheRead": 7750428,
+   "cacheWrite": 209114
   }
  }
 }
