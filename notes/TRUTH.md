@@ -1,5 +1,23 @@
 # Does the landing print tell the truth?
 
+## Latest: yes. Commit 81f6d09, 2026-12-29 02:06, all three nights
+
+Run by the director in a clean copy of that commit: `NIGHT=n node tools/bots/truth.mjs sim 45`. The promise is read six times in each fall.
+
+| Night | Landings | Readings | "Nobody wakes" readings | of which woke somebody | Count exact | Worst miss at the last moment |
+|---|---|---|---|---|---|---|
+| 1, clear | 2367 | 14202 | 1937 | 0 | 96.7% | 9 people |
+| 2, snow | 2369 | 14061 | 1706 | 0 | 96.0% | 9 people |
+| 3, storm | 2357 | 14142 | 4051 | 0 | 91.5% | 18 people |
+
+The same run fifteen minutes earlier, on the rules of 3b3bbb7, still broke 5 quiet readings on night 1 and 1 on night 2. A dog barking in the middle of a fall was behind the one that was traced; dogs and trams now wait until the foot is down. When noise is promised the number can still be off, mostly because a tram, a cat, thunder or the sliding foot changed things after the promise.
+
+What follows is the first report of the night, kept as it was written.
+
+---
+
+## First report
+
 `node tools/bots/truth.mjs sim 40` (plain Node), `node tools/bots/truth-page.mjs` (real page, real touches), `node tools/bots/truth.mjs lazy 20`. Code at 2402889 with `src/map/` edits uncommitted.
 
 ## Plain Node: 2120 landings, all five districts, promise read six times in each fall

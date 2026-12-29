@@ -57,3 +57,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - fix list: returning hand overlapped by a speech bubble on phones (Juno doing)
 - 01:58 bubbles no longer cover the hand (dev/bubbles.mjs). Earlier times in this file after 00:50 were estimates, git times are right
 - 02:00 Pip done: streak music, snow, storm, Mum's snore, 2.79 MB of sound, still no human listener. Wren third shift: be understood; sheet .tmp/judge/live-view-2.jpg for round 2
+- 02:06 truth rerun on 81f6d09: zero quiet lies on nights 1, 2, 3 (7093 landings). Waiting for Moss's lit wire, then freeze and round 2 (two panels at a time, plus control lantern)
