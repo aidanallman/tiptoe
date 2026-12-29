@@ -109,11 +109,14 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   const stir = new Map(), ear = { r: 0, v: 0, kick: 0, was: 0 }; const hot = new Map(), hit = (type, id) => hot.get(type + id) || 0; let wasHot = new Set();
   // One question answers for the print, the ring, the roofs and the wire: will anybody hear this? They all change on the same clock.
   const loud = s => s.up && s.phase === 'play' && !s.quiet, PACE = 15;
+  const topOf = b => b.h * (b.kind === 'clock' ? 1.32 : b.kind === 'church' ? 1.15 : 1.02);
   function springs(dt, s) {
     for (const f of s.feet) { if (f.y > 40) continue; nearB(f.x, f.z, 24, i => { if (sq.has(i)) return; const b = map.buildings[i]; if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) sq.set(i, { v: 1, s: 0 }); }); }
     for (const [i, o] of sq) {
-      const b = size(i); let lim = 9; for (const f of s.feet) if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) lim = Math.min(lim, Math.max(i < nB ? .07 : .35, f.y / b.h));
-      let n = 4; const h = Math.min(dt, .05) / n; while (n--) { o.s += ((1 - o.v) * 240 - o.s * 7.5) * h; o.v += o.s * h; if (o.v > lim) { o.v = lim; o.s = Math.min(0, o.s); } if (o.v < .05) { o.v = .05; o.s = Math.max(0, o.s); } }
+      const b = size(i); let lim = 9; for (const f of s.feet) if (f.y < b.h * 1.02 && rectsOverlap(f.x, f.z, FOOT.hitHalfW, FOOT.hitHalfL, f.yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) lim = Math.min(lim, Math.max(i < nB ? .07 : .35, f.y / topOf(b)));      // a spire is part of the tower: it gives way when the sock touches its tip, and not before
+     
+      const tall = b.h > 12.4 && b.kind && b.kind !== 'factory', K1 = tall ? 95 : 240, K2 = tall ? 2.4 : 7.5; let n = 4; const h = Math.min(dt, .05) / n; while (n--) { o.s += ((1 - o.v) * K1 - o.s * K2) * h;      // tall things sway up and down for a good while
+      o.v += o.s * h; if (o.v > lim) { o.v = lim; o.s = Math.min(0, o.s); } if (o.v < .05) { o.v = .05; o.s = Math.max(0, o.s); } }
       if (lim > 8 && Math.abs(o.v - 1) < .004 && Math.abs(o.s) < .05) { o.v = 1; sq.delete(i); } D[A(i) + 3] = o.v; dirty = true;
     }
     const want = new Set(loud(s) ? s.hits.map(h => h.type + h.id) : []); for (const h of s.hits) if (want.has(h.type + h.id) && !hot.has(h.type + h.id)) { hot.set(h.type + h.id, 0); const i = idx(h.type, h.id); if (i >= 0) jig.set(h.type + h.id, i); }

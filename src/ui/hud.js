@@ -39,7 +39,7 @@ export function createHud(ctx) {
   function setPaused(p) {
     if (p === !!panel || (p && S0.phase !== 'play' && S0.phase !== 'caught')) return; game()?.pause?.(p); if (!p) { panel.remove(); panel = null; document.activeElement?.blur?.(); return; }
     panel = document.createElement('div'); panel.className = 'tpanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Paused');
-    panel.innerHTML = `${wordmark({ shadow: false })}<button type="button"><span>Keep sneaking</span></button><button type="button"><span>Start the night again</span></button>`; const [a, b] = panel.querySelectorAll('button'); a.onclick = () => setPaused(false); b.onclick = () => { setPaused(false); again(); }; root.insertBefore(panel, $('.tbtns')); a.focus({ preventScroll: true });
+    panel.innerHTML = `${wordmark({ shadow: false })}<button type="button"><span>Keep sneaking</span></button><button type="button"><span>Start the night again</span></button>`; const [a, b] = panel.querySelectorAll('button'); a.onclick = () => setPaused(false); let sure = -1e9; b.onclick = () => { if (performance.now() - sure < 4000) { setPaused(false); again(); return; } sure = performance.now(); const l = b.firstChild; l.textContent = 'Really? Tap again'; setTimeout(() => { l.textContent = 'Start the night again'; }, 4000); }; root.insertBefore(panel, $('.tbtns')); a.focus({ preventScroll: true });
   }
   press($('.tpause'), () => setPaused(!panel)); const onKey = e => { if (e.code === 'Escape' || (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey)) setPaused(!panel); else if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey) setMuted(!muted); };
   addEventListener('keydown', onKey, true); const onHide = () => { if (document.hidden) setPaused(true); }; document.addEventListener('visibilitychange', onHide);
@@ -63,6 +63,7 @@ export function createHud(ctx) {
   const note = createNote(root, { onAgain: () => again(true) });
   function again(next) { note.hide(); veil.style.opacity = 0; (next && sim.nextNight ? sim.nextNight : sim.restart)?.call(sim); rig?.snap?.(); }
   // Small lettering in the corner: which night it is, where he has got to, and how late.
+  const RACKET = new Set(['alarm', 'dog', 'cat', 'tramBell', 'wire', 'boom', 'sneeze', 'flump']);      // no praise in the same breath as a noise, whoever made it
   let placeT = 0, placeQ = [], photo = null, photoOf = ''; const signpost = (text, secs = 2.1) => placeQ.push([text, secs]);
   const where = s => { const n = PLACES[ctx.map?.districts?.[s.district]?.id]; if (n) signpost(`${n}, ${clockAt(s.stats?.seconds)}`); };
   function posts(dt) { if (placeT > 0) { placeT -= dt; if (placeT <= 0) place.classList.remove('on'); } else if (placeQ.length && (placeT -= dt) < -.45) { const [text, secs] = placeQ.shift(); place.textContent = text; place.classList.add('on'); placeT = secs; } }
@@ -85,8 +86,8 @@ export function createHud(ctx) {
     if (waited && s.quiet && !learned.wait) { waited = false; closing = true; }
     if (s.airT < 0.8 || (retired && learned.wait && !closing)) { hint(dt); return; }
     if (s.quiet) { if (calmT > 0.2 && (!learned.drop || closing)) s.perch ? hint(dt, 'press', 'space') : hint(dt, 'lift', 'let go'); else hint(dt); }
-    else if (!learned.wait && soonT > 0.25) hint(dt, 'wait', 'wait');
-    else if (!retired && !learned.drag && soonT === 0) hint(dt, 'drag', 'slide'); else hint(dt);
+    else if (!learned.wait && learned.drag && soonT > 0.25) hint(dt, 'wait', 'wait');
+    else if (!retired && !learned.drag) hint(dt, 'drag', 'slide'); else hint(dt);
   }
   // A word that has been said stays said for a second. It may leave early, but no other word takes its place before that.
   function hint(dt, mode = null, word = '') {
@@ -137,11 +138,13 @@ export function createHud(ctx) {
         if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
         else if (e.type === 'dog' && phase === 'play') bubbles.pop(e.x, 7, e.z, ['en', e.level > 1 ? 'Woof!' : 'Grrr']);      // whoever wakes the street is seen doing it
         else if (e.type === 'tramBell' && phase === 'play') bubbles.pop(e.x, 9, e.z, ['en', 'Ding ding!']);
+        else if (e.type === 'boom' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x, e.h + 3, e.z, ['en', e.kind === 'tower' ? 'BADOINNNG!' : 'BONNNNNG!']); }
+        else if (e.type === 'sneeze' && phase !== 'title') { bubbles.clear(); const a = s.feet[0], b = s.feet[1]; bubbles.pop((a.x + b.x) / 2 + 17, 96, (a.z + b.z) / 2 + 12, ['en', 'ATCHOOOO!']); }
         else if (e.type === 'alarm' && phase !== 'title') { bubbles.clear(); bubbles.pop(e.x + 9, 7, e.z, ['en', 'WEE-OO WEE-OO!']); }      // whatever costs him dearly says its own name, on the spot
         else if (e.type === 'wire' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x, 12, e.z, ['en', e.woke ? 'TWANNNG!' : 'plink?']); }      // only a wire somebody heard may shout
         else if (e.type === 'cat' && phase === 'play') { bubbles.clear(); bubbles.pop(e.x + (e.dir || 1) * 9, 8, e.z, ['en', 'MRRROW!']); }
         else if (e.type === 'checkpoint' && phase === 'play') where(s);
-        else if (e.type === 'land' && phase === 'play') { if (e.unheard && e.aimed && !e.stumble) { if (!e.plucked) hush.land(e); zs.cheer(e.streak || 1); } }
+        else if (e.type === 'land' && phase === 'play') { if (e.unheard && e.aimed && !e.stumble && !e.plucked && !events.some(q => RACKET.has(q.type))) { hush.land(e); zs.cheer(e.streak || 1); } }
         else if (e.type === 'caught') { idle = -1.2; rung = 0; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = (s.stats?.caught || 0) === 3 ? NEST : l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = H.letter - H.click;
         else if (e.type === 'lift') bubbles.hush();

@@ -23,6 +23,8 @@ export function createCulprit(ctx, root) {
   return { update(dt, s, camera, playing) {
     t += dt; const c = playing && s.up ? s.culprit : null, pts = c && shape(c, s); svg.classList.toggle('on', !!pts); if (!pts || pts.length < 2) return;
     const W = root.clientWidth, H = root.clientHeight, p = []; for (const q of pts) { v.set(q[0], q[1], q[2]).project(camera); if (v.z > 1) { svg.classList.remove('on'); return; } p.push([(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]); }
+    // Half a house at the edge of the glass still gets a whole outline: whatever lies outside is drawn along the rim.
+    for (const q of p) { q[0] = Math.max(8, Math.min(W - 8, q[0])); q[1] = Math.max(8, Math.min(H - 8, q[1])); } { const xs = p.map(q => q[0]), lo = Math.min(...xs), hi = Math.max(...xs); if (hi - lo < 20 && c.type !== 'wire') p.push([lo < W / 2 ? lo + 20 : hi - 20, p[0][1]], [lo < W / 2 ? lo + 20 : hi - 20, p[p.length - 1][1]]); }
     const wire = c.type === 'wire', o = wire ? p : hull(p), d = 'M' + o.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + (wire ? '' : 'Z'); under.setAttribute('d', d); line.setAttribute('d', d);
     const top = Math.min(...o.map(q => q[1])), x = Math.max(20, Math.min(W - 20, o.reduce((a, q) => a + q[0], 0) / o.length)); let y = top - 5; if (finger.on && Math.abs(finger.x - x) < 60 && finger.y > top - 70 && finger.y < top + 90) y = Math.min(y, finger.y - 74);      // a thumb is wide: the mark climbs out from under it
     if (seen !== c.type + c.id) { seen = c.type + c.id; t = 0; } pin.setAttribute('transform', `translate(${x.toFixed(1)} ${(Math.max(26, y) - Math.abs(Math.sin(t * 5)) * 5).toFixed(1)})`);

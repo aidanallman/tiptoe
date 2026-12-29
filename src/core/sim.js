@@ -155,9 +155,9 @@ export function createSim(map, opts = {}) {
     const o = clampReach(st, f, ideal.x + dx * k, ideal.z + dz * k, { x: 0, z: 0 }); if (door && o.z > door.z - 14) { o.z = Math.min(o.z, door.z - 11); o.x = clamp(o.x, door.x - 13, door.x + 13); } return o;      // room to steer on every side, also on the very last step
   }
 
-  // Where the print waits when a foot goes up. The first three steps it is a perfect place. After that it lies beside one, close to a house that would hear, and a small slide puts it right.
+  // Where the print waits when a foot goes up. The very first step it is a perfect place. After that it lies beside one, close to a house that would hear, and a small slide puts it right.
   function restingSpot() {
-    const d = defaultSpot(), f = state.active, st = state.feet[1 - f], light = district().id; if (state.steps < 3 || (door && st.z > door.z - 78) || (state.steps * 7 + map.route.length) % 11 === 0) return d;
+    const d = defaultSpot(), f = state.active, st = state.feet[1 - f], light = district().id; if ((state.steps < 1 && !(map.hard > 0)) || (door && st.z > door.z - 78) || (state.steps > 8 && (state.steps * 7 + map.route.length) % 11 === 0)) return d;
     const far = (p, steady) => carries(loudness(45.5, surfaceAt(p.x, p.z), [], false, 0, steady), 0), ears = (p, yaw, r) => sleepers(p.x, p.z, yaw, r, LEN, RAD, []).length; let best = null, bv = 1e9;
     for (const r of [6, 8, 10.5, 13, 16, 20, 25]) { if (r > 13 && bv < 9) break; for (let k = 0; k < 12; k++) {
       const a = k * TAU / 12 + state.steps, p = reachTo(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, { x: 0, z: 0 }), off = Math.hypot(p.x - d.x, p.z - d.z); if (off < 5) continue;
@@ -195,7 +195,10 @@ export function createSim(map, opts = {}) {
     const pet = h => h.type === 'cat' || h.type === 'dog', same = was && (pet(was) || !all.some(pet)) && all.find(h => h.type === was.type && h.id === was.id), h = same || near2(all); return h && { type: h.type, id: h.id, touch: hits.length > 0 || h.type === 'wire' };
   }
   const placeOf = h => h.type === 'building' ? map.buildings[h.id] : h.type === 'cat' ? cats.find(c => c.id === h.id) : h.type === 'dog' ? dogs.find(c => c.id === h.id) : h.type === 'tram' ? state.trams?.find(q => q.id === h.id) : (h.type === 'boat' ? map.boats : map.bridges).find(q => q.id === h.id);
-  function tellTale(x, z, hits, far, list) { if (list.length || !(far > 0) || !hits.some(h => h.type !== 'wire')) return; let best = null, d = 70; near(x, z, 70, b => { const l = Math.hypot(b.x - x, b.z - z); if (b.people && !wokeSet.has(b.id) && l < d) { d = l; best = b; } }); if (best) list.push(best); }
+  // Something tall under a sock is the loudest thing in town, bells or no bells: the nearest houses are up at once.
+  const TALL = { clock: 16, church: 10, tower: 8 }, tallIn = hits => hits.filter(h => h.type === 'building').map(h => map.buildings[h.id]).filter(b => TALL[b.kind] && b.h > 12.4), topOf = b => b.h * (b.kind === 'clock' ? 1.32 : b.kind === 'church' ? 1.15 : 1.02);
+  function rouse(n, x, z, list) { const all = []; near(x, z, 120, b => { if (b.people && !wokeSet.has(b.id) && !list.includes(b)) all.push(b); }); all.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)); list.push(...all.slice(0, n)); }
+  function tellTale(x, z, hits, list) { if (list.length || !hits.some(h => h.type !== 'wire')) return; let best = null, d = 70; near(x, z, 70, b => { const l = Math.hypot(b.x - x, b.z - z); if (b.people && !wokeSet.has(b.id) && l < d) { d = l; best = b; } }); if (best) list.push(best); }
   // He has been looking for a while and everything is orange: the nearest quiet place gives itself away. A few places are tried every tick, so it costs nothing.
   function seek(dt) {
     if (!state.held || state.quiet || state.waitable) { searchT = Math.max(0, searchT - dt * 2); if (state.quiet || state.falling) state.hint = null; return; }
@@ -204,10 +207,10 @@ export function createSim(map, opts = {}) {
     if (seekN >= 260 && seekBest) state.hint = seekBest;
   }
   function makeNoise(n, x, z, cause, sock = null, crushed = null, hits = null) {
-    const far = carries(n) - grace; if (!(far > 0)) return 0; const list = sleepers(x, z, sock ? sock.yaw : 0, far, sock ? LEN : 0, sock ? RAD : 1.5, []); if (crushed) for (const b of crushed) if (b.people && !wokeSet.has(b.id) && !list.includes(b)) list.push(b);
-    if (hits) tellTale(x, z, hits, far, list);
+    const hard = cause === 'sneeze' || !grace && hits && hits.some(h => h.type !== 'wire'), far = Math.max(hard ? 2 : 0, carries(n) - grace); if (!(far > 0)) return 0; const list = carries(n) - grace > 0 ? sleepers(x, z, sock ? sock.yaw : 0, far, sock ? LEN : 0, sock ? RAD : 1.5, []) : []; if (crushed) for (const b of crushed) if (b.people && !wokeSet.has(b.id) && !list.includes(b)) list.push(b);
+    if (hits) { if (hard) for (const b of tallIn(hits)) rouse(TALL[b.kind], b.x, b.z, list); tellTale(x, z, hits, list); } if (cause === 'sneeze') rouse(14, x, z, list);
     let woke = 0; for (const b of list) { wokeSet.add(b.id); woke += heads(b); }
-    if (woke) { let gain = woke * T.bite; if (state.noise < T.calm) gain = Math.min(gain, T.calmCap - state.noise); state.noise = Math.min(100, state.noise + gain); sinceNoise = 0; treat = 0; }
+    if (woke) { let gain = woke * T.bite; if (cause === 'sneeze') gain = Math.min(gain, 62); if (state.noise < T.calm) gain = Math.min(gain, T.calmCap - state.noise); state.noise = Math.min(100, state.noise + gain); sinceNoise = 0; treat = 0; }
     if (woke) { state.woken += woke; state.asleep = Math.max(0, people - state.woken); settled = false; emit('wake', { x, z, radius: far + (sock ? 12 : 3), far, power: clamp(n * (1 - state.mask) / 45, 0.05, 1), people: woke, ids: list.map(b => b.id), cause }); }
     return woke;
   }
@@ -223,12 +226,12 @@ export function createSim(map, opts = {}) {
       const q = map.wires.find(k => k.id === h.id); if (f.y <= q.y && f.vy < 0) continue; const far = carries(WIRE, cover(passes(q.y))) - grace; if (!(far > 0)) continue; const p = touchOf(q, state.drop.x, state.drop.z);
       state.wire = { id: q.id, x: p.x, z: p.z, y: q.y, far }; state.heard = Math.max(state.heard, far - 5, 0.8); sleepers(p.x, p.z, 0, far + 1, 0, 1.5, twang); for (const b of twang) if (!hear.includes(b)) hear.push(b);
     }
-    tellTale(state.drop.x, state.drop.z, state.hits, state.heard, hear);
+    const solid = state.hits.some(h => h.type !== 'wire'); if (solid) { for (const h of state.hits) if (h.type === 'building') { const b = map.buildings[h.id]; if (b.people && !wokeSet.has(b.id) && !hear.includes(b)) hear.push(b); } for (const b of tallIn(state.hits)) rouse(TALL[b.kind], b.x, b.z, hear); tellTale(state.drop.x, state.drop.z, state.hits, hear); state.heard = Math.max(state.heard, 2); }
     // Quiet has one meaning: nobody will wake and nothing will be stepped on.
     state.quiet = !hear.length && !state.hits.some(h => h.type !== 'wire');  if (state.quiet) white = { ...state.drop, tail: skid }; state.stir = hear.map(b => b.id); state.culprit = state.quiet ? null : blame(hear); state.wakes = hear.reduce((q, b) => q + heads(b), 0);
     state.cost = state.wakes ? Math.max(0, Math.min(100, state.noise + (state.noise < T.calm ? Math.min(state.wakes * T.bite, T.calmCap - state.noise) : state.wakes * T.bite)) - state.noise) : 0;
     // Would it go quiet if he only waited?
-    state.waitable = false; if (!state.quiet && state.held && !state.wire && !state.hits.length && state.steady < 0.98 && state.airT < 2.4) { const n1 = loudness(v, su, state.hits, false, f.wet, 1), far = carries(n1, 0); state.waitable = !far || !sleepers(state.drop.x, state.drop.z, state.drop.yaw, far + 0.3, LEN, RAD, twang).length; }
+    state.waitable = false; if (!state.quiet && state.held && !state.wire && !state.hits.length && state.steady < 0.98 && state.airT < 2.4) { const n1 = loudness(v, su, state.hits, false, f.wet, 1), far = carries(n1, 0); state.waitable = !far || !sleepers(state.drop.x, state.drop.z, state.drop.yaw, far + 0.3, LEN, RAD, twang).length; if (state.waitable && dogs.some(g => g.barks < 3 && g.alert > 0.12 && g.closeBy)) state.waitable = false; }
   }
 
   function lift() {
@@ -255,17 +258,18 @@ export function createSim(map, opts = {}) {
     const loud = clamp(Math.max((v - T.silentV) / T.spanV, n / 48), 0, 1), perfect = n < 0.6, bump = hits.some(h => h.type !== 'wire');
     if (surface === 'water') { emit('splash', { x: f.x, z: f.z, loud }); f.wet = 2; } else if (f.wet > 0) { f.wet--; emit('squelch', { foot: i, x: f.x, z: f.z }); }
     if (surface !== 'water') for (const p of map.puddles || []) if (Math.abs(p.z - f.z) < 24 && onSole(f.x, f.z, f.yaw, i, p.x, p.z) < p.r) { emit('splash', { x: p.x, z: p.z, loud: loud * 0.4, puddle: true }); f.wet = 2; break; }
-    if (surface === 'carpark' && v > T.silentV + 7) emit('alarm', { x: f.x, z: f.z });
     if (POOF.has(surface) && !crushed.length) { treat += T.softTreat; emit('poof', { x: f.x, z: f.z }); }
     if (surface === 'step') { state.creak = 1; emit('creak', { x: f.x, z: f.z, loud }); }
     state.steps++; state.up = false; state.falling = false; state.slipping = false; state.wobble = 0; state.airT = 0; needRelease = wantHeld; state.heard = state.heardNow = 0; state.quiet = state.quietNow = true; state.stir = []; state.wakes = 0; state.cost = 0; state.waitable = false; state.steady = 0; state.hint = null; state.culprit = null; state.wire = null;
-    const before = events.length, woke = makeNoise(n, f.x, f.z, 'step', f, crushed, hits), unheard = woke === 0 && !bump && !sang; grace = 0; const after = events.splice(before);
+    const before = events.length, woke = makeNoise(n, f.x, f.z, 'step', f, crushed, hits), unheard = woke === 0 && !bump && !sang; if (woke && surface === 'carpark' && v > T.silentV + 7) emit('alarm', { x: f.x, z: f.z }); const big = grace ? null : tallIn(hits)[0]; if (big) emit('boom', { kind: big.kind, id: big.id, x: big.x, z: big.z, h: topOf(big), woke }); grace = 0; const after = events.splice(before);
     if (unheard) treat += T.silentTreat; else if (woke) treat = 0;
     if (unheard) { q.silent++; state.silent++; if (state.aimed) q.streak++; q.bestStreak = Math.max(q.bestStreak, q.streak); } else q.streak = 0; q.steps++; q.loudest = Math.max(q.loudest, loud); state.streak = q.streak;
     emit('land', { foot: i, x: f.x, z: f.z, yaw: f.yaw, surface, loud, silent: perfect, unheard, aimed: state.aimed, woke, streak: state.aimed ? q.streak : 0,      // praise is for what he aimed
        plucked, stumble: fell, hits, speed: v }); events.push(...after); blockRails(f);
     if (W.snow && surface !== 'water') { state.prints.push({ x: f.x, z: f.z, yaw: f.yaw, foot: i, depth: 0.45 + 0.55 * loud }); if (state.prints.length > 80) state.prints.shift(); shake(f, loud, woke || crushed.length); }
     if (tail > 0.5) { slip = { foot: i, x0: at.x, z0: at.z, x1: f.x, z1: f.z, t: 0 }; f.x = at.x; f.z = at.z; f.slide = 1; emit('slide', { foot: i, x: slip.x1, z: slip.z1 }); }
+    if (big) {      // the sock slides off to one side and the tower springs up again right beside it
+      const other = state.feet[1 - i], w = big.w / 2 + 9; for (const s of [Math.sign(f.x - big.x) || sideOf(i), -(Math.sign(f.x - big.x) || sideOf(i))]) { const x = big.x + s * w; if (Math.abs(x) > FOOT.corridor || (x - other.x) * sideOf(i) < 3) continue; slip = { foot: i, x0: f.x, z0: f.z, x1: x, z1: f.z, t: -0.35 }; break; } }
     state.active = 1 - i; state.held = false; freeze = perfect ? 0 : lerp(T.hitStop, T.hitStopLoud, loud);
     const lead = Math.max(state.feet[0].z, state.feet[1].z); state.progress = clamp(lead / map.length, 0, 1);
     let d = state.district; while (d < map.districts.length - 1 && f.z >= map.districts[d + 1].z0 + 5) d++;
@@ -277,7 +281,7 @@ export function createSim(map, opts = {}) {
   }
   // Snow sits loosely on a roof. Anything that stirs the house brings it down, once.
   function shake(f, loud, stirred) { const far = stirred ? 16 + loud * 22 : loud > 0.12 ? 8 + loud * 18 : 0, ids = []; if (far) near(f.x, f.z, far + 8, b => { if (ids.length < 14 && !flumped.has(b.id) && Math.hypot(b.x - f.x, b.z - f.z) < far + 6) { flumped.add(b.id); ids.push(b.id); } }); if (ids.length) emit('flump', { ids, x: f.x, z: f.z }); }
-  function glide(dt) { if (!slip) return; slip.t += dt / 0.42; const f = state.feet[slip.foot], k = Math.min(1, slip.t), e = 1 - (1 - k) ** 2; f.x = lerp(slip.x0, slip.x1, e); f.z = lerp(slip.z0, slip.z1, e); f.slide = 1 - k; if (k >= 1) { f.x = slip.x1; f.z = slip.z1; f.slide = 0; slip = null; if (!state.up) idlePreview(); } }
+  function glide(dt) { if (!slip) return; slip.t += dt / 0.42; const f = state.feet[slip.foot], k = clamp(slip.t, 0, 1), e = 1 - (1 - k) ** 2; f.x = lerp(slip.x0, slip.x1, e); f.z = lerp(slip.z0, slip.z1, e); f.slide = 1 - k; if (k >= 1) { f.x = slip.x1; f.z = slip.z1; f.slide = 0; slip = null; if (!state.up) idlePreview(); } }
   // Trams already under or right beside the sock skid back out of the way.
   function blockRails(f) { for (const t of trams) { const r = railOf[t.i], s0 = footOnRail(r, f); if (!s0) continue; const half = map.trams[t.i].len / 2; if (t.s + half > s0[0] - 1 && t.s - half < s0[1] + 1) { t.s = t.s < (s0[0] + s0[1]) / 2 + 2 ? s0[0] - half - 1.5 : s0[1] + half + 1.5; t.v = 0; } } }
   function footOnRail(r, f) { let a = null, b = null, s = 0; for (let i = 1; i < r.path.length; i++) { const [ax, az] = r.path[i - 1], [bx, bz] = r.path[i], l = Math.hypot(bx - ax, bz - az); if (!(Math.min(az, bz) - 20 > f.z || Math.max(az, bz) + 20 < f.z || Math.min(ax, bx) - 12 > f.x || Math.max(ax, bx) + 12 < f.x)) for (let d = 0; d <= l; d += 1) { if (inFoot(f.x, f.z, f.yaw, ax + (bx - ax) * d / l, az + (bz - az) * d / l, 1.5)) { if (a === null) a = s + d; b = s + d; } } s += l; } return a === null ? null : [a, b]; }
@@ -307,7 +311,7 @@ export function createSim(map, opts = {}) {
     if (state.up) air(dt, pressing); hush = state.up && !state.held ? 0.6 : Math.max(0, hush - dt);
     if (state.phase !== 'play') return;
     moveDogs(dt);
-    if (sinceNoise > T.quietDelay && state.noise > 0 && !state.slipping) { const more = Math.min(treat, 7 * dt); treat -= more; state.noise = Math.max(0, state.noise - T.quiet * dt - more); if (state.noise === 0 && !settled) { settled = true; emit('settle'); } }
+    if (sinceNoise > T.quietDelay && state.noise > 0 && !state.slipping) { const more = Math.min(treat, 7 * dt); treat -= more; state.noise = Math.max(0, state.noise - (T.quiet * dt + more) * (map.hard > 0 ? 0.65 : 1)); if (state.noise === 0 && !settled) { settled = true; emit('settle'); } }
     if (state.noise >= 100) caught();
   }
 
@@ -322,7 +326,7 @@ export function createSim(map, opts = {}) {
     if (back) { const want = -Math.min(24, 5 + f.y * 3.2); f.vy += (want - f.vy) * (1 - Math.exp(-13 * dt)); state.falling = false; }
     else if (state.held || (!peaked && !state.slipping)) {
       state.falling = false; fallT = 0; grace = 0;
-      const bob = Math.sin(state.airT * 2.6) * 0.35, want = clamp((T.hover + bob - f.y) * 5, -20, T.riseSpeed * spry), k = f.vy < -1 ? T.catchK : T.liftK * spry;
+      const bob = Math.sin(state.airT * 2.6) * 0.35, tall = tallIn(state.hits)[0], over = tall ? clamp(topOf(tall) + 2 - T.hover, 0, 11) : 0, want = clamp((T.hover + over + bob - f.y) * 5, -20, T.riseSpeed * spry), k = f.vy < -1 ? T.catchK : T.liftK * spry;
       f.vy += (want - f.vy) * (1 - Math.exp(-k * dt));
     } else {
       if (state.quiet && !state.slipping) grace = 3;      // a white print is a promise: whoever sleeps right on the edge of the ring sleeps on
@@ -366,7 +370,7 @@ export function createSim(map, opts = {}) {
   function moveDogs(dt) {
     for (const g of dogs) {
       let d = 1e9; for (const f of state.feet) if (f.planted) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(f.x - g.x) - 7), Math.max(0, Math.abs(f.z - g.z) - 16)));
-      if (d > 16) g.barks = 0; const cross = d < 11 && g.barks < 3;               // three barks, then he has made his point
+      if (d > 16) g.barks = 0; const cross = g.closeBy = d < 11 && g.barks < 3;               // three barks, then he has made his point
       g.alert = clamp(g.alert + (sneezeMode === 'on' || sneezeMode === 'phew' ? 0 : cross ? 0.17 : -0.3) * dt, 0, 1);
       if (g.alert > 0.4 && g.lvl < 1) { g.lvl = 1; emit('dog', { id: g.id, level: 1, x: g.x, z: g.z }); } else if (g.alert < 0.3) g.lvl = 0;
       if (g.alert >= 1 && hush <= 0) {              // even a dog holds his breath while the foot is coming down
