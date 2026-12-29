@@ -1,77 +1,212 @@
 {
- "updated": "2026-12-29T05:54:25.733Z",
+ "updated": "2026-12-29T13:33:51.449Z",
  "agents": {
   "juno": {
-   "tools": 97,
-   "errors": 2,
-   "written": 253,
-   "input": 168,
-   "output": 75906,
-   "cacheRead": 14105739,
-   "cacheWrite": 249207
+   "tools": 401,
+   "errors": 10,
+   "written": 592,
+   "input": 852,
+   "output": 229666,
+   "cacheRead": 97907083,
+   "cacheWrite": 794919
   },
   "moss": {
-   "tools": 155,
-   "errors": 4,
-   "written": 1992,
-   "input": 206,
-   "output": 302286,
-   "cacheRead": 26304352,
-   "cacheWrite": 1361929
+   "tools": 459,
+   "errors": 6,
+   "written": 3032,
+   "input": 606,
+   "output": 604500,
+   "cacheRead": 77383358,
+   "cacheWrite": 4177040
   },
   "tuck": {
-   "tools": 59,
-   "errors": 3,
-   "written": 1497,
-   "input": 96,
-   "output": 170017,
-   "cacheRead": 9238877,
-   "cacheWrite": 337874
+   "tools": 170,
+   "errors": 6,
+   "written": 1885,
+   "input": 256,
+   "output": 269522,
+   "cacheRead": 28685734,
+   "cacheWrite": 1533179
   },
   "pip": {
-   "tools": 37,
-   "errors": 0,
-   "written": 780,
-   "input": 60,
-   "output": 117916,
-   "cacheRead": 5009388,
-   "cacheWrite": 313119
+   "tools": 97,
+   "errors": 1,
+   "written": 1161,
+   "input": 156,
+   "output": 211165,
+   "cacheRead": 18665025,
+   "cacheWrite": 1411766
   },
   "bramble": {
-   "tools": 87,
-   "errors": 1,
-   "written": 1500,
-   "input": 142,
-   "output": 158793,
-   "cacheRead": 17579315,
-   "cacheWrite": 1325528
+   "tools": 361,
+   "errors": 8,
+   "written": 3765,
+   "input": 616,
+   "output": 530150,
+   "cacheRead": 82912970,
+   "cacheWrite": 4345055
   },
   "wren": {
-   "tools": 74,
-   "errors": 3,
-   "written": 1526,
-   "input": 132,
-   "output": 256234,
-   "cacheRead": 17441790,
-   "cacheWrite": 629081
+   "tools": 331,
+   "errors": 8,
+   "written": 1957,
+   "input": 458,
+   "output": 491289,
+   "cacheRead": 59346424,
+   "cacheWrite": 2680243
   },
   "fig": {
-   "tools": 99,
-   "errors": 2,
-   "written": 993,
-   "input": 126,
-   "output": 146621,
-   "cacheRead": 15606883,
-   "cacheWrite": 485422
+   "tools": 340,
+   "errors": 11,
+   "written": 2147,
+   "input": 484,
+   "output": 380400,
+   "cacheRead": 57518691,
+   "cacheWrite": 3789689
   },
   "otto": {
-   "tools": 54,
+   "tools": 139,
+   "errors": 5,
+   "written": 1350,
+   "input": 246,
+   "output": 156217,
+   "cacheRead": 25543132,
+   "cacheWrite": 1066733
+  },
+  "panel-a": {
+   "tools": 573,
+   "errors": 3,
+   "written": 62,
+   "input": 670,
+   "output": 90781,
+   "cacheRead": 58401950,
+   "cacheWrite": 482184
+  },
+  "panel-b": {
+   "tools": 230,
+   "errors": 0,
+   "written": 0,
+   "input": 210,
+   "output": 40832,
+   "cacheRead": 19372318,
+   "cacheWrite": 309150
+  },
+  "judge": {
+   "tools": 454,
+   "errors": 0,
+   "written": 87,
+   "input": 654,
+   "output": 74032,
+   "cacheRead": 55231738,
+   "cacheWrite": 455218
+  },
+  "panel-c": {
+   "tools": 328,
+   "errors": 0,
+   "written": 58,
+   "input": 518,
+   "output": 55931,
+   "cacheRead": 48589015,
+   "cacheWrite": 270263
+  },
+  "panel-d": {
+   "tools": 483,
+   "errors": 1,
+   "written": 112,
+   "input": 778,
+   "output": 79938,
+   "cacheRead": 76386487,
+   "cacheWrite": 575461
+  },
+  "panel-a2": {
+   "tools": 242,
+   "errors": 6,
+   "written": 39,
+   "input": 196,
+   "output": 40432,
+   "cacheRead": 15578595,
+   "cacheWrite": 223618
+  },
+  "panel-b2": {
+   "tools": 228,
+   "errors": 1,
+   "written": 34,
+   "input": 330,
+   "output": 38182,
+   "cacheRead": 30409298,
+   "cacheWrite": 265656
+  },
+  "kit": {
+   "tools": 254,
+   "errors": 7,
+   "written": 748,
+   "input": 296,
+   "output": 185031,
+   "cacheRead": 32996365,
+   "cacheWrite": 3203454
+  },
+  "panel-c2": {
+   "tools": 235,
+   "errors": 1,
+   "written": 57,
+   "input": 356,
+   "output": 38840,
+   "cacheRead": 28449102,
+   "cacheWrite": 211182
+  },
+  "panel-d2": {
+   "tools": 246,
+   "errors": 3,
+   "written": 79,
+   "input": 232,
+   "output": 43166,
+   "cacheRead": 21914395,
+   "cacheWrite": 302025
+  },
+  "panel-e": {
+   "tools": 268,
+   "errors": 1,
+   "written": 165,
+   "input": 450,
+   "output": 46666,
+   "cacheRead": 35614255,
+   "cacheWrite": 218346
+  },
+  "panel-f": {
+   "tools": 249,
+   "errors": 3,
+   "written": 127,
+   "input": 250,
+   "output": 45907,
+   "cacheRead": 23557482,
+   "cacheWrite": 292821
+  },
+  "panel-h": {
+   "tools": 215,
    "errors": 4,
-   "written": 546,
-   "input": 88,
-   "output": 60770,
-   "cacheRead": 7750428,
-   "cacheWrite": 209114
+   "written": 36,
+   "input": 210,
+   "output": 35523,
+   "cacheRead": 18443754,
+   "cacheWrite": 255594
+  },
+  "panel-g": {
+   "tools": 224,
+   "errors": 4,
+   "written": 0,
+   "input": 202,
+   "output": 32922,
+   "cacheRead": 14575754,
+   "cacheWrite": 196043
+  },
+  "check": {
+   "tools": 141,
+   "errors": 0,
+   "written": 0,
+   "input": 44,
+   "output": 23811,
+   "cacheRead": 3156726,
+   "cacheWrite": 1324024
   }
  }
 }

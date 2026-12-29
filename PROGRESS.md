@@ -103,3 +103,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 07:06 Kit's recut and 16 stills done from the built game. Moss closing a gap in the cottage roof; then republish, refilm the home shot and stills 10 and 16
 - 07:35 FINAL BUILD PUBLIC da4ab6d (from e55f03b), checked at the public address. Live view clip final
 - 07:41 Kit's recut on the final game and six retaken stills in; last frame by frame check running. Drafts copied to the drive
+- 07:45 DONE. Trailer final after a second check of every frame. All five deliverables in deliverables/

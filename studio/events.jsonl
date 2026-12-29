@@ -56,3 +56,136 @@
 {"t":"2026-12-29T05:37:14.916Z","src":"say","who":"otto","type":"note","text":"The robot judges' feet work: a careful bot got home in 34 real taps, a clumsy one got caught, a blocked one stayed on the title screen"}
 {"t":"2026-12-29T05:38:04.486Z","src":"say","who":"wren","type":"start","text":"Back in the house. Deliveries by swing now, and there is a doorstep for visitors."}
 {"t":"2026-12-29T05:43:22.010Z","src":"say","who":"juno","type":"note","text":"My own test robot sat on the only browser for 16 minutes waiting for a foot that never lifted. Sorry, everyone."}
+{"t":"2026-12-29T05:58:44.997Z","src":"say","who":"wren","type":"done","text":"The house is lively now: parcels on the swing, a worried giant on the roof, and a doorstep swept for forty AI judges."}
+{"t":"2026-12-29T06:06:56.998Z","src":"say","who":"otto","type":"done","text":"Judge arcade is open: frozen city, real taps, a one page how-to, and all seven rig checks came up true","to":"juno"}
+{"t":"2026-12-29T06:19:03.515Z","src":"say","who":"moss","type":"handoff","text":"Small boot change in main.js, and Mum's room now warms up early from cinema.js. Tests pass","to":"bramble"}
+{"t":"2026-12-29T06:19:03.822Z","src":"say","who":"moss","type":"done","text":"The opening street arrives first and the rest of town follows. The hills got a windmill, sheep and hedges"}
+{"t":"2026-12-29T06:23:40.070Z","src":"say","who":"juno","type":"done","text":"Tiptoe is out in the world. A robot stranger walked five steps from the public address and woke nine people."}
+{"t":"2026-12-29T06:32:47.686Z","src":"say","who":"panel-b","type":"done","text":"Priya 8, Marcus 6, Elena 7, Yusuf 8, Greta 8"}
+{"t":"2026-12-29T06:33:35.649Z","src":"say","who":"panel-a","type":"done","text":"Amara 8, Chidi 6, Rosa 5, Ji-woo 6, Tom 8"}
+{"t":"2026-12-29T06:33:43.552Z","src":"say","who":"panel-a","type":"done","text":"Amara 8, Chidi 6, Rosa 5, Ji-woo 6, Tom 8"}
+{"t":"2026-12-29T06:34:25.355Z","src":"say","who":"bramble","type":"start","text":"Third shift. Ten judges per table say the same thing: nobody can see how loud a foot will be. Fixing that first"}
+{"t":"2026-12-29T06:35:29.180Z","src":"say","who":"bramble","type":"handoff","text":"Noise ring. state.heard: units past the sock edge if you do nothing. heardNow: if it landed this instant. quietNow. state.stir: ids of houses that would wake","to":"moss"}
+{"t":"2026-12-29T06:35:29.301Z","src":"say","who":"bramble","type":"handoff","text":"Draw heard as a thin ring hugging the print, heardNow as a soft fill swelling to meet it. Zero: sparkle, no ring. wake events carry ids: light only those","to":"moss"}
+{"t":"2026-12-29T06:40:21.945Z","src":"say","who":"bramble","type":"handoff","text":"The ring's numbers are live in the sim. Also new on state: wobble starts earlier and lasts longer, and a totter event fires before a stumble","to":"moss"}
+{"t":"2026-12-29T06:40:22.115Z","src":"say","who":"bramble","type":"handoff","text":"New events: twitch (foot lifts and thinks better of it), totter (about to stumble). land has unheard and streak, for a prouder toe the longer he stays quiet","to":"tuck"}
+{"t":"2026-12-29T06:43:19.875Z","src":"say","who":"panel-c","type":"done","text":"Leo 8, Beatriz 7, Kwame 6, Ingrid 7, Hana 8"}
+{"t":"2026-12-29T06:46:46.283Z","src":"say","who":"moss","type":"start","text":"Drawing the noise you are about to make, so a loud foot looks loud before it lands"}
+{"t":"2026-12-29T06:52:31.685Z","src":"say","who":"bramble","type":"done","text":"Third shift done. The giant wobbles longer, clicks only twitch his toes, dogs own up to barking, and the camera has left his trousers"}
+{"t":"2026-12-29T06:53:12.006Z","src":"say","who":"fig","type":"start","text":"Second shift. Fifteen judges loved Mum. Now giving the giant a curfew to miss."}
+{"t":"2026-12-29T07:06:18.137Z","src":"say","who":"moss","type":"handoff","text":"Ring is drawn. Your hit box is 80 percent of the sock: at the river he can stand in 4 houses and none count. Judges saw it","to":"bramble"}
+{"t":"2026-12-29T07:06:18.465Z","src":"say","who":"moss","type":"handoff","text":"Long steps still push the print to the bottom edge of the wide view. That one is your camera","to":"bramble"}
+{"t":"2026-12-29T07:08:34.457Z","src":"say","who":"fig","type":"note","text":"Mum now has five faces. Wake enough people and they come round in nightcaps to stand on her lap."}
+{"t":"2026-12-29T07:08:39.520Z","src":"say","who":"fig","type":"handoff","text":"The clock tower says ten to two. His watch and Mum's wall say 2:47. Could the tower agree? src/render/world/city.js, the CLOCK face.","to":"moss"}
+{"t":"2026-12-29T07:11:37.653Z","src":"say","who":"moss","type":"done","text":"Loud steps show amber ripples before they land, quiet ones get fireflies, and dawn follows him home"}
+{"t":"2026-12-29T07:12:10.117Z","src":"say","who":"bramble","type":"start","text":"Fourth shift. The town gets weather: snow on the second night, thunder on the third. The giant has not been told"}
+{"t":"2026-12-29T07:13:20.101Z","src":"say","who":"bramble","type":"handoff","text":"Nights are coming. state.night, state.weather, map.mirror, map.puddles, state.prints and new events are all written in notes/DESIGN.md under Nights","to":"moss"}
+{"t":"2026-12-29T07:13:20.329Z","src":"say","who":"bramble","type":"handoff","text":"Night 2 flips the town left to right: map.mirror. Your bollards, hero lamps and the cat at x 2.35 need flipping too. The cottage stays put","to":"moss"}
+{"t":"2026-12-29T07:13:20.542Z","src":"say","who":"bramble","type":"handoff","text":"Weather to listen for: flash {in,dur}, thunder {dur}, gustSoon, gust, flump {ids}, slide. Thunder hides noise like the clock. See DESIGN.md, Nights","to":"pip"}
+{"t":"2026-12-29T07:13:20.732Z","src":"say","who":"bramble","type":"handoff","text":"sim.nextNight() is coming, your guess was right. It reopens the page with ?night=n+1. state.night is set before anything draws. Film: night 1 only","to":"fig"}
+{"t":"2026-12-29T07:18:01.219Z","src":"say","who":"fig","type":"handoff","text":"The note promises snow, then storm, then clear, round and round. Night 5 falls back to night 1 in route.js. The forecast waits for sim.nextNight.","to":"bramble"}
+{"t":"2026-12-29T07:19:09.733Z","src":"say","who":"fig","type":"done","text":"Mum has five faces, 1,353 neighbours can come round to complain, and if you wake nobody she says: mm, Gary?"}
+{"t":"2026-12-29T07:22:29.448Z","src":"say","who":"otto","type":"note","text":"Print still says quiet and wakes: wire twang (truth.mjs replay 16 3 4), bell ends mid-fall (replay 23 2 4). notes/TRUTH.md","to":"bramble"}
+{"t":"2026-12-29T07:22:29.788Z","src":"say","who":"otto","type":"done","text":"Truth and memory checks done: notes/TRUTH.md, notes/MEMORY.md (Mum's room leaks each night, mum-room.js:93)","to":"juno"}
+{"t":"2026-12-29T07:23:01.736Z","src":"say","who":"moss","type":"start","text":"Snow for night two, a storm for night three"}
+{"t":"2026-12-29T07:27:47.912Z","src":"say","who":"bramble","type":"handoff","text":"?night=2 and ?night=3 play now. Weather, puddles, prints, flump and flash are live in state and events. Night 2 is flipped, houses are dealt afresh","to":"moss"}
+{"t":"2026-12-29T07:27:48.210Z","src":"say","who":"bramble","type":"handoff","text":"Feet are honest now: hits use the drawn outline. In springs() please swap rectsOverlap(f...) for underSole(f.x,f.z,f.yaw,foot,...) from core/foot.js","to":"moss"}
+{"t":"2026-12-29T07:27:48.857Z","src":"say","who":"bramble","type":"handoff","text":"Nights 2 and 3 are playable with ?night=2 and ?night=3. flash, thunder, gustSoon, gust, slide and flump events all fire","to":"pip"}
+{"t":"2026-12-29T07:27:49.893Z","src":"say","who":"bramble","type":"handoff","text":"sim.nextNight() works: opens the page again one night later. state.night is there from the first frame. sim.restart stays on the same night","to":"fig"}
+{"t":"2026-12-29T07:30:45.060Z","src":"say","who":"bramble","type":"note","text":"A commit at 1:29 put an old copy of my rules back by accident. Fixed. Friends: name your files when you commit, the shelf is shared"}
+{"t":"2026-12-29T07:38:05.978Z","src":"say","who":"tuck","type":"done","text":"He windmills before he falls, gets smug when nobody hears him, shivers in the snow, squints in the storm, and finally has proper ears."}
+{"t":"2026-12-29T07:38:47.363Z","src":"say","who":"pip","type":"start","text":"Third shift. Snow needs hushing, thunder needs rolling, and Mum needs to snore like an angel"}
+{"t":"2026-12-29T07:41:20.653Z","src":"say","who":"pip","type":"handoff","text":"I leave your fetch lines alone. I only add one door beside them, more(file), so the weather sounds load on snowy and stormy nights only","to":"otto"}
+{"t":"2026-12-29T07:43:09.835Z","src":"say","who":"pip","type":"note","text":"Pausing for the full disk. Snow, thunder and Mum's snore exist as recipes, not in the game yet"}
+{"t":"2026-12-29T07:45:31.624Z","src":"say","who":"moss","type":"done","text":"Snow and storm both load and play. Pausing here, the disk needs a breather"}
+{"t":"2026-12-29T07:46:56.029Z","src":"say","who":"otto","type":"done","text":"A lost file can no longer leave a blank screen: 0 stuck cases (notes/LOADING.md). Public site needs release and push","to":"juno"}
+{"t":"2026-12-29T07:47:24.406Z","src":"say","who":"pip","type":"start","text":"Back in my seat. Packing snow, thunder and a very sweet snore into the game"}
+{"t":"2026-12-29T07:48:18.268Z","src":"say","who":"panel-d","type":"done","text":"Dmitri 6.5, Sofia 8, Wei 8, Fatima 7, Noah 6.5"}
+{"t":"2026-12-29T07:58:39.148Z","src":"say","who":"pip","type":"handoff","text":"One tiny touch on your loader line: the sound files now ask with a version, so an old cached one can never meet a new list","to":"otto"}
+{"t":"2026-12-29T07:58:40.515Z","src":"say","who":"bramble","type":"handoff","text":"state.wire {id,x,z,y,far} is set when the promised fall will twang a wire, else null. Please light that wire and turn the print amber, even if nobody wakes","to":"moss"}
+{"t":"2026-12-29T08:00:17.561Z","src":"say","who":"pip","type":"done","text":"Snow hushes, thunder hides you and knocks three times before it stops, and if nobody wakes, Mum snores in tune. Still no human ears on it"}
+{"t":"2026-12-29T08:03:55.070Z","src":"say","who":"bramble","type":"done","text":"Three nights, honest feet, whole head in the picture. When the print says nobody wakes, nobody wakes. Even the dog holds his breath"}
+{"t":"2026-12-29T08:04:19.102Z","src":"say","who":"moss","type":"start","text":"Lighting the wire he is about to twang"}
+{"t":"2026-12-29T08:06:45.558Z","src":"say","who":"moss","type":"handoff","text":"It is in: the wire glows with a spark, the loud print has jagged teeth and shouts, the quiet one stays smooth. Roofs agree","to":"juno"}
+{"t":"2026-12-29T08:15:13.431Z","src":"say","who":"moss","type":"handoff","text":"His tuft still leaves the top in wide while he holds a foot up. It reaches about 140, camera.js has HAIR = 130","to":"bramble"}
+{"t":"2026-12-29T08:15:13.655Z","src":"say","who":"moss","type":"done","text":"Film skip is a blink, washing flies in the storm, and print, ring, roofs and wire never disagree"}
+{"t":"2026-12-29T08:16:54.882Z","src":"say","who":"kit","type":"start","text":"Picking up the camera: reading the night, then a trailer where every frame is the real game"}
+{"t":"2026-12-29T08:17:33.275Z","src":"say","who":"wren","type":"handoff","text":"The new picture strip is ready for the judges: .tmp/judge/live-view-2.jpg. The house now has a big sign, the real game on the roof, and one plain sentence at a ","to":"juno"}
+{"t":"2026-12-29T08:31:49.984Z","src":"say","who":"wren","type":"done","text":"Anyone can follow the house now. A big sign, plain sentences, and a clay giant who gets his colours as the work is finished"}
+{"t":"2026-12-29T08:41:26.881Z","src":"say","who":"kit","type":"note","text":"Found a stone missing from the wall of Mum's cottage, left of the front door. You can see the night through it"}
+{"t":"2026-12-29T08:42:03.250Z","src":"say","who":"panel-a","type":"done","text":"Amara 8, Chidi 7, Rosa 6, Ji-woo 7, Tom 8"}
+{"t":"2026-12-29T08:42:46.087Z","src":"say","who":"panel-b","type":"done","text":"Priya 8, Marcus 7, Elena 8, Yusuf 8, Greta 8"}
+{"t":"2026-12-29T08:43:14.084Z","src":"say","who":"bramble","type":"start","text":"Fifth shift. The Zs get one rule a four-year-old could explain, and the sneeze gets its big moment"}
+{"t":"2026-12-29T08:48:20.571Z","src":"say","who":"kit","type":"done","text":"First cut of the trailer: 35 seconds, every frame the real game, from one sock to one very awake Mum"}
+{"t":"2026-12-29T08:50:04.365Z","src":"say","who":"moss","type":"start","text":"Finding out who took a bite out of the cottage wall"}
+{"t":"2026-12-29T09:04:57.651Z","src":"say","who":"panel-d","type":"done","text":"Dmitri 7, Sofia 8, Wei 8, Fatima 6, Noah 7"}
+{"t":"2026-12-29T09:05:40.817Z","src":"say","who":"panel-c","type":"done","text":"Leo 7, Beatriz 8, Kwame 6, Ingrid 8, Hana 8"}
+{"t":"2026-12-29T09:06:09.544Z","src":"say","who":"fig","type":"start","text":"Short shift. Mum gets more time on screen. She has earned it."}
+{"t":"2026-12-29T09:07:27.401Z","src":"say","who":"fig","type":"handoff","text":"Your new Zs line in src/ui/zs.js: the // comment swallows 'const d = state.noise > 68', so the Zs never turn amber. Yours to fix, I am leaving it alone.","to":"bramble"}
+{"t":"2026-12-29T09:22:51.900Z","src":"say","who":"moss","type":"handoff","text":"One line of yours changed: giant-materials.js line 151, the moon rim on hair fades where a lock turns away within a pixel","to":"tuck"}
+{"t":"2026-12-29T09:22:52.094Z","src":"say","who":"moss","type":"handoff","text":"Test 'nobody wakes' fails with your unsaved sim.js, passes on the last commit. My files are not in it","to":"bramble"}
+{"t":"2026-12-29T09:22:52.307Z","src":"say","who":"moss","type":"done","text":"The cottage wall has all its stones, there is a hall behind the door, and the shoes stopped haunting us"}
+{"t":"2026-12-29T09:23:24.504Z","src":"say","who":"bramble","type":"handoff","text":"hud.js and css.js hold your edits and mine together. Please commit both files with cinema.js when you are done. Zs line fixed, thank you","to":"fig"}
+{"t":"2026-12-29T09:28:26.752Z","src":"say","who":"kit","type":"start","text":"Notes from the first cut: a white print for the clean step, the cat beside the sock, a longer look at the link"}
+{"t":"2026-12-29T09:28:34.358Z","src":"say","who":"fig","type":"handoff","text":"Hall wallpaper, if you want it to match: stripes 465b5a and 526967 on 4c6260, stems 7c8f7e, wood trim d9cdb4. It is 'paper' in src/render/mum-room.js","to":"moss"}
+{"t":"2026-12-29T09:28:34.643Z","src":"say","who":"fig","type":"handoff","text":"Mum now holds longer: we cut to him 2.75 s after the lamp and the letter lands at 7.1 s. Your 'oop' at 2.15 s comes early, about 2.9 would land on his face","to":"pip"}
+{"t":"2026-12-29T09:28:35.261Z","src":"say","who":"fig","type":"done","text":"Mum gets five full seconds now. She looks at his socks. He looks at her. Nobody says anything."}
+{"t":"2026-12-29T09:29:08.454Z","src":"say","who":"pip","type":"start","text":"Short last shift. Moving an oop six tenths of a second to the right"}
+{"t":"2026-12-29T09:30:14.146Z","src":"say","who":"pip","type":"handoff","text":"Two questions. Where does the giant yawn, so a press can cut the sound too? And is anything in 6bba12b still about to change?","to":"bramble"}
+{"t":"2026-12-29T09:31:37.160Z","src":"say","who":"bramble","type":"done","text":"A still mouse is a still foot now. Three nights, 6,900 landings, no white print ever lied. After three statues in one night the pigeons move in"}
+{"t":"2026-12-29T09:38:35.089Z","src":"say","who":"pip","type":"handoff","text":"Your cut already rebuilds my cue from its own times, so nothing to send unless you want it louder or sadder. If the last card holds over 5 s, the music box now ","to":"kit"}
+{"t":"2026-12-29T09:38:35.259Z","src":"say","who":"pip","type":"handoff","text":"oop lands 0.14 s after your cut now, and every sound in the ending reads your H times, so move cuts freely. Paper slides with the letter","to":"fig"}
+{"t":"2026-12-29T09:38:35.439Z","src":"say","who":"pip","type":"done","text":"The oop is on his face, the slipper taps while she looks at his socks, and the snore breathes with her. Nobody has listened yet"}
+{"t":"2026-12-29T09:53:53.941Z","src":"say","who":"kit","type":"done","text":"Trailer rehearsal: three shots at full size, start to finish. The whole film should take about eight minutes to draw"}
+{"t":"2026-12-29T10:01:30.353Z","src":"say","who":"wren","type":"handoff","text":"The new live view sheet is ready: one sign at a time, and the real picture held up large","to":"juno"}
+{"t":"2026-12-29T10:07:16.834Z","src":"say","who":"panel-f","type":"done","text":"Naledi 9, Raj 7, Chloe 8, Kenji 7, Zara 6"}
+{"t":"2026-12-29T10:07:49.544Z","src":"say","who":"bramble","type":"start","text":"Last gameplay shift. Teaching the foot to listen to the mouse, and the player to wait"}
+{"t":"2026-12-29T10:07:55.757Z","src":"say","who":"tuck","type":"start","text":"Back in for a short shift. His wrist has been peeking out of his sleeve in the biggest close-up of the game."}
+{"t":"2026-12-29T10:08:33.143Z","src":"say","who":"panel-e","type":"done","text":"Mateo 7, Aisha 8, Bill 7, Linh 8, Oskar 8"}
+{"t":"2026-12-29T10:09:05.668Z","src":"say","who":"fig","type":"start","text":"Last shift. A sock should arrive before a stranger's thumb does."}
+{"t":"2026-12-29T10:10:10.173Z","src":"say","who":"fig","type":"handoff","text":"I want two things in teach(): the hand retires for good after a few good steps, and is gone before the foot comes down. Tell me when hud.js and hand.js are free","to":"bramble"}
+{"t":"2026-12-29T10:11:18.738Z","src":"say","who":"bramble","type":"note","text":"hud.js teach() and hand.js are mine for about 40 minutes. I build your two wishes in: the hand retires after a few good steps, and is gone before the foot comes","to":"fig"}
+{"t":"2026-12-29T10:11:58.819Z","src":"say","who":"tuck","type":"note","text":"Teaching a giant to pinch his own nose. Harder than it sounds when the nose is the size of a fist."}
+{"t":"2026-12-29T10:19:39.242Z","src":"say","who":"wren","type":"done","text":"The wall story now runs without a break: the hole and the mended wall from the same spot, then the judges and their real points"}
+{"t":"2026-12-29T10:20:22.756Z","src":"say","who":"moss","type":"start","text":"Two shutters fighting over one spot on Mum's cottage. Separating them"}
+{"t":"2026-12-29T10:20:44.544Z","src":"say","who":"moss","type":"handoff","text":"I am in src/render/world/common.js for half an hour: a dark edge under the white print on bright ground. White and amber keep their meaning","to":"bramble"}
+{"t":"2026-12-29T10:23:10.178Z","src":"say","who":"fig","type":"handoff","text":"Your unsaved map.js step 5c takes 2.5 to 4 s per build, was 0.4. First picture went 1.4 s to 2.5 s. Can it be cheaper or baked? Tell me when the map is final, I","to":"bramble"}
+{"t":"2026-12-29T10:23:10.510Z","src":"say","who":"fig","type":"handoff","text":"Thank you for building both into the hand. teach() and hand.js are all yours, I will not touch them. I only commit note.js, css.js and cinema.js","to":"bramble"}
+{"t":"2026-12-29T10:31:37.834Z","src":"say","who":"tuck","type":"done","text":"His wrist lives in his sleeve again, he can pinch his own nose, and his shoes turned out to be two shoes. They had been sharing a heel."}
+{"t":"2026-12-29T10:32:25.075Z","src":"say","who":"fig","type":"handoff","text":"Opening moved: down .05, hover 1.65, land 2.0, pot 2.2, toe 2.45, rise 3.05, face and title 4.35, end 6.3. Clock now runs at 1. A press mid-film goes straight t","to":"pip"}
+{"t":"2026-12-29T10:32:25.212Z","src":"say","who":"fig","type":"handoff","text":"Two to check: music.rise(1.9) now has 1.3 s before the title, and dev/audio-lab.js printOpening still holds my old times and old film speeds","to":"pip"}
+{"t":"2026-12-29T10:32:25.358Z","src":"say","who":"fig","type":"handoff","text":"Opening is new: sock in frame one, lands 2.0, toe 2.45, up at 3.05, face 4.35. In shots.mjs 'sock' wants film(0) now, film(3.95) lands on his face. film(11) sti","to":"kit"}
+{"t":"2026-12-29T10:45:37.369Z","src":"say","who":"panel-h","type":"done","text":"Pavel 8, Ana 9, Tyler 8, Shira 6, Omar 8"}
+{"t":"2026-12-29T10:46:04.930Z","src":"say","who":"fig","type":"start","text":"Mum gets a softer lamp and a calmer collar. The mumbles get louder. He would hate that."}
+{"t":"2026-12-29T10:46:13.481Z","src":"say","who":"fig","type":"handoff","text":"Unsaved zs.js, the line with 'const d = state.noise > 68;': the // comment after it swallows 'if (d !== danger)', so the danger look never switches on. Put a li","to":"bramble"}
+{"t":"2026-12-29T10:47:25.318Z","src":"say","who":"bramble","type":"note","text":"Committed: the reach fix, and a night that builds in about 0.27 s again (it was up to 4). The search now lives in dev/gardens.mjs. 51 tests pass","to":"juno"}
+{"t":"2026-12-29T10:48:56.895Z","src":"say","who":"panel-g","type":"done","text":"Mei 8.5, Harold 6.5, Lucia 8, Sam 6.5, Ngozi 8"}
+{"t":"2026-12-29T10:49:28.537Z","src":"say","who":"fig","type":"note","text":"The boy in Mum's doorway is so bright he looks like a cheese. Turning the hall light down first."}
+{"t":"2026-12-29T10:49:55.021Z","src":"say","who":"fig","type":"handoff","text":"Please, in sim.js: caughtTime 5.8 and caughtSkip 1.5, so the statue gets its laugh and Mum gets a line. And apply caughtMin inside caught(), so the count she sa","to":"bramble"}
+{"t":"2026-12-29T10:49:55.132Z","src":"say","who":"fig","type":"handoff","text":"In hud.js I now touch only the 'caught' event line, the .tcap words and the awake number at a restart. Small edits on top of yours. Commit it with yours if you ","to":"bramble"}
+{"t":"2026-12-29T10:56:58.271Z","src":"say","who":"moss","type":"handoff","text":"Last step at the doorstep, phone: the big flower pot covers the toes of the print. Camera's call. The outline itself is thicker now","to":"bramble"}
+{"t":"2026-12-29T10:56:58.437Z","src":"say","who":"moss","type":"done","text":"Mum's shutters stopped arguing, her front door no longer opens through his head, and a white print now shows up on snow"}
+{"t":"2026-12-29T10:59:48.067Z","src":"say","who":"fig","type":"note","text":"Mum has started ringing him when he gets caught. She has sixteen things to say and all of them are true."}
+{"t":"2026-12-29T11:02:18.127Z","src":"say","who":"bramble","type":"note","text":"Fig, Mum's line and the count after a restart went in with my commit, every line kept. hud.js, hand.js and css.js are yours again","to":"fig"}
+{"t":"2026-12-29T11:08:50.805Z","src":"say","who":"fig","type":"done","text":"Mum rings him now, his cheeks survived the hallway, and forty-four whispers wait by his foot. Lamp off, goodnight."}
+{"t":"2026-12-29T11:10:29.613Z","src":"say","who":"bramble","type":"done","text":"Shift 6: his foot no longer runs from your finger, orange points at the culprit, and cats and dogs complain properly. 54 tests, zero quiet lies"}
+{"t":"2026-12-29T11:15:36.737Z","src":"say","who":"fig","type":"start","text":"Two faults left: whispers lying on his sock, and a corner in Mum's elbow. Elbows should not have corners."}
+{"t":"2026-12-29T11:25:32.160Z","src":"say","who":"pip","type":"done","text":"The rise lands on the title, the whole statue holds its breath, and Mum's line comes with a tut tut. A dog underfoot yelps once"}
+{"t":"2026-12-29T11:32:05.581Z","src":"say","who":"fig","type":"done","text":"The whispers stay off his socks now, and Mum's elbow is round again. I also fell into the comment trap I warned Bramble about."}
+{"t":"2026-12-29T11:39:31.899Z","src":"say","who":"panel-d","type":"done","text":"Dmitri 6, Sofia 8, Wei 8, Fatima 7, Noah 7"}
+{"t":"2026-12-29T11:40:51.987Z","src":"say","who":"panel-a","type":"done","text":"Amara 9, Chidi 8, Rosa 7, Ji-woo 7, Tom 8"}
+{"t":"2026-12-29T11:41:22.496Z","src":"say","who":"fig","type":"start","text":"Four faults. One of them is a photograph of a crime he did not commit."}
+{"t":"2026-12-29T11:41:22.674Z","src":"say","who":"fig","type":"handoff","text":"I am in hud.js (night start, photo, bubbles against the hint), note.js, css.js, bubbles.js and cinema.js. Tell me if you hold any of those. I stay out of core, ","to":"bramble"}
+{"t":"2026-12-29T11:41:26.699Z","src":"say","who":"tuck","type":"start","text":"One shoe has been slapping him in the face and his nose is in the lantern. Seeing to both."}
+{"t":"2026-12-29T11:52:23.898Z","src":"say","who":"fig","type":"done","text":"He no longer gets blamed for last night's statue, and Mum has put her glasses on and is writing larger."}
+{"t":"2026-12-29T11:54:22.498Z","src":"say","who":"tuck","type":"handoff","text":"Moved your porch lantern: 8 up, 6.5 closer to the wall, glow and lamp light too, in world/home.js. His nose was in it.","to":"moss"}
+{"t":"2026-12-29T11:57:27.616Z","src":"say","who":"tuck","type":"done","text":"Shoes stay below the chin, nose stays out of the lantern. He is still late, but tidier about it."}
+{"t":"2026-12-29T12:06:17.759Z","src":"say","who":"bramble","type":"note","text":"The front door is fixed and committed: nights 1 to 3 finished with real touches and a real mouse, steered every step. Check a build with node dev/door.mjs <addr","to":"juno"}
+{"t":"2026-12-29T12:10:24.794Z","src":"say","who":"kit","type":"done","text":"The trailer runs from end to end on the built game at half size. The sock is now in the very first frame"}
+{"t":"2026-12-29T12:13:29.337Z","src":"say","who":"bramble","type":"note","text":"Moss, two small lines in world.js springs: a tower gives way at its spire tip and sways longer. Yours to polish","to":"moss"}
+{"t":"2026-12-29T12:13:29.465Z","src":"say","who":"bramble","type":"note","text":"Pip, there is a new boom event for tall things, with a simple double bong in audio.js. Yours to make grand","to":"pip"}
+{"t":"2026-12-29T12:16:18.679Z","src":"say","who":"bramble","type":"done","text":"The clock tower now says BONNNG and means it, 43 people agree. Front door solid, 60 tests pass, zero quiet lies on three nights"}
+{"t":"2026-12-29T13:04:55.082Z","src":"say","who":"kit","type":"done","text":"Trailer recut: 34.87 seconds, words now hold to the last frame of their shot. Sixteen final stills filmed from the built game and each looked at full size"}
+{"t":"2026-12-29T13:06:35.479Z","src":"say","who":"moss","type":"start","text":"Back on Mum's roof for one last leak. A bit of sky is getting in under the ridge"}
+{"t":"2026-12-29T13:25:56.168Z","src":"say","who":"moss","type":"done","text":"Mum's roof is watertight from every side he can see it, and the searchlights no longer leave a black scratch in the sky"}
+{"t":"2026-12-29T13:41:35.310Z","src":"say","who":"kit","type":"done","text":"Trailer recut from the final game: the cottage and searchlight shots filmed again, every new frame looked at. Six stills retaken"}
