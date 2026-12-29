@@ -31,3 +31,8 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - To publish again: node tools/release.mjs && node tools/studio-build.mjs, look at new pictures in docs/studio/shots, commit docs, push, rerun live-address.mjs
 - Next: rest of round 1 (panels C to H, and lantern control), then fixes, round 2, trailer, clip, screenshots, fact sheet
 - Idea for load time: show a still picture of the opening frame at once and fade into the live one
+- Fix list so far: a quick click or fast drag should make the foot twitch (coordinator played it); caught pose needs a longer beat or closer camera; still picture during load
+- 00:42 panels A and B in; Bramble third shift on the noise rule and fairness
+- 00:40 one panel at a time and a fresh Chrome per panel from now on (swap is eating the disk). Otto: arcade change and memory check (notes/MEMORY.md)
+- Round 1 fix list for Fig after Bramble: note from Mum at the start ("be home by ten"), share button must answer visibly, reward for silence, place names, reason to play a second night, early hint of home, flat roses at the cottage, pale fog stripe over the jumper (Moss), long step print leaving the screen
+- 00:37 control panel kite (early build, not told): overall 6 6 5 6 7, average 6.0, and it called the grey city plain boxes. Compare with panel C (same people, current build)

@@ -1,0 +1,196 @@
+{
+ "panel": "B",
+ "device": "laptop",
+ "runs": [
+  {
+   "ending": "Home. Lost once on the way at 2:02 ('Just a statue.', then restarted from a checkpoint). Note: 'You woke 88 people. And me. 27 steps. You sneak like a wardrobe on the stairs.' 3 min 06.",
+   "notes": "Aimed every step with care. Understood 'hold' at once and the red houses soon after. Never worked out why a white footprint on empty paving still woke 2 to 4 people. Stifled the sneeze on the first try. In the village the count climbed 65, 68, 71, 74, 77, 80 while no foot was landing."
+  },
+  {
+   "ending": "Home. Lost twice in the village while clicking blind ('Just a statue.', 'Just a lighthouse.'). Note: 'You woke 112 people. And me. 37 steps, two of them silent. One cat is offended. You sneak like a brass band.' 2 min 05.",
+   "notes": "Two aimed steps, then 22 quick clicks on one spot (640,500) without aiming. That crossed the whole old town and tram district with no loss and was ahead of the careful run (30 awake against 40 at the river lawn). The village and the sneeze punished it. Aimed the last steps. Waiting out a cat worked well in run 1."
+  }
+ ],
+ "people": [
+  {
+   "name": "Priya",
+   "age": 29,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 7,
+   "would_share": 9,
+   "overall": 8,
+   "best": "The opening: wet square, giant sock, toe popping out of the hole, then the tilt up to the face. The knit, the depth haze and the wave of lights spreading from a bad step are studio-grade work for a browser.",
+   "worst": "The door shot. The camera passes through his arm and shows a flat grey cut surface filling a corner of the screen, then a giant sock sole covers the house.",
+   "would_quit_at": "never",
+   "says": "I opened it to look at the shaders and stayed for Mum."
+  },
+  {
+   "name": "Marcus",
+   "age": 38,
+   "stop_scrolling": 8,
+   "beauty": 8,
+   "fun": 6,
+   "clear_without_help": 5,
+   "original": 9,
+   "finished": 7,
+   "would_share": 7,
+   "overall": 6,
+   "best": "Failing is funny and cheap: he freezes, 'Just a statue.', and you are back at a checkpoint in about four seconds. Hovering until the cat wanders off is a real decision.",
+   "worst": "The rule is not readable. White steps woke people, a pink one woke nobody, and clicking one spot without aiming carried me across the whole town better than careful play did.",
+   "would_quit_at": "about 1:35, when I had taken ten near-identical steps and still could not say what a good one was",
+   "says": "Gorgeous toy, great jokes, but I beat most of it by not aiming, and that has to be fixed."
+  },
+  {
+   "name": "Elena",
+   "age": 45,
+   "stop_scrolling": 9,
+   "beauty": 8,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 8,
+   "finished": 6,
+   "would_share": 8,
+   "overall": 7,
+   "best": "The reveal of his own cottage at his own scale, lamp and roses beside the tiny village, and the acting: one eye shut, shoulders up, hand on chest after each landing.",
+   "worst": "The finish slips in the last act. Flat-sided low-polygon roses fill the foreground, a pale fog stripe washes across his jumper in most shots, and a dark seam shows where hair meets skin in profile.",
+   "would_quit_at": "never, though the middle minute is one framing repeated",
+   "says": "The boy can act; now light and dress the last two shots as well as the first."
+  },
+  {
+   "name": "Yusuf",
+   "age": 26,
+   "stop_scrolling": 9,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 7,
+   "original": 9,
+   "finished": 8,
+   "would_share": 9,
+   "overall": 8,
+   "best": "It sells itself in one frame: a giant kid in odd socks over a sleeping city, and neighbours muttering in Turkish, Punjabi, Amharic and Korean.",
+   "worst": "I pressed 'Tell someone' and nothing on screen changed. That is the exact moment I wanted to post it.",
+   "would_quit_at": "never",
+   "says": "I got 'o neydi öyle?' under my giant foot and sent it to three group chats."
+  },
+  {
+   "name": "Greta",
+   "age": 52,
+   "stop_scrolling": 8,
+   "beauty": 9,
+   "fun": 7,
+   "clear_without_help": 6,
+   "original": 9,
+   "finished": 8,
+   "would_share": 8,
+   "overall": 8,
+   "best": "A proper ending. Mum in curlers under the lamp, 'You woke 88 people. And me.', then 'Dinner is in the oven. Mum x'. Scolding and love on one scrap of paper.",
+   "worst": "For the first two minutes nothing tells me where he is going or how far it is, so the walk feels longer than it is.",
+   "would_quit_at": "nearly at 1:40, from sameness, until the clock tower and then the village appeared",
+   "says": "A small comedy about coming home late, with a last line I will quote in the paper."
+  }
+ ],
+ "live_view": [
+  {
+   "name": "Priya",
+   "fun_to_watch": 8,
+   "understood": 7,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The real work pinned on the walls is too small to make out."
+  },
+  {
+   "name": "Marcus",
+   "fun_to_watch": 6,
+   "understood": 6,
+   "charm": 8,
+   "overall": 6,
+   "worst": "In these eight frames I see who is awake, and little of what changed in the game because of them."
+  },
+  {
+   "name": "Elena",
+   "fun_to_watch": 8,
+   "understood": 7,
+   "charm": 9,
+   "overall": 8,
+   "worst": "Several rooms are so dark that the sleepers read as smudges."
+  },
+  {
+   "name": "Yusuf",
+   "fun_to_watch": 8,
+   "understood": 6,
+   "charm": 9,
+   "overall": 8,
+   "worst": "The '3x', '12x' and '30x' tags are unexplained; I guessed it was playback speed."
+  },
+  {
+   "name": "Greta",
+   "fun_to_watch": 7,
+   "understood": 5,
+   "charm": 9,
+   "overall": 7,
+   "worst": "'Title, Zs, teaching hand, mumbles in 61 tongues' is workshop shorthand and means nothing to a visitor."
+  }
+ ],
+ "top_fixes": [
+  {
+   "what": "Make noise readable before the foot lands. A white footprint on clean paving woke 2 to 4 people again and again; a pink one over a lamp post woke none. Show loud and soft ground in the outline itself, and let a truly white one wake nobody.",
+   "where": "every step from 0:23 on",
+   "why": "The player cannot learn the one skill the game is about, so care feels pointless.",
+   "severity": 3
+  },
+  {
+   "what": "Stop blind clicking from beating careful aiming. A quick click without moving the pointer drops a well-placed short step. Make the automatic step riskier or make it need aiming after the first few.",
+   "where": "old town and tram district, 22 clicks on one spot in run 2",
+   "why": "The best strategy is to not play. Two thirds of the walk went by without a loss.",
+   "severity": 3
+  },
+  {
+   "what": "Aim at the pointer from the moment of the press. Pressing and holding on a spot gave a default step elsewhere until the pointer moved: pressed at 570,680 and the footprint sat near 525,595; pressed at 740,690 and it sat near 648,615, on a house.",
+   "where": "0:55 and 1:01 (pictures 0054 and 0062)",
+   "why": "People press where they want to step. The first footprint appears in the wrong place and looks like a fault.",
+   "severity": 3
+  },
+  {
+   "what": "Show what is waking people in the village. The count rose by 3 every couple of seconds with no foot landing. A very small grey dog on the lawn may be the cause. Give it a visible bark, a bubble and a ring.",
+   "where": "3:05 to 3:13 in run 1, 5:53 to 5:56 in run 2",
+   "why": "The meter drained from nearly full to nearly empty for no visible reason just before the finale. With sound off it is unfair.",
+   "severity": 3
+  },
+  {
+   "what": "Repair the camera move at the door so it never passes through him, and keep the raised foot from covering the house.",
+   "where": "6:07 to 6:10 in run 2 (pictures 0359 and 0360); the same move at 3:26 in run 1",
+   "why": "It is the payoff shot and it opens with a broken frame.",
+   "severity": 2
+  },
+  {
+   "what": "Hint at the destination early: a lit window on the horizon, a glimpse of the cottage, or a note at the start.",
+   "where": "0:15 to 3:00",
+   "why": "No goal and no sense of distance; the middle feels repetitive although new districts are coming.",
+   "severity": 2
+  },
+  {
+   "what": "Pull the camera down or back on long steps so the whole footprint stays on screen.",
+   "where": "0:56, 1:32, 1:46, 2:58",
+   "why": "The toes, which is where the danger usually is, are cut off by the bottom edge.",
+   "severity": 2
+  },
+  {
+   "what": "Give 'Tell someone' an immediate visible answer, such as 'Copied' or a picture of the note.",
+   "where": "the note, 3:49 (picture 0239)",
+   "why": "Nothing changed on screen for two seconds after the click, at the moment people most want to share.",
+   "severity": 2
+  }
+ ],
+ "bugs": [
+  "Run 2, 367.58 s (picture 0359, third frame): on the step to the door the camera is inside the character. A flat grey-brown cut surface and pale stretched shapes fill the right half, with the jumper huge on the left.",
+  "Run 2, 369.08 s to 369.5 s (pictures 0359 and 0360): the sole of a sock covers about a third of the screen and hides the door; jumper and sock edges break into speckled dots.",
+  "Run 1, 185.7 s to 192.7 s (pictures 0205 to 0212): awake count climbs 65, 68, 71, 74, 77, 80. The first two jumps come while the foot is held in the air, the last two while he stands still with no input. Repeats in run 2 at 353.6 s and 355.6 s (picture 0341). May be a dog, but nothing on screen says so.",
+  "Run 1, 138 s to 140 s (pictures 0140 to 0142): the footprint was pink over a lamp post, and nobody woke. At 149 s to 150 s (pictures 0156 to 0158) it was white on clear paving, and the count went from 56 to 60.",
+  "End note, 229 s to 231 s (picture 0239): clicking 'Tell someone' shows no visible reaction. The arcade may hide a system share window or a clipboard copy, so check this on a real laptop.",
+  "Run 1 note says '27 steps' with no mention of silent ones, although at least five landings added nobody to the count on screen. The run 2 note counts 'two of them silent' when more than that added nobody."
+ ]
+}
