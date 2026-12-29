@@ -14,7 +14,7 @@ Read this, then the last 40 lines of `PROGRESS.md`. Everything is committed; wor
 1. DONE for 8ea08e7: truth bot on a clean copy, 6951 landings, zero quiet lies. Rerun only if `src/core` or `src/map` changes (`NIGHT=n node tools/bots/truth.mjs sim 45`).
 2. Play the candidate for real on phone and laptop shapes, look at the pictures, fix only faults. No new features. Freeze at 08:00.
 3. Publish: `sh tools/publish.sh`, look at every new picture in `docs/studio/best` and `docs/studio/shots`, privacy grep, commit `docs`, push, then `node tools/bots/live-address.mjs desktop 4` and `phone 4`, and `node dev/studio-live.mjs`.
-4. Tell the coordinator 15 minutes before the quiet window (about 40 minutes from 08:00), and wait for the answer: the coordinator pauses another render first, and the sister game reads its frame rate right after ours. Frame rate reading first, with the load written down.
+4. Frame rate reading as soon as the release build is frozen: message the coordinator 10 minutes before (the sister game then pauses its browser), hold `.gpu-lock` in the shared parent, write the machine load beside the numbers. No quiet window to wait for any more.
 5. Trailer: `node tools/film/trailer.mjs --full`, then `node tools/film/stills.mjs --full`. Before it: the word "aim" becomes "slide", the sock shot starts at `film(0)`, doorway cut rechecked against Fig's times.
 6. Live view clip: `node tools/studio-record.mjs --out <file> --secs 28.4 --query "cut=wall"`.
 7. Check both videos frame by frame, then put the five deliverables in `deliverables/`: link, trailer, live view clip, screenshots, fact sheet. Bulky work goes to the `tiptoe` folder on the external drive; nothing else on that drive is ours.
