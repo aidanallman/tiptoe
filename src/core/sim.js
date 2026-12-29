@@ -26,7 +26,7 @@ const SOFT = new Set(['park', 'grass', 'hay', 'mattress', 'field']);
 const POOF = new Set(['hay', 'mattress']);
 const POSES = ['statue', 'lighthouse', 'tree', 'mountain'];
 const NOSKID = new Set(['water', 'hay', 'mattress', 'step']);
-const WEIGHT = { building: 1, bridge: 0.8, boat: 0.7, tram: 1, cat: 1, wire: 0.6 };
+const WEIGHT = { building: 1, bridge: 0.8, boat: 0.7, tram: 1, cat: 1, dog: 1, wire: 0.6 };
 
 export function createSim(map, opts = {}) {
   const W = createWeather(map, opts.seed ?? map.seed ?? 1), T = { ...TUNE, ...W.tune, ...(opts.tune || {}) }, seed = opts.seed ?? map.seed ?? 1;
@@ -94,6 +94,7 @@ export function createSim(map, opts = {}) {
     for (const b of map.bridges) if (Math.abs(b.z - z) < 40 && underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.len / 2, b.yaw, tail)) { out.push({ type: 'bridge', id: b.id }); w += WEIGHT.bridge; }
     for (const b of map.boats) if (Math.abs(b.z - z) < 40 && underSole(x, z, yaw, foot, b.x, b.z, b.w / 2, b.len / 2, b.yaw, tail)) { out.push({ type: 'boat', id: b.id }); w += WEIGHT.boat; }
     for (const c of cats) if (c.mode !== 'bolt' && onSole(x, z, yaw, foot, c.x, c.z) < 1.4) { out.push({ type: 'cat', id: c.id }); w += WEIGHT.cat; }
+    for (const g of dogs) if (onSole(x, z, yaw, foot, g.x, g.z) < 1.4) { out.push({ type: 'dog', id: g.id }); w += WEIGHT.dog; }
     for (const q of map.wires) if (crossesWire(x, z, yaw, q)) { out.push({ type: 'wire', id: q.id }); w += WEIGHT.wire; }
     if (eta >= 0) for (const t of trams) {
       if (Math.abs(t.z - z) > 32) continue; const p = alongPath(railOf[t.i].path, (t.s + t.v * eta) % railOf[t.i].L);
@@ -170,7 +171,7 @@ export function createSim(map, opts = {}) {
   const SURF = { water: 0.6, step: 1.9, sand: 1.25 };
   function loudness(v, surface, hits, slip, wet, steady = state.steady) {
     let n = clamp((v - T.silentV) / T.spanV, 0, 1) * (slip ? 1.2 : 1 - T.steadyCut * steady) * T.hard * (SOFT.has(surface) ? T.soft : SURF[surface] || 1), houses = 0; const force = 0.5 + 0.5 * clamp((v - 8) / 36, 0, 1);
-    for (const h of hits) { if (h.type === 'building') houses++; else n += h.type === 'bridge' ? 9 * force : h.type === 'boat' ? 7 * force : h.type === 'cat' ? 26 : h.type === 'tram' ? 7 : 0; }
+    for (const h of hits) { if (h.type === 'building') houses++; else n += h.type === 'bridge' ? 9 * force : h.type === 'boat' ? 7 * force : h.type === 'cat' || h.type === 'dog' ? 26 : h.type === 'tram' ? 7 : 0; }
     if (houses) n += Math.min(46, 7 + houses * 5) * force;
     if (surface === 'carpark' && v > T.silentV + 7) n += 10;
     if (slip) n = Math.max(n, T.stumble * (SOFT.has(surface) ? 0.5 : 1));
@@ -189,11 +190,11 @@ export function createSim(map, opts = {}) {
   // Treading on something is never free: a cat, a boat, an empty shed. If the noise itself reaches no bed, the nearest sleeper hears about it.
   // The one thing that makes the print orange: what he would touch, else the wire, else the nearest house that hears it. It stays the same thing for as long as it is true.
   function blame(hear) {
-    const D = state.drop, was = state.culprit, near2 = l => { let best = null, d = 1e9; for (const h of l) { const q = placeOf(h) || D, w = Math.hypot(q.x - D.x, q.z - D.z) - (h.type === 'cat' ? 30 : 0); if (w < d) { d = w; best = h; } } return best; };
+    const D = state.drop, was = state.culprit, near2 = l => { let best = null, d = 1e9; for (const h of l) { const q = placeOf(h) || D, w = Math.hypot(q.x - D.x, q.z - D.z) - (h.type === 'cat' || h.type === 'dog' ? 30 : 0); if (w < d) { d = w; best = h; } } return best; };
     const hits = state.hits.filter(h => h.type !== 'wire'), all = hits.length ? hits : state.wire ? [{ type: 'wire', id: state.wire.id }] : hear.map(b => ({ type: 'building', id: b.id }));
-    const same = was && all.find(h => h.type === was.type && h.id === was.id), h = same || near2(all); return h && { type: h.type, id: h.id, touch: hits.length > 0 || h.type === 'wire' };
+    const pet = h => h.type === 'cat' || h.type === 'dog', same = was && (pet(was) || !all.some(pet)) && all.find(h => h.type === was.type && h.id === was.id), h = same || near2(all); return h && { type: h.type, id: h.id, touch: hits.length > 0 || h.type === 'wire' };
   }
-  const placeOf = h => h.type === 'building' ? map.buildings[h.id] : h.type === 'cat' ? cats.find(c => c.id === h.id) : h.type === 'tram' ? state.trams?.find(q => q.id === h.id) : (h.type === 'boat' ? map.boats : map.bridges).find(q => q.id === h.id);
+  const placeOf = h => h.type === 'building' ? map.buildings[h.id] : h.type === 'cat' ? cats.find(c => c.id === h.id) : h.type === 'dog' ? dogs.find(c => c.id === h.id) : h.type === 'tram' ? state.trams?.find(q => q.id === h.id) : (h.type === 'boat' ? map.boats : map.bridges).find(q => q.id === h.id);
   function tellTale(x, z, hits, far, list) { if (list.length || !(far > 0) || !hits.some(h => h.type !== 'wire')) return; let best = null, d = 70; near(x, z, 70, b => { const l = Math.hypot(b.x - x, b.z - z); if (b.people && !wokeSet.has(b.id) && l < d) { d = l; best = b; } }); if (best) list.push(best); }
   // He has been looking for a while and everything is orange: the nearest quiet place gives itself away. A few places are tried every tick, so it costs nothing.
   function seek(dt) {
@@ -247,6 +248,7 @@ export function createSim(map, opts = {}) {
     for (const h of hits) {
       if (h.type === 'building') { const b = map.buildings[h.id]; crushed.push(b); q.houses++; emit('squash', { id: h.id, x: b.x, z: b.z, force }); }
       else if (h.type === 'bridge' || h.type === 'boat') emit('squash', { id: h.id, kind: h.type, x: f.x, z: f.z, force });
+      else if (h.type === 'dog') { const g = dogs.find(k => k.id === h.id); g.alert = 0.5; g.lvl = 2; g.barks = 3; q.dogs++; emit('dog', { id: g.id, level: 2, x: g.x, z: g.z, trodden: true }); }      // one yelp, already in the price
       else if (h.type === 'cat') { const c = cats.find(k => k.id === h.id); c.mode = 'bolt'; c.t = 0; c.dir = Math.sign(c.x - f.x) || 1; q.cats++; emit('cat', { id: c.id, x: c.x, z: c.z, dir: c.dir }); }
       else if (h.type === 'tram') { const t = trams.find(k => k.id === h.id); q.trams++; t.wait = 0.01; emit('tramBell', { id: t.id, x: t.x, z: t.z }); }
     }

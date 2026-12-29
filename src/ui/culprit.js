@@ -12,6 +12,7 @@ export function createCulprit(ctx, root) {
     const m = ctx.map, of = l => l.find(q => q.id === c.id);
     if (c.type === 'building') { const b = m.buildings[c.id]; return box(b.x, b.z, b.w + .6, b.d + .6, 0, b.h * 1.04, b.yaw); }
     if (c.type === 'cat') { const q = of(s.cats); return q && box(q.x, q.z, 5, 5, 0, 5); }
+    if (c.type === 'dog') { const q = of(s.dogs); return q && box(q.x, q.z, 5, 5, 0, 5); }
     if (c.type === 'tram') { const q = of(s.trams); return q && box(q.x, q.z, 5, 14, 0, 5, q.yaw || 0); }
     if (c.type === 'boat') { const q = of(m.boats); return q && box(q.x, q.z, q.w + 1, q.len + 1, 0, 2, q.yaw); }
     if (c.type === 'bridge') { const q = of(m.bridges); return q && box(q.x, q.z, q.w, q.len, 0, 2.5, q.yaw); }
