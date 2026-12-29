@@ -1,6 +1,6 @@
 // Words on screen, like a picture book: one sentence at a time on a strip of paper, and a painted sign on two ropes that says what this is.
 import * as THREE from 'three'; import { write, width, wrap, clean } from './lettering.js'; import { clamp, ease, rnd } from './puppets.js'; import { board } from './signs.js';
-const NAMES = /^(Juno|Bramble|Moss|Tuck|Pip|Wren|Fig|Otto)\b/;
+const NAMES = /^(Juno|Bramble|Moss|Tuck|Pip|Wren|Fig|Otto|Kit)\b/;
 const quad = (c, z) => { const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; const m = new THREE.Mesh(new THREE.PlaneGeometry(c.width, c.height), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { m: { value: t }, a: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D m; uniform float a; void main(){ vec4 c=texture2D(m,u); gl_FragColor=vec4(c.rgb,c.a*a); }' })); m.position.z = z; m.renderOrder = z; return m; };
 const free = m => { m.material.uniforms.m.value.dispose(); m.material.dispose(); m.geometry.dispose(); };
 export class Bubbles {

@@ -19,7 +19,7 @@ const PARENT = base + '.jsonl', SUBS = path.join(base, 'subagents'), DIRECTOR = 
 // ---------- the only shapes that may leave this file
 const KINDS = new Set(['start', 'finish', 'write', 'edit', 'read', 'run', 'test', 'look', 'search', 'think', 'message', 'spawn', 'commit', 'wait', 'ok', 'error']);
 const FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,46}\.(js|mjs|json|jsonl|md|html|css|glsl|png|jpg|webp|svg|mp3|wav|ogg|m4a|mp4|txt|sh|woff2)$/;
-const NAME = /^([a-z]{2,12}|panel-[a-h])$/, CAST = /^[A-Z][A-Za-z'-]{1,11}$/, SHOT = /^[0-9a-f]{12}\.jpg$/;
+const NAME = /^([a-z]{2,12}|panel-[a-h][2-9]?)$/, CAST = /^[A-Z][A-Za-z'-]{1,11}$/, SHOT = /^[0-9a-f]{12}\.jpg$/;
 const ROLES = [['gameplay', /gameplay|feel/i], ['city', /city|light|mist|world/i], ['giant', /giant/i], ['sound', /music|sound|audio/i], ['studio', /live view|studio/i],
   ['cinema', /cinema|film|video|trailer|clip|edit/i], ['interface', /interface|\bui\b|hud|title/i], ['tester', /test|robot|qa|play|review|check/i], ['judge', /judge|critic|jury/i]];
 // second net: anything that smells of this machine or its owner is dropped, even if it has the right shape
@@ -86,8 +86,8 @@ function shot(f, t, who) { // a small copy of a picture an agent is looking at, 
 }
 const roleOf = d => /^Judges?\s/.test(d) ? 'judge' : (ROLES.find(r => r[1].test(d.split(':').slice(1).join(':'))) || [])[0];
 // the five made-up people a judge panel plays come from the public cast list in this repo, first names only
-const castOf = who => { const m = /^panel-([a-h])$/.exec(who); if (!m) return; try { return JSON.parse(fs.readFileSync(path.join(REPO, 'tools/judge/panels/people.json'), 'utf8'))[m[1].toUpperCase()].people.map(p => p.split(',')[0].trim()); } catch {} };
-const nameOf = d => { const pn = /^Judges? panel ([A-H])\b/i.exec(String(d || '')); if (pn) return 'panel-' + pn[1].toLowerCase(); const m = /^(?:Judge\s+)?([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
+const castOf = who => { const m = /^panel-([a-h])[2-9]?$/.exec(who); if (!m) return; try { return JSON.parse(fs.readFileSync(path.join(REPO, 'tools/judge/panels/people.json'), 'utf8'))[m[1].toUpperCase()].people.map(p => p.split(',')[0].trim()); } catch {} };
+const nameOf = d => { const pn = /^Judges? panel ([A-H])([2-9]?)\b/i.exec(String(d || '')); if (pn) return 'panel-' + pn[1].toLowerCase() + pn[2]; const m = /^(?:Judge\s+)?([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
 
 class Tail { // one transcript
   constructor(file, who, role) { this.file = file; this.who = who; this.role = role; this.pos = 0; this.rest = ''; this.open = new Map(); this.n = 0; this.begun = false; this.done = false; this.msgs = new Set(); }
