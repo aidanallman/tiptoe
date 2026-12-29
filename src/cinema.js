@@ -80,6 +80,12 @@ export function createCinema(ctx, hud) {
     else if (h < H.back) { const u = (h - H.oops) / (H.back - H.oops); put([-14 + drift, 74, 158 - 10 * u], [0, lerp(66, 62, k), 0], lerp(47, 62, k), DOOR); }
     else { const u = ss(H.back, H.back + 2.5, h); put([lerp(lerp(2, 30, u), 0, k) + drift, 88, lerp(142, 176, k)], [lerp(lerp(4, 37, u), 2, k), lerp(84, lerp(76, 58, u), k), 0], lerp(40, 58, k), AT); }
   }
+  // Caught: the ring races away first, then the camera whips down to admire the landmark.
+  const spot = new THREE.Vector3();
+  function shootCaught(dt, s, o) {
+    const k = tallness(), on = s.phase === 'caught', w = on ? ss(.98, 1.2, s.phaseT) : 1, u = on ? clamp((s.phaseT - 1.2) / 1.3) : 1; if (w <= 0) return; if (on) spot.set((s.feet[0].x + s.feet[1].x) / 2, 0, (s.feet[0].z + s.feet[1].z) / 2);
+    A.pos.set(lerp(-34, -14, k) + u * 3, lerp(26, 34, k), lerp(128, 152, k) - u * 8).add(spot); A.look.set(lerp(-6, 0, k), lerp(70, 62, k), 0).add(spot); o.pos.lerp(A.pos, w); o.look.lerp(A.look, w); o.fov = lerp(o.fov, lerp(56, 62, k), w);
+  }
   function startHome() { mode = 'home'; rig.setOverride(shootHome, .3); layered = false; }
   let room = null, layered = false, keep = null;
   function layers(on) { if (on === layered) return; layered = on; ctx.camera.layers.set(on ? LAYER : 0); const g = G().views?.giant?.group; g?.traverse(m => on ? m.layers.enable(LAYER) : m.layers.disable(LAYER)); if (room) room.group.visible = on;
@@ -113,6 +119,8 @@ export function createCinema(ctx, hud) {
     update(dt, s, events) {
       install(); const post = G().post;
       if (mode === 'home' && s.phase !== 'home') endHome();
+      if (s.phase === 'caught' && mode !== 'caught' && !still.matches) { mode = 'caught'; rig.setOverride(shootCaught, 0); }
+      if (mode === 'caught' && s.phase !== 'caught') { mode = null; rig.clearOverride(.7); }
       if (mode === 'opening' && s.phase !== 'title') { mode = null; seen = true; hud.showTitle(false); dress(false); hud.veil(0, .2); post?.focusOn?.(null); rig.snap(); rig.clearOverride(1.5); const g = G().views?.giant; if (g?.group) { g.group.visible = true; g.group.position.y = 0; } try { G().views?.audio?.setCinema?.(null); } catch {} }
       if (s.phase === 'home') { if (mode !== 'home') startHome(); home(dt, s); return; }
       if (s.phase === 'title' && mode !== 'opening') begin(seen || still.matches ? T.end : 0);

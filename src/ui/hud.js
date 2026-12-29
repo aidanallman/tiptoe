@@ -45,7 +45,7 @@ export function createHud(ctx) {
   addEventListener('pointerdown', onPtr, true); addEventListener('keydown', onK, true);
 
   // ---- the night so far
-  let cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
+  let frames = 0, lifted = false, cinema = null, tally, phase = '', titleOn = false, titleT = 0, countT = 0, noteT = -1, film = false, capN = 0;
   const fresh = () => ({ cats: 0, sneezed: false, seconds: 0, caughts: 0, pose: null }); tally = fresh();
   const learned = { hold: false, drag: false, drop: false, catch: false }; let idle = 0, aim0 = null, fallT = 0, wasFalling = false, tries = 0;
   const note = createNote(root, { onAgain: () => again() });
@@ -77,6 +77,7 @@ export function createHud(ctx) {
         phase = s.phase; root.classList.toggle('film', s.phase !== 'play');
       }
       if (titleOn) titleT += dt;
+      if (!lifted && ++frames > 2) { lifted = true; document.documentElement.classList.add('awake'); setTimeout(() => document.getElementById('hush')?.remove(), 1600); }
       if (phase === 'title' && !cinema && !titleOn && s.phaseT > 0.8) showTitle(true);
       if (phase === 'title') { if (titleOn && titleT > 3) hand.show('press'); else hand.hide(); }
       if (phase === 'play') { tally.seconds += dt; teach(dt, s); }
@@ -84,7 +85,7 @@ export function createHud(ctx) {
         if (e.type === 'wake' && phase === 'play') { bubbles.wake(e); if (e.people > 0) { count.textContent = `${s.woken.toLocaleString('en')} awake`; count.classList.add('on'); countT = 2.4; if (sayT <= 0) { say(count.textContent); sayT = 4; } } }
         else if (e.type === 'cat') tally.cats++; else if (e.type === 'sneeze') tally.sneezed = true;
         else if (e.type === 'land' && phase === 'play') { if (!learned.catch && learned.drop && fallT > 0) tries++; }
-        else if (e.type === 'caught') { tally.caughts++; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
+        else if (e.type === 'caught') { idle = -1.2; tally.caughts++; tally.pose = e.pose; const l = CAUGHT[e.pose] || CAUGHT.statue, line = l[capN++ >> 2 & 3] || l[0]; cap.firstChild.textContent = line; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); say(line); count.classList.remove('on'); }
         else if (e.type === 'mum') noteT = 3.4;
       }
       if (noteT > 0 && (noteT -= dt) <= 0) { veil.style.transition = 'opacity .8s'; veil.style.opacity = 0.25; note.show({ woken: s.woken, steps: s.steps, silent: s.silent, keys: kind === 'keys', ...tally }); }

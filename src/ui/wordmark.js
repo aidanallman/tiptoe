@@ -24,7 +24,7 @@ export const LETTERS = [
 ];
 export const VIEW = [-18, -284, 943, 316];
 
-function sock() {
+export function sock() {
   const leg = stroke(LEG, { ...S, corner: END }), cuts = bands(LEG, stripes(), { ...S, bow: 4 }).join('');
   const toe = `<g class="tt-toe"><path d="M92 -38C106 -44 127 -36 130 -19C133 -3 119 9 104 7C92 5 84 -4 84 -17C84 -27 86 -35 92 -38Z" fill="${SKIN}"/><path d="M112 -37C123 -35 130 -25 128 -17C121 -14 111 -22 112 -37Z" fill="#fcd9c8"/></g>`;
   const hole = `<path d="M93 -40C82 -32 80 -8 92 5" fill="none" stroke="#7d1f1d" stroke-width="5" stroke-linecap="round"/><path d="M88 -36l-3 -10M82 -20l-9 -3M86 0l-8 6" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
