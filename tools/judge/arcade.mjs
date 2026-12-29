@@ -1,12 +1,25 @@
 // The arcade: one headless Chrome on 127.0.0.1:5227 where judges play the real page with real input, in stepped time.
 // Use it through tools/judge/play.mjs. Judges only ever get pictures. Everything else goes to .tmp/judge/<session>.jsonl.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import os from 'node:os'; import net from 'node:net'; import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { lock, unlock } from '../browser-lock.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), OUT = path.join(ROOT, '.tmp', 'judge');
-const PORT = +(process.env.ARCADE_PORT || 5227), GAME = process.env.TIPTOE_URL || 'http://127.0.0.1:5220/';
+const PORT = +(process.env.ARCADE_PORT || 5227);
+// Judges play a frozen copy (tools/judge/freeze.mjs), so edits to the repo cannot change a night half way through.
+// .tmp/judge/routes.json, {"<session>": "<base url>"}, sends one session elsewhere. It is read at open and never mentioned in a reply.
+const FROZEN = 'http://127.0.0.1:5229/', HOUSED = { 5229: 'round1', 5228: 'early' };
+function baseFor(session) { let r = {}; try { r = JSON.parse(fs.readFileSync(path.join(OUT, 'routes.json'), 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw new Error('the arcade\'s session list is unreadable'); } return r[session] || process.env.TIPTOE_URL || FROZEN; }
+const listening = port => new Promise(ok => { const c = net.connect(port, '127.0.0.1', () => { c.destroy(); ok(true); }); c.on('error', () => ok(false)); });
+// The little file servers for the frozen copies are started here if nobody has (after a restart, say).
+async function house(base) {
+  const port = +new URL(base).port, dir = HOUSED[port] && path.join(os.homedir(), '.tiptoe-build', HOUSED[port]);
+  if (!dir || !fs.existsSync(path.join(dir, 'index.html')) || await listening(port)) return;
+  spawn(process.execPath, [path.join(ROOT, 'tools', 'serve.mjs')], { detached: true, stdio: 'ignore', env: { ...process.env, PORT: String(port), ROOT: dir } }).unref();
+  for (let i = 0; i < 50 && !await listening(port); i++) await new Promise(r => setTimeout(r, 100));
+}
 const MAX = 4, IDLE_MS = 15 * 60e3;
 const DEVICES = {
   phone: { w: 390, h: 844, touch: true, dpr: 2, cols: 6, tile: 262, at: [0.5, 0.74] },
@@ -35,20 +48,26 @@ async function ensureBrowser() {
 }
 
 async function openPage(name, device, { blocked = false, realtime = false } = {}) {
+  const base = baseFor(name); await house(base);
   const D = DEVICES[device], context = await browser.newContext({ viewport: { width: D.w, height: D.h }, deviceScaleFactor: D.dpr, isMobile: D.touch, hasTouch: D.touch });
-  const page = await context.newPage(), s = { name, device, D, context, page, realtime, clock: 0, down: false, keys: new Set(), x: D.w * D.at[0], y: D.h * D.at[1], seen: false, n: 0, used: Date.now(), errors: [] };
+  const page = await context.newPage(), s = { name, device, D, context, page, base, realtime, clock: 0, down: false, keys: new Set(), x: D.w * D.at[0], y: D.h * D.at[1], seen: false, n: 0, used: Date.now(), errors: [] };
   page.on('pageerror', e => s.errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') s.errors.push(m.text().slice(0, 300)); });
   await page.addInitScript(pageProbe, blocked);
-  await page.goto(GAME + (realtime ? '' : '?harness=1'));
+  await page.goto(base + (realtime ? '' : '?harness=1'), { timeout: 90000 });
   await page.waitForFunction(() => window.__tiptoe?.ready, null, { timeout: 90000 });
   await page.evaluate(hookEvents);
+  if (realtime) await page.bringToFront();
   s.cdp = D.touch ? await context.newCDPSession(page) : null;
   return s;
 }
 
 // Let `frames` sixtieths of game time pass in 1/30 s slices. CSS fades are driven by the same clock, so they match the night.
 async function run(s, frames, render) {
-  if (s.realtime) { await s.page.waitForTimeout(frames * 1000 / 60); s.clock += frames / 60; return; }
+  if (s.realtime) {          // the page runs itself; wait until its own clock has moved this far, however slowly a busy machine draws it
+    if (frames) await s.page.waitForFunction(t => window.__tiptoe.state.t >= t, await s.page.evaluate(() => window.__tiptoe.state.t) + frames / 60 - 1e-6, { timeout: 120000 })
+      .catch(() => { throw new Error('the real clock is not running'); });
+    s.clock += frames / 60; return;
+  }
   await s.page.evaluate(([frames, render]) => {
     const css = ms => { for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); if (a.playState !== 'paused') continue; const end = a.effect?.getComputedTiming().endTime, next = (a.currentTime || 0) + ms; if (Number.isFinite(end) && next >= end) a.finish(); else a.currentTime = next; } };
     let left = frames;
@@ -125,7 +144,7 @@ async function dragTo(s, x, y, seconds, film, want) {
 const isUp = s => s.page.evaluate(() => { const x = window.__tiptoe.state; return x.up && x.phase === 'play'; });
 
 // ---- private: what only the bots and the log may read
-const snapshot = s => s.page.evaluate(() => { const x = window.__tiptoe.state, J = window.__judge, r = v => +v.toFixed(2); return {
+const snapshot = s => s.page.evaluate(() => { const x = window.__tiptoe.state, J = window.__judge, r = v => +(+v || 0).toFixed(2); return {
   t: r(x.t), phase: x.phase, phaseT: r(x.phaseT), district: x.district, feet: x.feet.map(f => ({ x: r(f.x), y: r(f.y), z: r(f.z), planted: f.planted })),
   active: x.active, up: x.up, held: x.held, falling: x.falling, airT: r(x.airT), sneeze: r(x.sneeze), steps: x.steps, noise: r(x.noise), woken: x.woken, caught: x.caughts, silent: x.silent,
   drop: { x: r(x.drop.x), z: r(x.drop.z) }, hits: x.hits.map(h => h.type), paused: !!document.querySelector('.tpanel'), trusted: J.counts }; });
@@ -146,6 +165,7 @@ const log = (name, row) => fs.appendFileSync(path.join(OUT, name + '.jsonl'), JS
 async function closeSession(name) { const s = sessions.get(name); if (!s) return false; sessions.delete(name); await s.context.close().catch(() => {}); if (!sessions.size) { await browser.close().catch(() => {}); browser = null; sheetPage = null; } return true; }
 
 // ---- commands
+const alias = d => (d === 'laptop' ? 'desktop' : d);
 const num = (v, d) => (v === undefined || v === '' ? d : Number.isFinite(+v) ? +v : (() => { throw new Error('not a number: ' + v); })());
 const span = v => Math.min(60, Math.max(0, v));
 
@@ -155,18 +175,18 @@ async function command({ session, cmd, args = [], opts = {} }) {
 
   if (cmd === 'close') { const had = await closeSession(session); log(session, { at: new Date().toISOString(), cmd }); return { line: had ? `closed ${session}` : `${session} was not open` }; }
   if (cmd === 'film') {
-    const seconds = Math.min(60, Math.max(1, num(args[0], 20))), device = args[1] || 'phone'; if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
+    const seconds = Math.min(60, Math.max(1, num(args[0], 20))), device = alias(args[1] || 'phone'); if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
     await ensureBrowser(); const s = await openPage(session, device);
     try {
       const frames = []; await pass(s, seconds, frames, Math.round(seconds * 2));
       const D = DEVICES[device], cols = device === 'desktop' ? 4 : device === 'phone' ? 8 : 3;
       const file = await compose(s, frames, { cols, tile: Math.min(D.w, Math.floor((1600 - (cols - 1) * 4) / cols)), labels: true });
-      log(session, { at: new Date().toISOString(), cmd, seconds, device, errors: s.errors });
+      log(session, { at: new Date().toISOString(), cmd, base: s.base, seconds, device, errors: s.errors });
       return { line: `filmed the first ${seconds} s on ${device}, 2 pictures a second: ${file}`, sheet: file };
     } finally { await s.context.close().catch(() => {}); if (!sessions.size) { await browser.close().catch(() => {}); browser = null; sheetPage = null; } }
   }
   if (cmd === 'open') {
-    const device = args[0] || 'phone'; if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
+    const device = alias(args[0] || 'phone'); if (!DEVICES[device]) throw new Error('device is phone, desktop or landscape-phone');
     if (opts.fresh) await closeSession(session);
     let s = sessions.get(session);
     if (s) { const f = await snap(s), file = await still(s, f); return { line: `${session} is already open on ${s.device} (--fresh starts over). Picture ${s.D.w}x${s.D.h}: ${file}`, picture: file }; }
@@ -176,7 +196,7 @@ async function command({ session, cmd, args = [], opts = {} }) {
     sessions.set(session, s);
     await pass(s, 1.8, null); let file = null;
     if (!quiet) { await run(s, 1, true); file = await still(s, await snap(s)); }
-    log(session, { at: new Date().toISOString(), cmd, device, blocked: !!opts.blocked, realtime: s.realtime, after: await snapshot(s) });
+    log(session, { at: new Date().toISOString(), cmd, base: s.base, device, blocked: !!opts.blocked, realtime: s.realtime, after: await snapshot(s) });
     return { line: `opened ${session} on ${device}, ${s.D.w}x${s.D.h} ${s.D.touch ? 'touch' : 'mouse'}. Picture: ${file}`, picture: file };
   }
 
@@ -241,7 +261,7 @@ const server = http.createServer((req, res) => {
       const q = JSON.parse(body);
       if (req.url === '/private') { if (q.token !== TOKEN) return reply(403, { error: 'private' }); return reply(200, await serial(() => probe(q))); }
       reply(200, await serial(() => command(q)));
-    } catch (e) { reply(500, { error: String(e.message || e).split('\n')[0] }); }
+    } catch (e) { console.error(e); reply(500, { error: String(e.message || e).split('\n')[0].replace(/(https?:\/\/|127\.0\.0\.1|localhost)\S*/g, 'the game') }); }
   });
 });
 server.on('error', e => { console.error(e.message); process.exit(1); });
