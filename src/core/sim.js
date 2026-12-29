@@ -152,12 +152,12 @@ export function createSim(map, opts = {}) {
     ideal.x = lerp(ideal.x, side * 12, 0.5); let bestD = 1e9, bx = ideal.x, bz = ideal.z;
     for (const p of map.pads) { if (p.z < st.z + 10 || p.z > st.z + 62) continue; clampReach(st, f, p.x, p.z, c); const off = Math.hypot(c.x - p.x, c.z - p.z); if (off > 3) continue; const d = Math.hypot(c.x - ideal.x, c.z - ideal.z) + off * 2 + (p.main ? 0 : 10); if (d < bestD) { bestD = d; bx = c.x; bz = c.z; } }
     const pull = state.district === 0 && state.steps < 3 ? 99 : T.assist[district().id] + H.pull, dx = bx - ideal.x, dz = bz - ideal.z, l = Math.hypot(dx, dz), k = l > pull ? pull / l : 1;
-    const o = clampReach(st, f, ideal.x + dx * k, ideal.z + dz * k, { x: 0, z: 0 }); if (door && o.z > door.z - 14) { o.z = Math.min(o.z, door.z); o.x = clamp(o.x, door.x - 21, door.x + 21); } return o;
+    const o = clampReach(st, f, ideal.x + dx * k, ideal.z + dz * k, { x: 0, z: 0 }); if (door && o.z > door.z - 14) { o.z = Math.min(o.z, door.z - 11); o.x = clamp(o.x, door.x - 13, door.x + 13); } return o;      // room to steer on every side, also on the very last step
   }
 
   // Where the print waits when a foot goes up. The first three steps it is a perfect place. After that it lies beside one, close to a house that would hear, and a small slide puts it right.
   function restingSpot() {
-    const d = defaultSpot(), f = state.active, st = state.feet[1 - f], light = district().id; if (state.steps < 3 || (door && st.z > door.z - 70) || (state.steps * 7 + map.route.length) % 11 === 0) return d;
+    const d = defaultSpot(), f = state.active, st = state.feet[1 - f], light = district().id; if (state.steps < 3 || (door && st.z > door.z - 78) || (state.steps * 7 + map.route.length) % 11 === 0) return d;
     const far = (p, steady) => carries(loudness(45.5, surfaceAt(p.x, p.z), [], false, 0, steady), 0), ears = (p, yaw, r) => sleepers(p.x, p.z, yaw, r, LEN, RAD, []).length; let best = null, bv = 1e9;
     for (const r of [6, 8, 10.5, 13, 16, 20, 25]) { if (r > 13 && bv < 9) break; for (let k = 0; k < 12; k++) {
       const a = k * TAU / 12 + state.steps, p = reachTo(d.x + Math.cos(a) * r, d.z + Math.sin(a) * r, { x: 0, z: 0 }), off = Math.hypot(p.x - d.x, p.z - d.z); if (off < 5) continue;
@@ -271,7 +271,7 @@ export function createSim(map, opts = {}) {
     let d = state.district; while (d < map.districts.length - 1 && f.z >= map.districts[d + 1].z0 + 5) d++;
     if (d !== state.district && state.noise < 100) { state.district = d; base = state.woken; clockT = 0; catches = 0; setHelp(); state.noise *= 0.5; emit('checkpoint', { district: d, x: f.x, z: f.z }); }
     if (state.noise >= 100) return caught();
-    if (surface === 'step' || (door && f.z > door.z - 12)) return arrive();
+    if (surface === 'step' || (door && f.z > door.z - 27)) return arrive();      // any closer and there would be no room left for another step
     if (sneezeMode === 'none' && f.z >= map.sneezeZ && district().id === 'hills') { sneezeMode = 'soon'; sneezeT = 0; }
     idlePreview();
   }

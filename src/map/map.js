@@ -164,6 +164,8 @@ export function buildMap(seed = 7, { night = 1, plan = planFor(night), sweep = n
     // stand in the way takes seconds, so dev/gardens.mjs does it ahead of time and writes the answer down. A town the list was not made for keeps the walk only.
     { const list = sweep ? sweep({ map, beds, gone, FIXED, districtAt, length }) : saved || ''; let id = 0; if (sweep) return list;
       for (const step of list.split(' ')) { if (!step) continue; id += parseInt(step, 36); const b = map.buildings[id]; if (FIXED.has(b.kind)) b.people = 0; else if (!gone.has(id)) { gone.add(id); map.gardens.push([b.x, b.z]); } } }
+    // 5d. The garden in front of the cottage. From the gate to the door nobody lives within earshot, so the last steps are a held breath and never a trap.
+    { const D = map.pads.find(p => p.type === 'step'); for (const b of map.buildings) if (b.z > D.z - 104 && Math.abs(b.x) < 84 && !gone.has(b.id)) { gone.add(b.id); map.gardens.push([b.x, b.z]); } for (const k of ['cats', 'dogs']) map[k] = map[k].filter(c => c.z < D.z - 66); }
     if (gone.size) { const clock = map.clock && map.buildings[map.clock.building]; map.buildings = map.buildings.filter(b => !gone.has(b.id)); map.buildings.forEach((b, i) => { b.id = i; }); if (clock) map.clock.building = clock.id; }
     local(7); for (const [x, z] of map.gardens) { if (R() < 0.45 || map.pads.some(p => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && inPoly(p.poly, x, z))) continue; const q = R.range(1, 1.6); map.trees.push({ x: +x.toFixed(2), z: +z.toFixed(2), r: +q.toFixed(2), h: +(q * R.range(1.7, 2.3)).toFixed(2) }); }
   }
