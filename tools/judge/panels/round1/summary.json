@@ -1,0 +1,43 @@
+{
+ "round": "round1",
+ "judges": 15,
+ "panels": 3,
+ "game": {
+  "stop_scrolling": 8,
+  "beauty": 8.67,
+  "fun": 6.33,
+  "clear_without_help": 6.07,
+  "original": 8.6,
+  "finished": 7.27,
+  "would_share": 7.73,
+  "overall": 7.07
+ },
+ "median_overall": 7,
+ "lowest": [
+  "Rosa 71 (phone) 5: The drawn hand comes back on top of the place where the foot is landing, and while she thinks about where to put it he falls over.",
+  "Chidi 41 (phone) 6: The footprint was white, he stepped exactly there, and it still said more people awake. Nobody told him what he did wrong.",
+  "Ji-woo 16 (phone) 6: The second run is the same town from the same spot, and a perfect step gets no reward at all.",
+  "Marcus 38 (laptop) 6: The rule is not readable. White steps woke people, a pink one woke nobody, and clicking one spot without aiming carried me across the whole town better than careful play did.",
+  "Kwame 19 (phone) 6: The meter feels like it cheats: 7 people cost him two Zs, then in the next run 17 people cost him almost nothing. A clean step gets no reward, so there is nothing to get good at.",
+  "Elena 45 (laptop) 7: The finish slips in the last act. Flat-sided low-polygon roses fill the foreground, a pale fog stripe washes across his jumper in most shots, and a dark seam shows where hair meets skin in profile."
+ ],
+ "phone": 6.9,
+ "laptop": 7.4,
+ "would_quit": [
+  "Chidi: 1:30, after the first time he is caught, unless Amara is beside him",
+  "Rosa: 1:55, she aimed slowly and carefully and lost everything for it",
+  "Ji-woo: 4:10, in the second run, on seeing the same plaza and park again",
+  "Marcus: about 1:35, when I had taken ten near-identical steps and still could not say what a good one was",
+  "Greta: nearly at 1:40, from sameness, until the clock tower and then the village appeared",
+  "Beatriz: 3:20, second loss in the same village with no idea what was waking people",
+  "Kwame: 2:36, lost on a short step with a clean white footprint",
+  "Ingrid: about 2:10, on the tram street, not knowing there was an ending worth waiting for"
+ ],
+ "live_view": {
+  "judges": 15,
+  "fun_to_watch": 6.87,
+  "understood": 5.67,
+  "charm": 8.4,
+  "overall": 7
+ }
+}

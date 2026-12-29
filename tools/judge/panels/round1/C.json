@@ -1,0 +1,58 @@
+{
+ "panel": "C",
+ "device": "phone",
+ "runs": [
+  {"ending": "Got home. Mum's note: woke 155 people, 45 steps, hid in plain sight five times, home in 4 min 18, 'You sneak like a brass band.'", "notes": "Started as Leo: tapped through the intro, tapped again, stepped in the river, stomped houses for fun. Lost five times on the way (Just a statue, Just a lighthouse, Just a tree, Just a mountain, Been here for years), each time put back at a checkpoint. River, tram street, suburbs, fields, then the camera turns side-on, a giant gate, his own front door, Mum in curlers. The last two minutes are much better than the first two."},
+  {"ending": "Not finished: stopped at the river with 47 awake after about 40 s of play", "notes": "Played as the demanding one. Same town, same start. Long reach for the grass woke 1. Landed beside a cat with the heel near a house: 15 woke. Crossed legs to stamp on three houses by the church: 17 more. The meter hardly moved, though much smaller mistakes later in run one had emptied it. Pause menu is clean and works."}
+ ],
+ "people": [
+  {"name": "Leo", "age": 7, "stop_scrolling": 9, "beauty": 9, "fun": 8, "clear_without_help": 6, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+   "best": "The big toe popping out of the sock, and freezing like a statue when everyone wakes up.",
+   "worst": "He cannot read 'hold' or Mum's letter, so the final joke is a page of handwriting to him. He also cannot tell why he lost when the footprint was white.",
+   "would_quit_at": "never on the first go; might wander off around 3:20, in the village where he keeps losing at the same place",
+   "says": "O dedão dele saiu da meia! Again, I want to step on the houses again!"},
+  {"name": "Beatriz", "age": 36, "stop_scrolling": 8, "beauty": 9, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 7, "would_share": 7, "overall": 7,
+   "best": "The knit, the corduroy, the logo with a sock for a T, and the turn to the giant front door with the lantern and flowers.",
+   "worst": "In portrait the boy fills the top two thirds and the part you actually play is a strip at the bottom, then a cartoon hand and speech bubbles are laid over that strip.",
+   "would_quit_at": "3:20, second loss in the same village with no idea what was waking people",
+   "says": "It is gorgeous, but somebody has to take that pointing hand off my landing spot, I learned it three minutes ago."},
+  {"name": "Kwame", "age": 19, "stop_scrolling": 7, "beauty": 8, "fun": 5, "clear_without_help": 5, "original": 8, "finished": 6, "would_share": 6, "overall": 6,
+   "best": "The freeze poses. 'Been here for years' got a real laugh.",
+   "worst": "The meter feels like it cheats: 7 people cost him two Zs, then in the next run 17 people cost him almost nothing. A clean step gets no reward, so there is nothing to get good at.",
+   "would_quit_at": "2:36, lost on a short step with a clean white footprint",
+   "says": "White means safe, bro, so why did the whole city just wake up?"},
+  {"name": "Ingrid", "age": 64, "stop_scrolling": 6, "beauty": 8, "fun": 6, "clear_without_help": 6, "original": 9, "finished": 8, "would_share": 7, "overall": 7,
+   "best": "Mum's note. 'You woke 155 people. And me.' and then dinner is in the oven anyway.",
+   "worst": "The middle is the same step many times over, with nothing telling her how far home is or that there is a home to reach.",
+   "would_quit_at": "about 2:10, on the tram street, not knowing there was an ending worth waiting for",
+   "says": "I have moved sheep at night with less fuss, but the mother is exactly right."},
+  {"name": "Hana", "age": 23, "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 7, "would_share": 9, "overall": 8,
+   "best": "The sleepy people mumbling in every language. One asked '地震？' and she would post that at once.",
+   "worst": "The statue poses are the thing to share and they are gone in about two seconds, and the last card gives a letter with no picture of him on it.",
+   "would_quit_at": "never",
+   "says": "He pretended to be a lighthouse and I missed the screenshot, let me hold him there!"}
+ ],
+ "live_view": [
+  {"name": "Leo", "fun_to_watch": 8, "understood": 5, "charm": 9, "overall": 8, "worst": "He wants to touch the animals, and the words mean nothing to him."},
+  {"name": "Beatriz", "fun_to_watch": 7, "understood": 7, "charm": 9, "overall": 8, "worst": "The giant on the roof has no head in the first two frames, and the job labels are tiny at phone width."},
+  {"name": "Kwame", "fun_to_watch": 5, "understood": 5, "charm": 7, "overall": 5, "worst": "Most rooms are dark with somebody asleep, and 30x, 12x and 3x are never explained."},
+  {"name": "Ingrid", "fun_to_watch": 6, "understood": 5, "charm": 8, "overall": 6, "worst": "'Title, Zs, teaching hand, mumbles in 61 tongues, the opening, the freeze' is a shopping list and nobody has told her what for."},
+  {"name": "Hana", "fun_to_watch": 9, "understood": 7, "charm": 10, "overall": 9, "worst": "The pictures on the walls, which are the real work, are too small to see."}
+ ],
+ "top_fixes": [
+  {"what": "Make the outline and the meter tell the truth. White should mean at most a tiny cost, and the same number of people woken should cost a similar amount of meter. Show the cost on the Zs as it happens.", "where": "1:32, 2:05, 2:35", "why": "Losing felt random. 2:05: a white footprint in the car park took the meter from three white Zs to one amber. 1:32: from nearly full to the whole city awake in one step. Run two: 17 people woke and it cost under one Z.", "severity": 3},
+  {"what": "Retire the teaching hand once the player has done a few steps. It still appears after nearly every release at 4:36 and in run two, on top of the landing spot.", "where": "every step, whole game", "why": "It hides the one thing you want to watch, the foot coming down, and says you have not learned yet.", "severity": 3},
+  {"what": "Show what is making noise when people wake without a step: ring, flash or line from the tram, dog or alarm to the woken house, large enough for a phone.", "where": "2:22 on the tram line; 3:16 to 3:20 and 3:42 to 3:48 in the village", "why": "The count climbs by about 3 every couple of seconds with no visible cause, during the nose-pinching moment. It lost the panel two attempts.", "severity": 3},
+  {"what": "Reward a silent landing. Use a relieved or proud face, a small sparkle or a word, in place of the wince.", "where": "2:50, 2:55, 2:59, 4:05", "why": "A step that wakes nobody looks almost the same as one that wakes two. There is no moment of 'yes!' and no skill to chase.", "severity": 2},
+  {"what": "Give the ground more of the portrait screen: pull the camera up or back while a foot is lifted, and keep speech bubbles off the lifted foot and the outline.", "where": "whole walk, worst at 3:20 and 4:08", "why": "Face and jumper take about two thirds. The next safe spot is often off the bottom edge, so you step blind into a village with no gap.", "severity": 2},
+  {"what": "Hold the freeze pose longer, about 4 s or until a tap, and let people save that picture. Put the best pose on Mum's card.", "where": "1:01, 1:33, 2:37, 3:26, 3:51", "why": "It is the funniest and most shareable thing in the game and the caption is up for about two seconds.", "severity": 2},
+  {"what": "Hint at home early: a lit window on the skyline, or some sign of distance.", "where": "from the first step", "why": "The gate, the door and Mum are the best part and nothing in the first four minutes says they exist.", "severity": 2},
+  {"what": "Shorten the empty street at the start, or let the foot arrive by about 2 s.", "where": "0:00 to 0:04", "why": "Roughly four seconds of an empty square before anything happens is long for someone scrolling.", "severity": 1}
+ ],
+ "bugs": [
+  "Foot stands inside a row of houses by the river, with roofs cutting through the toes, after a white outline drawn over those same roofs; only 1 person woke. Run two, 337.6 s to 341.8 s, pictures 0419.jpg and 0420.jpg. The same pose is what you are put back to after losing near the river, 0084.jpg and 0126.jpg.",
+  "The awake count rises by 2 or 3 every couple of seconds with no step and no visible cause: 95, 98, 101, 104 between 195 s and 200 s (0259.jpg, 0261.jpg); 113, 116, 119 between 221 s and 224 s (0297.jpg, 0301.jpg). May be intended, but nothing on screen explains it.",
+  "Meter and count disagree: 69 to 76 awake dropped three white Zs to one amber at 125.4 s (0165.jpg), while 16 to 33 awake at 325 s cost under one Z (0407.jpg).",
+  "Tapping 'Tell someone' on the last card showed no response of any kind for 3 s, 301 s to 304 s, 0385.jpg. The arcade may be hiding a phone share sheet, so check on a real phone."
+ ]
+}
