@@ -4,9 +4,10 @@ import { Body, POSES, poseName } from './giant-body.js';
 import { createMouth, FACE } from './giant-face.js';
 import { createExtras } from './giant-extras.js';
 import * as MAT from './giant-materials.js';
+import { get } from '../fetch.js';
 
 async function loadParts(THREE, lod) {
-  const r = await fetch(new URL(`../../assets/giant/giant-${lod}.bin`, import.meta.url)); if (!r.ok) throw new Error('giant asset ' + r.status); const b = await r.arrayBuffer(), dv = new DataView(b), jl = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, jl))), base = 8 + jl, geo = {};
+  const b = await get(new URL(`../../assets/giant/giant-${lod}.bin`, import.meta.url).href, { stall: 5000 }), dv = new DataView(b), jl = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, jl))), base = 8 + jl, geo = {};
   for (const name in head.meshes) { const m = head.meshes[name], n = m.nv * 4, g = new THREE.BufferGeometry(), src = new Uint16Array(b, base + m.pos, n), pos = new Float32Array(m.nv * 3); for (let i = 0; i < m.nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = src[i * 4 + k] / 65535 * m.size + m.lo[k];
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const nn = new Int8Array(b, base + m.nor, n), nor = new Float32Array(m.nv * 3); for (let i = 0; i < m.nv; i++) for (let k = 0; k < 3; k++) nor[i * 3 + k] = nn[i * 4 + k] / 127; g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(b, base + m.si, n), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(b, base + m.sw, n), 4, true)); g.setAttribute('k1', new THREE.BufferAttribute(new Int16Array(b, base + m.k1, n), 4, true)); g.setAttribute('k2', m.k2 !== undefined ? new THREE.BufferAttribute(new Int16Array(b, base + m.k2, n), 4, true) : new THREE.BufferAttribute(new Uint8Array(n), 4, true)); g.setAttribute('mk', new THREE.BufferAttribute(new Uint8Array(b, base + m.mk, n), 4, true));
@@ -28,7 +29,7 @@ export function createGiant({ THREE, scene, quality = 'high' }) {
   const body = new Body(THREE), skeleton = new THREE.Skeleton(body.bones, body.inv), extras = createExtras(THREE, U); group.add(extras.group);
   let first = true; const headPos = new THREE.Vector3(0, 97, 0), toePos = new THREE.Vector3(5, 5, 28); let moon = null, sky = null, moonWait = 0; const FILL = [.37, .385, .405], HAZE = [.050, .112, .145], bench = false; const behind = new THREE.Vector3(-.08, .14, -.5); let mouth = null, mouthMesh = null, meshes = [], loaded = null, warm = 0;
   const add = (g, m) => { const s = new THREE.SkinnedMesh(g, m); s.bind(skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.castShadow = true; s.receiveShadow = m.name !== 'eyes'; s.name = 'giant-' + m.name; group.add(s); meshes.push(s); return s; };
-  async function load(q) { const lod = q === 'low' ? 'low' : 'high'; if (loaded === lod) return; loaded = lod; const { geo, face } = await loadParts(THREE, lod); for (const m of meshes) { group.remove(m); m.geometry.dispose(); } meshes = [];
+  async function load(q) { const lod = q === 'low' ? 'low' : 'high'; if (loaded === lod) return; loaded = lod; const { geo, face } = await loadParts(THREE, lod).catch(e => { if (lod !== 'high') { loaded = null; throw e; } return loadParts(THREE, 'low').catch(x => { loaded = null; throw x; }); }); for (const m of meshes) { group.remove(m); m.geometry.dispose(); } meshes = [];
     for (const n in geo) add(geo[n], mats[n]); fuzzy = lod === 'low' ? [] : ['jumper', 'sock'].map(n => { const m = add(geo[n], fuzz[n]); m.castShadow = false; m.visible = false; return m; }); const e = add(eyesGeometry(THREE, lod === 'low' ? 14 : 24), mats.eyes); e.castShadow = false;
     if (!mouth) { mouth = createMouth(THREE, face); mouthMesh = new THREE.Mesh(mouth.geometry, mats.mouth); mouthMesh.matrixAutoUpdate = false; mouthMesh.frustumCulled = false; group.add(mouthMesh); } }
   const api = { group, headPos, toePos, uniforms: U, body, faces: Object.keys(FACE), poses: ['title', 'shh', 'home', 'mum', ...POSES],

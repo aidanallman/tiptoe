@@ -1,5 +1,6 @@
 // The desk: context, unlock, buses, ducking, reverb, limiter and a small sampler. Silent and harmless until unlocked.
 import { SOUNDS, MARK } from './bank.js';
+import { get } from '../fetch.js';
 
 const SR = 44100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const W = typeof window !== 'undefined' ? window : {};
@@ -12,7 +13,7 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
 
   // ---- files. Fetched early, decoded without touching the speakers, cut into separate sounds.
   const places = base ? [base] : [new URL('../../assets/audio/', import.meta.url).href, 'assets/audio/'];
-  async function grab(f) { for (const p of places) { try { const r = await fetch(p + 'tiptoe-' + f + '.mp3'); if (r.ok) return await r.arrayBuffer(); } catch { /* try the next place */ } } throw new Error('no sound file ' + f); }
+  async function grab(f) { for (const p of places) { try { return await get(p + 'tiptoe-' + f + '.mp3'); } catch { /* try the next place */ } } throw new Error('no sound file ' + f); }
   const decode = ab => new Promise((ok, no) => { const c = new OAC(1, 1, SR), p = c.decodeAudioData(ab, ok, no); p?.catch?.(no); });
   async function load(f) {
     const big = await decode(await grab(f)), d = big.getChannelData(0), sr = big.sampleRate; let at = 0, top = 0;
@@ -20,7 +21,9 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
     const off = at - Math.round(MARK * sr);
     for (const k in SOUNDS) { const [file, s, len] = SOUNDS[k]; if (file !== f) continue; const n = Math.round(len * sr), b = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: sr }), i = Math.round(s * sr) + off; b.copyToChannel(d.subarray(i, i + n), 0); buf[k] = b; }
   }
-  const ready = AC && OAC ? load('a').then(() => load('b')).catch(e => { console.warn('[tiptoe] sound could not load, playing on in silence: ' + e.message); }) : Promise.resolve();
+  // Sound is a bonus: the night starts without it, and a lost file is asked for again, quietly, for as long as the page is open.
+  async function keep(f, pause = 8000) { try { await load(f); } catch (e) { if (pause === 8000) console.warn('[tiptoe] no sound yet, will keep trying: ' + e.message); setTimeout(() => keep(f, Math.min(60000, pause * 2)), pause); } }
+  const ready = AC && OAC ? keep('a').then(() => keep('b')) : Promise.resolve();
 
   // ---- the graph
   function gain(v, to) { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }

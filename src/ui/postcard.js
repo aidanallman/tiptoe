@@ -12,7 +12,7 @@ function wrap(x, text, max) { const out = ['']; for (const w of text.split(' '))
 
 export async function postcard(n, photo) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), note = s => `${s}px "Tiptoe Note"`, hand = s => `${s}px "Tiptoe Hand"`;
-  await Promise.all([document.fonts?.load(note(80), 'Mum'), document.fonts?.load(hand(40), 'Tiptoe')]).catch(() => {});
+  await Promise.race([Promise.all([document.fonts?.load(note(80), 'Mum'), document.fonts?.load(hand(40), 'Tiptoe')]), new Promise(ok => setTimeout(ok, 3000))]).catch(() => {});   // a lost font never holds the card
   x.fillStyle = '#07141f'; x.fillRect(0, 0, W, H); if (photo) { x.drawImage(photo, 0, 0, W, W * photo.height / photo.width); const g = x.createLinearGradient(0, 560, 0, 1100); g.addColorStop(0, 'rgba(7,20,31,0)'); g.addColorStop(1, 'rgba(7,20,31,1)'); x.fillStyle = g; x.fillRect(0, 560, W, H - 560); }
   // the paper, as tall as what she wrote
   const px = 92, pw = 740, inX = 56, rows = []; const put = (t, size, colour, gap = 0, font = note, right = false) => { if (!t) return; x.font = font(size); wrap(x, t, pw - inX * 2).forEach((line, i) => rows.push({ line, size, colour, gap: i ? 0 : gap, font, right })); };

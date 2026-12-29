@@ -108,6 +108,9 @@ size();
 await Promise.all(Object.keys(makers).map(load));
 if (!onlyGrey) try { const m = await import('./render/post.js'); post = m.createPost({ THREE, renderer, scene, camera, quality, map }); hooks.post = post; size(); } catch (e) { broken.post = e.message; if (!/fetch|import|404/i.test(e.message)) console.warn('[tiptoe] post skipped: ' + (e.stack || e.message)); post = null; }
 if (num('district') !== null) hooks.teleport(num('district'));
+// No giant, no night: wait for him here, and if he never comes, say so and try again on a tap.
+while (views.giant.ready) try { await views.giant.ready; break; } catch (e) { broken.giant = e.message; await new Promise(again => window.__city ? window.__city.fail(again) : again()); views.giant.ready = views.giant.setQuality(quality); }
+delete broken.giant;
 frame(1 / 60); performance.mark('built');
 // Every shader gets ready side by side before the curtain, then the first real picture, then the rest of town goes up quietly behind it.
 try { views.world.adopt?.(); await Promise.race([post?.warm?.(scene, camera, 8, !harness && num('district') === null), new Promise(r => setTimeout(r, 12000))]); if (harness || num('district') !== null) await views.world.stream?.(12); } catch (e) { console.warn('[tiptoe] warm-up skipped: ' + e.message); }
