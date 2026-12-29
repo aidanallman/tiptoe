@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const PW = 2.0, PH = 2.2;            // world size of one panel
 const W = 128, H = 144;
 export const WIN = { CROSS: 0, SHUT: 1, SASH: 2, ARCH: 3, BOX: 4, ROUND: 5, PLANT: 6, LANCET: 7, DOOR: 8, DOOR2: 9, SHOPA: 10, SHOPB: 11, BARN: 12, BALC: 13, CLOSED: 14, ATTIC: 15 };
-export function windowArrays(renderer) {
+export function windowArrays(rest) {
   const N = 16, P = new Uint8Array(W * H * 4 * N), G = new Uint8Array(W * H * 4 * N);
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); };
   const tone = mk(), tint = mk(), shade = mk(), cover = mk(), glass = mk(), room = mk(), curt = mk(), hot = mk(), all = [tone, tint, shade, cover, glass, room, curt, hot];
@@ -43,11 +43,11 @@ export function windowArrays(renderer) {
     () => { frame(40, 34, 48, 62, 4); solid(41, 34, 23, 62, 165, 255, 1, 2); solid(64, 34, 23, 62, 175, 255, 1, 2); for (let i = 5; i < 58; i += 5) { tone.globalAlpha = .55; rect(tone, 43, 34 + i, 19, 2, 40); rect(tone, 66, 34 + i, 19, 2, 40); tone.globalAlpha = 1; if (i % 2) { rect(glass, 44, 34 + i, 17, 1.2, 150); rect(room, 44, 34 + i, 17, 1.2, 200); rect(glass, 67, 34 + i, 17, 1.2, 150); rect(room, 67, 34 + i, 17, 1.2, 200); } } sill(34, 100, 60); },
     () => { frame(46, 44, 36, 44, 5); pane(box(46, 44, 36, 44), 46, 44, 36, 44); curtains(46, 44, 36, 44, .3, 0); bars([[62.5, 44, 3, 44], [46, 64, 36, 3]]); sill(40, 91, 48); },
   ];
-  draw.forEach((fn, n) => {
+  const one = (fn, n) => {
     for (const c of all) { c.globalAlpha = 1; c.filter = 'none'; c.fillStyle = c === shade ? '#fff' : '#000'; c.fillRect(0, 0, W, H); } fn();
     const D = all.map(c => c.getImageData(0, 0, W, H).data), o = n * W * H * 4;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = ((H - 1 - y) * W + x) * 4, d = o + (y * W + x) * 4; for (let k = 0; k < 4; k++) { P[d + k] = D[k][s]; G[d + k] = D[k + 4][s]; } }
-  });
-  const tex = (data) => { const t = new THREE.DataArrayTexture(data, W, H, N); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
-  return { paint: tex(P), glow: tex(G) };
+  };
+  const tex = (data) => { const t = new THREE.DataArrayTexture(data, W, H, N); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+  const paint = tex(P), glow = tex(G); return { win: { paint, glow }, done: (async () => { for (let i = 0; i < draw.length; i++) { one(draw[i], i); await rest(); } paint.needsUpdate = glow.needsUpdate = true; })() };
 }

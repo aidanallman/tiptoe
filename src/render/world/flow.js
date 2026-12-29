@@ -1,7 +1,7 @@
 // Two small live maps that follow the action. Mist: a pushable blanket. Glow: warm light spilling out of windows onto the street.
 import * as THREE from 'three';
 import { ACT, HASH } from './common.js';
-import { fs, pass } from './bake.js';
+import { fs, pass, ready } from './bake.js';
 import { BLDW } from './city.js';
 export function createFlow(renderer, U, spill, low) {
   const n = low ? 128 : 224, mk = (s, type) => new THREE.WebGLRenderTarget(s, s, { type, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
@@ -23,7 +23,7 @@ export function createFlow(renderer, U, spill, low) {
   // trams and cars throw light too
   const extra = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'uniform vec4 wAct; varying vec2 q; void main(){ q = position.xy; vec4 w = instanceMatrix * vec4(position.x, 0., position.y, 1.); gl_Position = vec4((w.xz - wAct.xy) * wAct.z * 2. - 1., 0., 1.); }', fragmentShader: 'varying vec2 q; void main(){ float d = max(1. - dot(q, q), 0.); gl_FragColor = vec4(vec3(1., .66, .32) * d * d * .55, 0.); }', transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide, toneMapped: false }), 24); extra.count = 0; extra.frustumCulled = false; gs.add(extra);
   return {
-    extra, impulse(x, z, yaw, k) { imp.set(x, z, yaw, k); },
+    extra, ready: ready(renderer, glow, [step, gm]), impulse(x, z, yaw, k) { imp.set(x, z, yaw, k); },
     update(dt, s, x, z, awake) {
       const X = Math.round((x - ACT / 2) / cell) * cell, Z = Math.round((z - ACT / 2) / cell) * cell; u.reset.value = Number.isNaN(cx) || Math.hypot(X - cx, Z - cz) > ACT * .7 ? 1 : 0; u.shift.value.set((X - (cx || X)) / ACT, (Z - (cz || Z)) / ACT); if (u.reset.value) u.shift.value.set(0, 0); U.wAct.value.set(X, Z, 1 / ACT, 0); cx = X; cz = Z;
       s.feet.forEach((f, i) => { const o = feet[i], far = Math.hypot(f.x - o.x, f.z - o.y) > 60 || dt <= 0; fv[i].set(f.yaw, f.planted ? 0 : Math.max(-60, Math.min(20, f.vy)), far ? 0 : THREE.MathUtils.clamp((f.x - o.x) / dt, -40, 40), far ? 0 : THREE.MathUtils.clamp((f.z - o.y) / dt, -40, 40)); o.set(f.x, f.z, f.y, 0); });

@@ -6,7 +6,7 @@ import { createRig } from './camera.js';
 import { createInput } from './input.js';
 import * as grey from './greybox.js';
 
-const q = new URLSearchParams(location.search), num = (k) => (q.has(k) ? +q.get(k) : null), harness = q.get('harness') === '1', onlyGrey = q.get('grey') === '1';
+performance.mark('code'); const q = new URLSearchParams(location.search), num = (k) => (q.has(k) ? +q.get(k) : null), harness = q.get('harness') === '1', onlyGrey = q.get('grey') === '1';
 const canvas = document.getElementById('game'), coarse = matchMedia('(pointer: coarse)').matches;
 const saved = (() => { try { return localStorage.getItem('tiptoe.tier'); } catch { return null; } })();
 let quality = ['low', 'mid', 'high'].includes(q.get('q')) ? q.get('q') : ['low', 'mid'].includes(saved) ? saved : coarse ? 'low' : (navigator.hardwareConcurrency || 8) < 6 ? 'mid' : 'high';
@@ -88,7 +88,8 @@ function pace(ms) {
 function reseam(events) { if (Math.abs(wantPr - pr) < 0.03 || !(state.phase === 'title' || events.some(e => e.type === 'lift' || e.type === 'caught'))) return; pr = wantPr; times.length = 0; size(); }
 function loop(now) {
   requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
-  const ms = now - last; last = now; if (paused || harness) return; const dt = Math.min(ms / 1000, 0.1); if (ms < 200) pace(ms); frame(dt); draw(dt);
+  const ms = Math.max(0, now - last); last = now;                                   // a frame can be stamped earlier than the clock says
+  if (paused || harness) return; const dt = Math.min(ms / 1000, 0.1); if (ms > 1 && ms < 200) pace(ms); frame(dt); draw(dt);
 }
 
 const hooks = window.__tiptoe = {
@@ -104,4 +105,7 @@ size();
 await Promise.all(Object.keys(makers).map(load));
 if (!onlyGrey) try { const m = await import('./render/post.js'); post = m.createPost({ THREE, renderer, scene, camera, quality, map }); hooks.post = post; size(); } catch (e) { broken.post = e.message; if (!/fetch|import|404/i.test(e.message)) console.warn('[tiptoe] post skipped: ' + (e.stack || e.message)); post = null; }
 if (num('district') !== null) hooks.teleport(num('district'));
-hooks.ready = true; frame(1 / 60); draw(1 / 60); requestAnimationFrame(loop);
+frame(1 / 60); performance.mark('built');
+// Every shader gets ready side by side before the curtain, then the first real picture, then the rest of town goes up quietly behind it.
+try { views.world.adopt?.(); await Promise.race([post?.warm?.(scene), new Promise(r => setTimeout(r, 12000))]); if (harness || num('district') !== null) await views.world.stream?.(12); } catch (e) { console.warn('[tiptoe] warm-up skipped: ' + e.message); }
+performance.mark('warm'); draw(1 / 60); performance.mark('first-frame'); hooks.ready = true; last = performance.now(); requestAnimationFrame(loop); views.world.stream?.().then(() => post?.warm?.(scene, camera, 4)).catch(() => {});

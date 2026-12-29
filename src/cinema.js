@@ -100,6 +100,8 @@ export function createCinema(ctx, hud) {
     post?.focusOn?.(h < 1.4 ? focus.set(s.feet[0].x, 4, s.feet[0].z + 8) : h < H.black ? focus.set(0, 60, 1190) : h >= H.oops && h < H.back ? focus.copy(DOOR).setY(80) : focus.copy(room.headPos), h < H.black ? 60 : 70);
   }
   let lit = false; function makeRoom() { const r = createRoom({ quality: ctx.quality }); r.group.visible = false; scene.add(r.group); return r; }
+  // Mum's room is built while the giant stands still in the last hills, and its shaders wait ready behind the door.
+  function prepare() { const post = G().post; room = makeRoom(); if (!post?.warm) return; const eye = ctx.camera.clone(), r = room; eye.layers.set(LAYER); r.group.visible = true; post.warm([r.group, G().views?.giant?.group].filter(Boolean), eye, 5).catch(() => {}).then(() => { if (!layered) r.group.visible = false; }); }
   function endHome() { layers(false); lit = false; mode = null; hud.veil(0, .3); G().post?.focusOn?.(null); G().views?.world?.home?.setDoor?.(0); rig.snap(); rig.clearOverride(.01); if (room) { scene.remove(room.group); room.dispose(); room = null; } }
   function fakeHome(s) {                                            // two last tiptoe steps, through the door
     const h = s.phaseT; if (h >= H.black) return Object.assign(Object.create(s), { up: false, feet: [{ ...s.feet[0], x: 10, y: 0, z: DOOR.z + 4, yaw: .12, planted: true }, { ...s.feet[1], x: -10, y: 0, z: DOOR.z + 2, yaw: -.12, planted: true }] });
@@ -120,6 +122,7 @@ export function createCinema(ctx, hud) {
     get mode() { return mode; }, get t() { return t; }, T, begin, seek(v) { t = v; }, toTitle,
     update(dt, s, events) {
       install(); const post = G().post;
+      if (!room && s.phase === 'play' && s.district >= 3 && !s.up && !s.held) prepare();
       if (mode === 'home' && s.phase !== 'home') endHome();
       if (s.phase === 'caught' && mode !== 'caught' && !still.matches) { mode = 'caught'; rig.setOverride(shootCaught, 0); }
       if (mode === 'caught' && s.phase !== 'caught') { mode = null; rig.clearOverride(.7); }

@@ -34,7 +34,7 @@ vec3 wLamp(vec2 p) { return wLampG(p).rgb; }
 vec3 wGlow(vec2 p) { vec2 u = (p - wAct.xy) * wAct.z; vec2 e = smoothstep(vec2(.5), vec2(.44), abs(u - .5)); return texture2D(wGlowTex, u).rgb * e.x * e.y; }
 float wMist(vec2 p) { vec2 u = (p - wAct.xy) * wAct.z; vec2 e = smoothstep(vec2(.5), vec2(.42), abs(u - .5)); return mix(1., texture2D(wMistTex, u).r, e.x * e.y); }
 // Quiet: the city dims away from where the giant is about to step.
-float wCalm(vec2 p) { return wFocus.z * smoothstep(40., 118., length((p - wFocus.xy) * vec2(1., .82))); }
+float wCalm(vec2 p) { return wFocus.z * (1. - .45 * smoothstep(770., 850., p.y) * smoothstep(1090., 1040., p.y)) * smoothstep(40., 118., length((p - wFocus.xy) * vec2(1., .82))); }
 // Rings of light running outward from a noise, like a stone dropped in a pond. And the big one, when everybody wakes.
 float wRing(vec2 p) { float s = 0.; for (int i = 0; i < 3; i++) { if (wRip[i].w <= 0.) continue; float l = length(p - wRip[i].xy), t = wRip[i].z, x = l - t * 40.; if (x > 14. || x < -44.) continue; s += wRip[i].w * exp(-l * .016) * (exp(-x * x * .045) + .55 * exp(-(x + 12.) * (x + 12.) * .055) + .28 * exp(-(x + 23.) * (x + 23.) * .055)); }
   return s; }
@@ -51,6 +51,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
   float od = .0024 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 5.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
   vec2 wv = wWave(P.xz); hz = hz * (1. - .55 * max(wv.y, wWarm)) + vec3(.150, .058, .014) * wWarm * (1. - wv.y); hz += (vec3(.21, .082, .018) * wv.y + vec3(.62, .30, .085) * wv.x) * exp(-max(P.y, 0.) * .022); od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
+  { float vl = smoothstep(770., 830., P.z) * smoothstep(1140., 1060., P.z); if (vl > 0.) od += vl * .75 * exp(-max(P.y, 0.) * .13) * smoothstep(62., 104., abs(P.x)) * smoothstep(.38, .62, texture2D(wNoise, P.xz * .0052 + wT * .0006).r); }      // mist lies in the folds of the hills
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
   if (mistK > 0. && py < 16.) {
@@ -74,7 +75,7 @@ export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
     prev?.call(this, s, r); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwVP = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;\n' + AIR).replace('#include <fog_fragment>', `
-      { float hot = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); gl_FragColor.rgb *= hot > .62 ? (.62 + (hot - .62) / (1. + (hot - .62) * 1.5)) / hot : 1.; }
+      { float hot = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); gl_FragColor.rgb *= hot > .46 ? (.46 + (hot - .46) / (1. + (hot - .46) * 1.9)) / hot : 1.; }
       ${lit ? `{ vec3 wn = inverseTransformDirection(normal, viewMatrix); gl_FragColor.rgb += diffuseColor.rgb * wLocal(wVP, wn) * ${lamp.toFixed(2)}; }` : ''}
       gl_FragColor.rgb = min(max(wAir(max(gl_FragColor.rgb, vec3(0.)), wVP, ${mist.toFixed(2)}), vec3(0.)), vec3(60.));`);
   };

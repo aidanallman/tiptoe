@@ -46,9 +46,10 @@ class Geo {
   }
 }
 
-export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0, lite = false } = {}) {
-  const extraLamps = [], CZ = 72, chunks = new Map(), smoke = [], spill = [], anchors = { signs: [], awnings: [] };
-  const chunkFor = (b) => { const band = b.x < -92 ? 0 : b.x > 92 ? 2 : 1, k = band + ':' + Math.floor((b.z + 288) / CZ); if (!chunks.has(k)) chunks.set(k, new Geo()); return chunks.get(k); };
+// Nothing is built until somebody asks for a neighbourhood: list = what goes where, make(key, simple) = a generator that builds one, resting between houses.
+export function planCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0 } = {}) {
+  let lite = false, smoke = []; const extraLamps = [], CZ = 72, chunks = new Map(), spill = [];
+  const put = (b, filler) => { const band = b.x < -92 ? 0 : b.x > 92 ? 2 : 1, n = Math.floor((b.z + 288) / CZ), k = band + ':' + n; let c = chunks.get(k); if (!c) chunks.set(k, c = { key: k, x: [-180, 0, 180][band], z: (n + .5) * CZ - 288, r: 100, list: [], filler }); c.list.push(b); };
   const dist = z => z < 260 ? 'oldtown' : z < 520 ? 'canals' : z < 780 ? 'tramtown' : z < 1040 ? 'hills' : 'home';
 
   function chimney(G, R, x, y0, z, top, b) { const w = .32 + R() * .14, d = .26 + R() * .1; G.box(x - w, y0, z - d, x + w, top, z + d, lin2(.52, .30, .24), M.BRICK, lite ? 'b' : ''); if (!lite) G.box(x - w - .06, top - .16, z - d - .06, x + w + .06, top, z + d + .06, STONE, M.PLASTER); const n = R() < .5 ? 2 : 1; if (!lite) for (let i = 0; i < n; i++) { const px = x + (n > 1 ? (i - .5) * w : 0); G.box(px - .11, top, z - .11, px + .11, top + .34, z + .11, POT, M.PLASTER); } if (R() < .45) { const wx = G.x + x * G.c + z * G.s, wz = G.z - x * G.s + z * G.c; smoke.push([wx, G.y + top + .4, wz, b.id]); } }
@@ -151,16 +152,19 @@ export function buildCity(map, groundY, { detail = 1, bidBase = 0, bidNone = 0, 
     const Z = hz + o; G.q([hx + o, y - .3, Z], [hx + o, y - .3, -Z], [hx - i, y2 + .1, -Z], [hx - i, y2 + .1, Z], rf, M.SLATE); G.q([hx - i, y2 + .1, Z], [hx - i, y2 + .1, -Z], [0, h + .1, -Z], [0, h + .1, Z], rf, M.SLATE); G.q([-hx - o, y - .3, -Z], [-hx - o, y - .3, Z], [-hx + i, y2 + .1, Z], [-hx + i, y2 + .1, -Z], rf, M.SLATE); G.q([-hx + i, y2 + .1, -Z], [-hx + i, y2 + .1, Z], [0, h + .1, Z], [0, h + .1, -Z], rf, M.SLATE);
   }
 
-  for (const b of map.buildings) {
-    const R = rng(b.id * 7919 + 13), G = chunkFor(b).F(b.x, groundY(b.x, b.z), b.z, b.yaw, b.id + bidBase), D = dist(b.z), near = !b.far && detail > 0;
-    if (b.kind === 'tower') tower(G, b, R, D); else if (b.kind === 'church') church(G, b, R); else if (b.kind === 'clock') clock(G, b); else if (b.kind === 'factory') factory(G, b, R); else if (b.kind === 'barn') barn(G, b, R);
-    else { const n = b.w > 10.5 && b.kind !== 'house' ? 2 : 1; let x = -b.w / 2; const s0 = n > 1 ? .42 + R() * .16 : 1; for (let i = 0; i < n; i++) { const w = n > 1 ? b.w * (i ? 1 - s0 : s0) : b.w; house(G, b, R, x + w / 2, w, b.d - (n > 1 && i ? R() * .8 : 0), b.h * (n > 1 ? .88 + R() * .16 : 1), b.kind, near, D, [true, true]); x += w; } }
-    spill.push([b.x + Math.sin(b.yaw) * (b.d / 2 + .8), b.z + Math.cos(b.yaw) * (b.d / 2 + .8), Math.max(b.w, b.d) * .5 + 3.5, b.id]);
-  }
+  for (const b of map.buildings) { put(b, false); spill.push([b.x + Math.sin(b.yaw) * (b.d / 2 + .8), b.z + Math.cos(b.yaw) * (b.d / 2 + .8), Math.max(b.w, b.d) * .5 + 3.5, b.id]); }
   // the city goes on behind the first square, up the hill, as far as the haze allows
-  { const R = rng(4242); for (let z = -300; z > -560; z -= 15) for (let x = -400 + R() * 8; x < 400; x += 11 + R() * 9) { if (R() < .16) continue; const X_ = x + R() * 3, Z_ = z + Math.sin(x * .02) * 9 + R() * 4, t = R() < .06, b = { id: 0, x: X_, z: Z_, w: t ? 11 : 9 + R() * 5, d: 8 + R() * 3, h: t ? 17 + R() * 9 : 6 + R() * 3, yaw: Math.sin(x * .02) * -.2 + (R() < .3 ? 1.57 : 0), kind: t ? 'tower' : 'terrace', far: true, hue: R() }; const G = chunkFor(b).F(b.x, groundY(b.x, b.z), b.z, b.yaw, bidNone); if (t) tower(G, b, R, 'oldtown'); else house(G, b, R, 0, b.w, b.d, b.h, 'terrace', false, 'oldtown', [true, true]); if (R() < .3) extraLamps.push([X_ + 6, Z_ + 6]); } }
-  const out = []; let tris = 0;
-  for (const [key, G] of chunks) { const g = new THREE.BufferGeometry(), n = G.n; g.setAttribute('position', new THREE.BufferAttribute(G.P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.N.slice(0, n * 4), 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(G.U.slice(0, n * 2), 2)); g.setAttribute('aCol', new THREE.BufferAttribute(G.C.slice(0, n * 4), 4)); g.setAttribute('aFac', new THREE.BufferAttribute(G.A.slice(0, n * 4), 4)); g.setAttribute('aSty', new THREE.BufferAttribute(G.S.slice(0, n * 4), 4)); g.setAttribute('aBid', new THREE.BufferAttribute(G.B.slice(0, n), 1)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(G.idx) : new Uint16Array(G.idx), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); tris += G.idx.length / 3; out.push({ key, g }); }
-  return { chunks: out, extraLamps, smoke, spill, tris };
+  { const R = rng(4242); let id = 0; for (let z = -300; z > -560; z -= 15) for (let x = -400 + R() * 8; x < 400; x += 11 + R() * 9) { if (R() < .16) continue; const X_ = x + R() * 3, Z_ = z + Math.sin(x * .02) * 9 + R() * 4, t = R() < .06; put({ id: id++, none: true, x: X_, z: Z_, w: t ? 11 : 9 + R() * 5, d: 8 + R() * 3, h: t ? 17 + R() * 9 : 6 + R() * 3, yaw: Math.sin(x * .02) * -.2 + (R() < .3 ? 1.57 : 0), kind: t ? 'tower' : 'terrace', far: true }, true); if (R() < .3) extraLamps.push([X_ + 6, Z_ + 6]); } }
+
+  function build(G, b) {
+    const R = rng(b.id * 7919 + (b.none ? 71 : 13)), D = b.none ? 'oldtown' : dist(b.z), near = !b.far && detail > 0; G.F(b.x, groundY(b.x, b.z), b.z, b.yaw, b.none ? bidNone : b.id + bidBase);
+    if (b.kind === 'tower') tower(G, b, R, D); else if (b.kind === 'church') church(G, b, R); else if (b.kind === 'clock') clock(G, b); else if (b.kind === 'factory') factory(G, b, R); else if (b.kind === 'barn') barn(G, b, R); else if (b.none) house(G, b, R, 0, b.w, b.d, b.h, 'terrace', false, D, [true, true]);
+    else { const n = b.w > 10.5 && b.kind !== 'house' ? 2 : 1; let x = -b.w / 2; const s0 = n > 1 ? .42 + R() * .16 : 1; for (let i = 0; i < n; i++) { const w = n > 1 ? b.w * (i ? 1 - s0 : s0) : b.w; house(G, b, R, x + w / 2, w, b.d - (n > 1 && i ? R() * .8 : 0), b.h * (n > 1 ? .88 + R() * .16 : 1), b.kind, near, D, [true, true]); x += w; } }
+  }
+  function* make(key, simple, smokeOut) {
+    const G = new Geo(); let k = 0; for (const b of chunks.get(key).list) { lite = simple; smoke = smokeOut || []; build(G, b); if (++k % 6 === 0) yield; }
+    const g = new THREE.BufferGeometry(), n = G.n; g.setAttribute('position', new THREE.BufferAttribute(G.P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.N.slice(0, n * 4), 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(G.U.slice(0, n * 2), 2)); g.setAttribute('aCol', new THREE.BufferAttribute(G.C.slice(0, n * 4), 4)); g.setAttribute('aFac', new THREE.BufferAttribute(G.A.slice(0, n * 4), 4)); g.setAttribute('aSty', new THREE.BufferAttribute(G.S.slice(0, n * 4), 4)); g.setAttribute('aBid', new THREE.BufferAttribute(G.B.slice(0, n), 1)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(G.idx) : new Uint16Array(G.idx), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+  }
+  return { list: [...chunks.values()], make, extraLamps, spill };
 }
 export { Geo, X, lin };

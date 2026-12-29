@@ -11,11 +11,17 @@ export function pass(renderer, mat, rt, layer = 0, scene = null, camera = cam, c
 export const FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 export const fs = (fragmentShader, uniforms = {}, o = {}) => new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...o });
 
+// Shaders are handed to the driver all at once and picked up when they are done, so nobody stands in a queue.
+export async function ready(renderer, rt, mats) {
+  const sc = new THREE.Scene(), old = renderer.getRenderTarget(); for (const m of mats) { const me = new THREE.Mesh(quad.geometry, m); me.frustumCulled = false; sc.add(me); }
+  renderer.setRenderTarget(rt); const p = renderer.compileAsync(sc, cam); renderer.setRenderTarget(old); await p;
+}
+
 // r: billowy fbm, g: cells, b: fine fbm, a: white
 export function noiseTexture(renderer) {
   const rt = new THREE.WebGLRenderTarget(256, 256, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: false }), m = fs(`varying vec2 vUv; ${HASH} ${PN} 
     void main(){ gl_FragColor = vec4(smoothstep(.15,.85,fbm(vUv*4.,4.,6)), worley(vUv*8.,8.).x, smoothstep(.2,.8,fbm(vUv*16.,16.,4)), h21(gl_FragCoord.xy)); }`);
-  pass(renderer, m, rt); m.dispose(); return rt.texture;
+  return { t: rt.texture, done: ready(renderer, rt, [m]).then(() => { pass(renderer, m, rt); m.dispose(); }) };
 }
 const PN = /* glsl */`
 float pn(vec2 p, float per){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.); vec2 j = mod(i + 1., per); i = mod(i, per); return mix(mix(h21(i), h21(vec2(j.x, i.y)), f.x), mix(h21(vec2(i.x, j.y)), h21(j), f.x), f.y); }
@@ -47,8 +53,8 @@ export function materialArray(renderer, size) {
     vec2 p = fract(u*3.) - .5; float t = (1.-pow(abs(p.x*2.),3.))*(1.-pow(abs(p.y*2.),3.)); float bt = smoothstep(.09,.0,length(abs(p)-.5)); return vec2(t*1.6 - bt*.4, .75 - bt*.6 + .1*pn(u*64.,64.));
   }
   void main(){ vec2 c = H(vUv), x = H(fract(vUv + vec2(px,0.))), y = H(fract(vUv + vec2(0.,px))); vec2 s = (vec2(x.x, y.x) - c.x) / (px * 4.); gl_FragColor = vec4(clamp(s * .12 + .5, 0., 1.), clamp(c.x, 0., 1.), clamp(c.y, 0., 1.)); }`, { L: { value: 0 }, px: { value: 1 / size } });
-  rt.texture.generateMipmaps = false; for (let i = 0; i < N; i++) { m.uniforms.L.value = i; if (i === N - 1) rt.texture.generateMipmaps = true; pass(renderer, m, rt, i); }
-  m.dispose(); rt.texture.anisotropy = 8; return rt.texture;
+  rt.texture.anisotropy = 8; return { t: rt.texture, done: ready(renderer, rt, [m]).then(() => { rt.texture.generateMipmaps = false; for (let i = 0; i < N; i++) { m.uniforms.L.value = i; if (i === N - 1) rt.texture.generateMipmaps = true; pass(renderer, m, rt, i); }
+    m.dispose(); }) };
 }
 
 // ---- top-down maps
@@ -65,20 +71,21 @@ export function groundMaps(renderer, map, ppu) {
   // streets: r cobble, g asphalt, b path, a distance from the middle of a tram line
   const seg = quads(), KI = { cobble: 0, asphalt: 1, path: 2, rail: 3 };
   for (const s of map.streets) for (let i = 1; i < s.pts.length; i++) { const [ax, az] = s.pts[i - 1], [bx, bz] = s.pts[i], r = s.w / 2 + SD; seg.add(Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r, [ax, az, bx, bz], [s.w / 2, KI[s.kind], 0, 0]); }
-  let m = maxMat(`${enc} void main(){ vec2 d = vA.zw - vA.xy, q = vP - vA.xy; float t = clamp(dot(q, d) / dot(d, d), 0., 1.), l = length(q - d * t); float s = e(vB.x - l); vec4 o = vec4(0.); if (vB.y < .5) o.r = s; else if (vB.y < 1.5) o.g = s; else if (vB.y < 2.5) o.b = s; else { o.r = s; o.a = clamp(1. - l / 4., 0., 1.); } gl_FragColor = o; }`);
-  let sc = seg.mesh(m); pass(renderer, null, A, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m.dispose();
+  const m1 = maxMat(`${enc} void main(){ vec2 d = vA.zw - vA.xy, q = vP - vA.xy; float t = clamp(dot(q, d) / dot(d, d), 0., 1.), l = length(q - d * t); float s = e(vB.x - l); vec4 o = vec4(0.); if (vB.y < .5) o.r = s; else if (vB.y < 1.5) o.g = s; else if (vB.y < 2.5) o.b = s; else { o.r = s; o.a = clamp(1. - l / 4., 0., 1.); } gl_FragColor = o; }`);
   // pads and water: r water, g green, b paved, a soft (sand, hay, mattress)
   const GI = { water: 0, park: 1, grass: 1, field: 1, square: 2, carpark: 2, step: 2, rooftop: 2, sand: 3, hay: 3, mattress: 3 };
   const pm = maxMat(`${enc} uniform vec2 pts[64]; uniform int n; uniform float ch; void main(){ float d = 1e9, s = 1.; for (int i = 0; i < 64; i++) { if (i >= n) break; int j = i == 0 ? n - 1 : i - 1; vec2 v = pts[i], w = pts[j], ed = w - v, q = vP - v; vec2 b = q - ed * clamp(dot(q, ed) / max(dot(ed, ed), 1e-6), 0., 1.); d = min(d, dot(b, b)); bvec3 c = bvec3(vP.y >= v.y, vP.y < w.y, ed.x * q.y > ed.y * q.x); if (all(c) || all(not(c))) s = -s; }
     float k = e(-s * sqrt(d)); gl_FragColor = vec4(ch < .5 ? k : 0., ch > .5 && ch < 1.5 ? k : 0., ch > 1.5 && ch < 2.5 ? k : 0., ch > 2.5 ? k : 0.); }`, { pts: { value: Array.from({ length: 64 }, () => new THREE.Vector2()) }, n: { value: 0 }, ch: { value: 0 } });
   let first = true; const poly = (pts, ch) => { const q = quads(), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]); q.add(Math.min(...xs) - SD, Math.min(...zs) - SD, Math.max(...xs) + SD, Math.max(...zs) + SD, [0, 0, 0, 0]); pts.slice(0, 64).forEach((p, i) => pm.uniforms.pts.value[i].set(p[0], p[1])); pm.uniforms.n.value = Math.min(64, pts.length); pm.uniforms.ch.value = ch; const s = q.mesh(pm); pass(renderer, null, B, 0, s, topCam(), first); first = false; s.children[0].geometry.dispose(); };
-  for (const w of map.water) poly(w.poly, 0); for (const p of map.pads) poly(p.poly, GI[p.type] ?? 2); pm.dispose();
   // nearest-sampled id of the pad type, painted a little wider than the pad
   const C = new THREE.WebGLRenderTarget(RECT.w, RECT.h, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), idq = quads(), T = PADID;
   for (const p of map.pads) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), r = Math.hypot(p.w, p.l) / 2 + 3; idq.add(p.x - r, p.z - r, p.x + r, p.z + r, [p.x, p.z, c, s], [p.w / 2 + 2, p.l / 2 + 2, T[p.type] || 1, 0]); }
-  m = new THREE.ShaderMaterial({ vertexShader: TOPV, fragmentShader: 'varying vec2 vP; varying vec4 vA, vB; void main(){ vec2 r = vP - vA.xy, l = abs(vec2(r.x * vA.z - r.y * vA.w, r.x * vA.w + r.y * vA.z)); if (l.x > vB.x || l.y > vB.y) discard; gl_FragColor = vec4(vB.z / 16., 0., 0., 1.); }', side: THREE.DoubleSide, depthTest: false, toneMapped: false });
-  sc = idq.mesh(m); pass(renderer, null, C, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m.dispose();
-  return { A: A.texture, B: B.texture, C: C.texture };
+  const m = new THREE.ShaderMaterial({ vertexShader: TOPV, fragmentShader: 'varying vec2 vP; varying vec4 vA, vB; void main(){ vec2 r = vP - vA.xy, l = abs(vec2(r.x * vA.z - r.y * vA.w, r.x * vA.w + r.y * vA.z)); if (l.x > vB.x || l.y > vB.y) discard; gl_FragColor = vec4(vB.z / 16., 0., 0., 1.); }', side: THREE.DoubleSide, depthTest: false, toneMapped: false });
+  const done = ready(renderer, A, [m1, pm, m]).then(() => {
+    let sc = seg.mesh(m1); pass(renderer, null, A, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m1.dispose();
+    for (const w of map.water) poly(w.poly, 0); for (const p of map.pads) poly(p.poly, GI[p.type] ?? 2); pm.dispose();
+    sc = idq.mesh(m); pass(renderer, null, C, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m.dispose(); });
+  return { A: A.texture, B: B.texture, C: C.texture, done };
 }
 export const PADID = { square: 1, carpark: 2, step: 3, rooftop: 4, park: 5, grass: 6, field: 7, sand: 8, hay: 9, mattress: 10, water: 11 };
 
@@ -86,15 +93,17 @@ export const PADID = { square: 1, carpark: 2, step: 3, rooftop: 4, park: 5, gras
 export function lampMap(renderer, map, lamps, ppu, steps, groundY) {
   const W = Math.round(RECT.w * ppu), H = Math.round(RECT.h * ppu), occ = new THREE.WebGLRenderTarget(RECT.w * 2, RECT.h * 2, { depthBuffer: false }), out = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, type: THREE.HalfFloatType });
   let q = quads(); for (const b of map.buildings) { const r = Math.hypot(b.w, b.d) / 2 + 1; q.add(b.x - r, b.z - r, b.x + r, b.z + r, [b.x, b.z, Math.cos(b.yaw), Math.sin(b.yaw)], [b.w / 2 - 0.25, b.d / 2 - 0.25, b.h, 0]); }
-  let m = maxMat('void main(){ vec2 r = vP - vA.xy, l = abs(vec2(r.x * vA.z - r.y * vA.w, r.x * vA.w + r.y * vA.z)); if (l.x > vB.x || l.y > vB.y) discard; gl_FragColor = vec4(1.); }'), sc = q.mesh(m); pass(renderer, null, occ, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m.dispose();
+  const q0 = q, m0 = maxMat('void main(){ vec2 r = vP - vA.xy, l = abs(vec2(r.x * vA.z - r.y * vA.w, r.x * vA.w + r.y * vA.z)); if (l.x > vB.x || l.y > vB.y) discard; gl_FragColor = vec4(1.); }');
   q = quads(); for (const l of lamps) { const r = l.r || 13; q.add(l.x - r, l.z - r, l.x + r, l.z + r, [l.x, l.z, r, l.h || 4.2], l.c || [1, .56, .20, l.k || 1]); }
-  m = new THREE.ShaderMaterial({ vertexShader: TOPV, uniforms: { occ: { value: occ.texture } }, fragmentShader: `varying vec2 vP; varying vec4 vA, vB; uniform sampler2D occ;
+  const m = new THREE.ShaderMaterial({ vertexShader: TOPV, uniforms: { occ: { value: occ.texture } }, fragmentShader: `varying vec2 vP; varying vec4 vA, vB; uniform sampler2D occ;
     void main(){ vec2 r = vP - vA.xy; float d = length(r) / vA.z; if (d >= 1.) discard; float f = 1.45 / (1. + pow(length(r) / (vA.z * .2), 2.)) * pow(1. - d * d, 2.); float s = 1.; for (int i = 1; i < ${steps}; i++) { vec2 p = mix(vP, vA.xy, float(i) / ${steps}.); s -= texture2D(occ, (p - vec2(${RECT.x0}., ${RECT.z0}.)) / vec2(${RECT.w}., ${RECT.h}.)).r * 3.2 / ${steps}.; }
       gl_FragColor = vec4(vB.rgb * vB.w * f * max(s, .03), 0.); }`, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, toneMapped: false });
   // the ground's own height rides along in alpha
-  { const nx = 68, nz = 216, g = new THREE.PlaneGeometry(RECT.w, RECT.h, nx, nz), P = g.attributes.position, a = new Float32Array(P.count * 4); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + RECT.x0 + RECT.w / 2, z = P.getY(i) + RECT.z0 + RECT.h / 2; P.setXY(i, x, z); a[i * 4] = groundY(x, z); }
-    g.setAttribute('a', new THREE.BufferAttribute(a, 4)); g.setAttribute('b', new THREE.BufferAttribute(new Float32Array(P.count * 4), 4)); const hm = new THREE.ShaderMaterial({ vertexShader: TOPV, fragmentShader: 'varying vec4 vA; void main(){ gl_FragColor = vec4(0., 0., 0., vA.x); }', side: THREE.DoubleSide, depthTest: false, depthWrite: false }), me = new THREE.Mesh(g, hm), hs = new THREE.Scene(); me.frustumCulled = false; hs.add(me); pass(renderer, null, out, 0, hs, topCam(), true); g.dispose(); hm.dispose(); }
-  sc = q.mesh(m); pass(renderer, null, out, 0, sc, topCam()); sc.children[0].geometry.dispose(); m.dispose(); occ.dispose(); return out.texture;
+  const nx = 68, nz = 216, g = new THREE.PlaneGeometry(RECT.w, RECT.h, nx, nz), P = g.attributes.position, a = new Float32Array(P.count * 4); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + RECT.x0 + RECT.w / 2, z = P.getY(i) + RECT.z0 + RECT.h / 2; P.setXY(i, x, z); a[i * 4] = groundY(x, z); }
+    g.setAttribute('a', new THREE.BufferAttribute(a, 4)); g.setAttribute('b', new THREE.BufferAttribute(new Float32Array(P.count * 4), 4)); const hm = new THREE.ShaderMaterial({ vertexShader: TOPV, fragmentShader: 'varying vec4 vA; void main(){ gl_FragColor = vec4(0., 0., 0., vA.x); }', side: THREE.DoubleSide, depthTest: false, depthWrite: false }), me = new THREE.Mesh(g, hm), hs = new THREE.Scene(); me.frustumCulled = false; hs.add(me);
+  return { t: out.texture, done: ready(renderer, out, [m0, m, hm]).then(() => {
+    let sc = q0.mesh(m0); pass(renderer, null, occ, 0, sc, topCam(), true); sc.children[0].geometry.dispose(); m0.dispose(); pass(renderer, null, out, 0, hs, topCam(), true); g.dispose(); hm.dispose();
+    sc = q.mesh(m); pass(renderer, null, out, 0, sc, topCam()); sc.children[0].geometry.dispose(); m.dispose(); occ.dispose(); }) };
 }
 
 // The print of a sock: heel, arch, ball, five toes. Big toe on the inner side. Stored as a distance.
@@ -105,5 +114,5 @@ export function footTexture(renderer) {
     void main(){ vec2 p = (vUv - .5) * vec2(30., 50.); float d = el(p, vec2(-.1, -11.6), vec2(4.9, 5.4)); d = sm(d, el(p, vec2(2.0, -3.4), vec2(3.3, 8.6)), 3.2); d = sm(d, el(p, vec2(.3, 4.6), vec2(7.2, 5.4)), 3.4);
       float t = el(p, vec2(-4.6, 13.3), vec2(3.0, 3.7)); t = min(t, el(p, vec2(-.2, 14.4), vec2(1.55, 2.6))); t = min(t, el(p, vec2(3.0, 13.2), vec2(1.45, 2.3))); t = min(t, el(p, vec2(5.75, 11.3), vec2(1.35, 2.0))); t = min(t, el(p, vec2(7.9, 8.7), vec2(1.2, 1.7)));
       d = sm(d, t, .35); gl_FragColor = vec4(clamp((d + 6.) / 16., 0., 1.)); }`);
-  pass(renderer, m, rt); m.dispose(); return rt.texture;
+  return { t: rt.texture, done: ready(renderer, rt, [m]).then(() => { pass(renderer, m, rt); m.dispose(); }) };
 }

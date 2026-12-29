@@ -28,8 +28,16 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
     { t: { value: null }, tB: { value: null }, tF: { value: null }, tS: { value: null }, tD: { value: null }, cz: { value: new THREE.Vector4() }, fo: { value: new THREE.Vector3() }, time: { value: 0 }, lowQ: { value: 0 }, warm: { value: 0 }, bl: { value: .62 }, vig: { value: .34 }, res: { value: new THREE.Vector2() } });
   function draw(m, rt) { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qs, cam); }
   { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); W = Math.max(4, s.x); H = Math.max(4, s.y); } makeMain();
+  // Hand every shader in the scene to the driver at once, a few a frame, and wait until all are ready, so nothing stalls later.
+  async function warm(things, eye = camera, ms = 8) {
+    const seen = new Set(), wait = []; let t = performance.now(); const kick = (rt, fn) => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); wait.push(fn()); renderer.setRenderTarget(old); }, list = [];
+    for (const o of [].concat(things)) o.traverse(m => { if (m.material && !m.isSprite) { const k = [].concat(m.material).map(x => x.uuid).join() + !!m.isInstancedMesh + !!m.isSkinnedMesh + m.receiveShadow; if (!seen.has(k)) { seen.add(k); list.push(m); } } });
+    for (const m of list) { kick(main, () => renderer.compileAsync(m, eye, scene)); if (performance.now() - t > ms) { await new Promise(r => requestAnimationFrame(r)); t = performance.now(); } }
+    if (!warmed) { warmed = true; for (const [m, rt] of [[down, mips[0]], [up, mips[0]], ...(low() ? [] : [[blur, dof]]), [final_, null]]) kick(rt, () => { const s = new THREE.Scene(); s.add(new THREE.Mesh(quad.geometry, m)); return renderer.compileAsync(s, cam); }); }
+    await Promise.all(wait);
+  } let warmed = false;
   return {
-    focus, focusOn(p, range = 0) { focus.at = p; focus.range = range; }, get target() { return main; },
+    warm, focus, focusOn(p, range = 0) { focus.at = p; focus.range = range; }, get target() { return main; },
     setSize(w, h, pr) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); if (s.x === W && s.y === H) return; W = Math.max(4, s.x); H = Math.max(4, s.y); size(); },
     setQuality(v) { if (v !== q) { q = v; makeMain(); } },
     render(dt, s) {
