@@ -1,0 +1,118 @@
+{
+  "panel": "F",
+  "device": "laptop",
+  "runs": [
+    {
+      "ending": "Got home at 2:50 in game time, about 3:50 on the clock. 130 people woken, 30 steps, 19 silent, caught once (Just a statue) at 1:18 and put back at the Canals.",
+      "notes": "Played first as Raj: clicked, held, slid, trod on a house, learned the rule from the orange outline and '23 awake'. Got stuck at the Canals with the wrong foot forward and woke 24. Caught after ten steps. From the Canals on, played carefully: held still to tighten the ring, waited out a cat, was barked at for dawdling, held in a sneeze, reached the cottage and Mum's note."
+    },
+    {
+      "ending": "Not finished. Stopped on purpose from the pause screen after four steps in the Old Town, 11 awake.",
+      "notes": "Snow night, a different town. Played as Zara: held one foot up until he wobbled and stumbled (9 awake), then took fast steps with little aiming. One keyboard step with Space and the down arrow worked, and Escape opened a clean pause screen."
+    }
+  ],
+  "people": [
+    {
+      "name": "Naledi", "age": 24,
+      "stop_scrolling": 9, "beauty": 9, "fun": 7, "clear_without_help": 8, "original": 9, "finished": 8, "would_share": 9, "overall": 9,
+      "best": "The camera turning side-on at 3:28 to show the giant's own cottage door, lamp and roses over the tiny town, after three minutes of blue moonlight warming to pink.",
+      "worst": "The sneeze close-up at 3:07 shows a cut-off wrist sticking out of the sleeve. It is the biggest close-up in the game.",
+      "would_quit_at": "never",
+      "says": "Somebody actually lit this, and then a sleepy neighbour said 'yini leyo?' and I sent it to my whole class."
+    },
+    {
+      "name": "Raj", "age": 55,
+      "stop_scrolling": 7, "beauty": 8, "fun": 6, "clear_without_help": 6, "original": 8, "finished": 8, "would_share": 7, "overall": 7,
+      "best": "Mum's note: 'Somebody saw a statue on our street. We do not own a statue.'",
+      "worst": "At the Canals he moved the mouse left and the foot went right, and he could not find anywhere safe to put it.",
+      "would_quit_at": "0:51, after half a dozen tries to place one foot at the Canals; he stays only because the statue joke comes soon after",
+      "says": "Hold, slide, let go, I managed that, but I would like the foot to go where I point it."
+    },
+    {
+      "name": "Chloe", "age": 30,
+      "stop_scrolling": 8, "beauty": 9, "fun": 7, "clear_without_help": 7, "original": 9, "finished": 8, "would_share": 8, "overall": 8,
+      "best": "Teaching with three words, hold, slide, let go, and a failure that is a joke and has you playing again in about four seconds.",
+      "worst": "The zZZ in the corner is white, grey or orange and empties all at once, and nothing says what it counts or how close you are to being caught.",
+      "would_quit_at": "never on the first night; might not finish the second",
+      "says": "The onboarding is three words and it works; the meter is three letters and I still could not tell you what it means."
+    },
+    {
+      "name": "Kenji", "age": 44,
+      "stop_scrolling": 8, "beauty": 8, "fun": 7, "clear_without_help": 7, "original": 8, "finished": 6, "would_share": 7, "overall": 7,
+      "best": "The outline is an honest instrument: it lights the exact house, bridge or tree at fault, its spikes grow with the damage, and it tightens when you hold still.",
+      "worst": "Past the edge of his reach the target slides along the limit, away from the pointer. Then the shutter flickers between two surfaces beside the front door.",
+      "would_quit_at": "never, but he would file three faults",
+      "says": "The sleepy man who asks '地震？' made me laugh, and then I saw the shutter flicker and could not stop looking at it."
+    },
+    {
+      "name": "Zara", "age": 17,
+      "stop_scrolling": 7, "beauty": 8, "fun": 6, "clear_without_help": 7, "original": 8, "finished": 8, "would_share": 6, "overall": 6,
+      "best": "Holding still until the ring closes while a dog growls at you for waiting. That is a real risk to weigh.",
+      "worst": "Some steps looked lost before she started, because the wrong foot was up and every reachable spot was houses. That feels like luck.",
+      "would_quit_at": "about 4:30, a few steps into the second night, with no best score to chase that she could see",
+      "says": "It's really cute and the ring trick is good, but give me a perfect-night target and stop giving me impossible steps."
+    }
+  ],
+  "live_view": [
+    {"name": "Naledi", "fun_to_watch": 8, "understood": 7, "charm": 9, "overall": 8, "worst": "The picture of the hole is a dark, blurry close-up, so the whole story hangs on its weakest shot. The repair is then shown from another angle, so there is no true before and after."},
+    {"name": "Raj", "fun_to_watch": 6, "understood": 5, "charm": 8, "overall": 6, "worst": "The opening shows a house of nine named rooms, a clock and a sign all at once, and he would not know where to look. He could not make out the hole even with a red ring round it."},
+    {"name": "Chloe", "fun_to_watch": 7, "understood": 8, "charm": 9, "overall": 8, "worst": "The cut to 'AI judges are still playing' interrupts the hole story just after it starts, and the same hole picture has to be shown again to get back to it."},
+    {"name": "Kenji", "fun_to_watch": 7, "understood": 7, "charm": 8, "overall": 7, "worst": "He wants to see what was wrong and how it was mended. 'Moss works and works' at 200 times speed shows neither, and the speed label changes between almost every shot."},
+    {"name": "Zara", "fun_to_watch": 5, "understood": 6, "charm": 7, "overall": 5, "worst": "About thirty seconds for one patched wall is slow. The row of judge scores is the tense part, and it is only glimpsed."}
+  ],
+  "top_fixes": [
+    {
+      "what": "Keep the foot under the pointer's direction at the edge of his reach. When the pointer is out of range, stop at the reachable spot nearest to it, and show the reach limit.",
+      "where": "0:46 to 0:51 at the Canals, again at 3:03 in the Hills",
+      "why": "Dragging from 520,600 to 500,680 moved the outline from about 578,610 to about 650,630: pointer left, foot right. The player loses trust in the only control there is.",
+      "severity": 3
+    },
+    {
+      "what": "Make sure each foot always has at least one quiet landing in reach, or let the player swap feet.",
+      "where": "0:46 at the Canals, 1:14 just before being caught, 3:18 in the Hills",
+      "why": "Several spots were tried each time and all were orange. Two of these cost a full meter and one ended in being caught, so losing felt like luck.",
+      "severity": 3
+    },
+    {
+      "what": "Teach that holding still tightens the ring and makes the step quieter. One word, 'wait', the first time the ring is wide would do.",
+      "where": "First few steps; found by accident at 1:32",
+      "why": "It is the best idea in the game and turns orange to white (1:48), but nothing points to it. A beginner lets go at once and never finds it.",
+      "severity": 2
+    },
+    {
+      "what": "Make the zZZ meter readable: what fills it, what the orange part means, how near you are to being caught.",
+      "where": "Top left, all game; clearest at 0:52 and 3:22 when a full meter emptied in one step",
+      "why": "It sits beside a running 'awake' total that does not decide when you are caught, so the two compete and being caught comes as a surprise.",
+      "severity": 2
+    },
+    {
+      "what": "Hide or reattach the wrist in the held-in sneeze. A flesh stump with a flat cut end pokes out below the hand, outside the sleeve.",
+      "where": "3:07, the sneeze close-up as the camera pulls back",
+      "why": "It is the largest view of the character during play and the joke is on his hand, so everyone is looking there.",
+      "severity": 2
+    },
+    {
+      "what": "Separate the two overlapping surfaces on the cottage window shutter.",
+      "where": "3:42 to 3:46, right side of the screen at the front door",
+      "why": "Teal and red-brown patches change shape from picture to picture, beside the best view in the game.",
+      "severity": 2
+    },
+    {
+      "what": "Thin out the frosty breath or let it drift away from his face.",
+      "where": "Snow night, 4:30 to 4:37",
+      "why": "The puff sits over his mouth and chin like a white beard and hides his expression after each step.",
+      "severity": 1
+    },
+    {
+      "what": "Give the second night something to chase, such as last night's number to beat shown at the start.",
+      "where": "Second night title and first steps",
+      "why": "Snow and the crosser note ('Home by TEN.') are lovely, but the four steps played were the same task and showed no target for a competitive player.",
+      "severity": 1
+    }
+  ],
+  "bugs": [
+    "Foot target moves opposite to the pointer at the limit of reach. Pointer dragged from 520,600 to 500,680 (down and left); the outline jumped right from about 578,610 to about 650,630. Pictures 0046 and 0048, about 0:47. Smaller repeat at about 3:03, pictures 0250 and 0254.",
+    "Cut-off wrist: during the held-in sneeze a flesh-coloured stump with a flat end sticks out below the hand, outside the sleeve. Picture 0258, 3:07.",
+    "Flickering surfaces on the cottage shutter: blocky red-brown patches over teal that change between pictures. Pictures 0311, 0312 and 0318, about 3:42 to 3:46."
+  ]
+}
