@@ -7,7 +7,7 @@ export const TUNE = {
   hover: 22, minLift: 8, riseSpeed: 34, liftK: 9, catchK: 19,
   fallA: 9, fallJ: 38,                     // slow at first, then faster: about 1.3 s from hover
   follow: 7.5,                             // how lazily the foot follows the finger, higher is snappier
-  silentV: 17, spanV: 90,                  // touchdown speed: below silentV is silent
+  silentV: 19, spanV: 88,                  // touchdown speed: below silentV is silent
   magnet: 2.5,
   wobbleFrom: 3.0, wobbleTo: 7.5, sway: 7,
   quietDelay: 0.7, quiet: 3.2, silentTreat: 5, softTreat: 11,
