@@ -40,3 +40,5 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 00:50 Moss fourth shift: noise ring, silent prize, dawn through the night, judge bugs. Tuck next: twitch, totter, hair seam. Then Fig.
 - 00:55 Bramble third shift done (noise ring numbers, fair stumbles, no lazy clicking, touch drag, dogs). Fig second shift: Mum's first note, reward for silence, share answer, secret ending, forecast, still picture while loading
 - PLAN "Every night is different": night 1 clear, night 2 snow (quiet, slippery, footprints stay), night 3 storm (thunder covers noise). Bramble owns state.night, ?night=n and rules; Moss weather; Pip sound; Fig note and names
+- Order agreed with the coordinator: truth of the footprint proven by a bot (Otto, notes/TRUTH.md), then snow night. FEATURE FREEZE 8 a.m. Live view scored charm 8.4 but understood 5.67: Wren must make who is doing what clearer before the final clip. Fact sheet must give both 7.07 and the early build's 6.0
+- 01:12 Moss fourth shift done (amber ring, fireflies, dawn, barks). Bramble fourth shift: honest feet, framing, nights 2 snow and 3 storm
