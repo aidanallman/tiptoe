@@ -60,3 +60,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 02:06 truth rerun on 81f6d09: zero quiet lies on nights 1, 2, 3 (7093 landings). Waiting for Moss's lit wire, then freeze and round 2 (two panels at a time, plus control lantern)
 - 02:10 ROUND 2 opens on frozen commit ce8e8de. Panels run as fresh agents, sessions judge-a2 ... judge-h2, papers in tools/judge/panels/round2, plus control lantern (panel D people, laptop, early build). Order: A, B, C, D, E, F, G, H, lantern
 - 02:15 Moss done (wire, blink, wind). Kit hired: trailer rig, storyboard, animatic, draft stills (tools/film, deliverables). Bramble todo after round 2: HAIR 130 to 140 in src/camera.js, tuft clips in wide
+- 02:32 Wren third shift done: billboard, plain sentences, live-view-2.jpg, clip 03b on the drive (never use 03 without b). Still to do: dawn clip after 07:15, caption higher in wide portrait shots, final 20 to 30 s clip
