@@ -1,0 +1,35 @@
+{
+ "round": "round4",
+ "judges": 10,
+ "panels": 2,
+ "game": {
+  "stop_scrolling": 8.2,
+  "beauty": 8.8,
+  "fun": 7.1,
+  "clear_without_help": 7.7,
+  "original": 8.7,
+  "finished": 7.8,
+  "would_share": 7.6,
+  "overall": 7.5
+ },
+ "median_overall": 8,
+ "lowest": [
+  "Dmitri 31 (laptop) 6: No skill ceiling. In the snow run I parked the pointer in one place and nearly every early step was silent. The foot takes over a second to come down however fast I play, waiting in the air costs nothing, and being caught only sends me back a few steps.",
+  "Rosa 71 (phone) 7: When the foot reaches its limit it simply stops following her finger and nothing says why. She thinks she broke it.",
+  "Ji-woo 16 (phone) 7: Too easy for too long. The first minute has hardly any danger, and the Zs refill so fast that mistakes stop mattering.",
+  "Fatima 58 (laptop) 7: It told me to hold and to let go, but never that I can choose where the foot goes. I found that only when I moved the mouse by chance.",
+  "Noah 27 (laptop) 7: On the snow night the white outline on white ground at the front door is close to invisible, and the thing I am told to avoid is hidden behind a flower pot.",
+  "Chidi 41 (phone) 8: One night is the same action more than twenty times, and he would not start a second one by himself."
+ ],
+ "phone": 7.8,
+ "laptop": 7.2,
+ "would_quit": [
+  "Chidi: 3:45, after Mum's note, satisfied; he hands the phone back to Amara",
+  "Rosa: 2:42, nearly, when the foot stopped obeying among the farmhouses with every Z orange",
+  "Ji-woo: 5:50, in the easy opening of the second night, unless a harder goal shows up",
+  "Dmitri: about 5:00, after the second ending, because there is no time, no rank and no reason to route it",
+  "Fatima: 0:30, if she had stepped on the church again without knowing she could aim; otherwise finishes one night",
+  "Noah: about 4:45, at the front door in the snow, after trying four spots that were all marked bad"
+ ],
+ "live_view": null
+}
