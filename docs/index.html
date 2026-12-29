@@ -24,7 +24,7 @@
 <noscript><style>#hush svg{display:none}</style><p style="position:fixed;inset:40% 24px auto;text-align:center;color:#f3e7cd;font:20px system-ui;z-index:9">Tiptoe needs JavaScript to take its first step.</p></noscript>
 <script>
 // Fetches the game with patience: three tries, never waiting on a silent line, then a note that a tap clears. The page is never just blank.
-(function(){var SRC='./code/v/tiptoe.js?my8oez2t',D=document,n=0,busy=0,dead=0,wake=null,timer;
+(function(){var SRC='./code/v/tiptoe.js?my8qqskm',D=document,n=0,busy=0,dead=0,wake=null,timer;
 function h(){return D.getElementById('hush')}
 function note(){var e=h();if(window.__nogl||(window.__tiptoe&&window.__tiptoe.ready))return;if(!e){e=D.createElement('div');e.id='hush';D.body.appendChild(e)}D.documentElement.classList.remove('awake');if(!D.getElementById('lost')){var p=D.createElement('p');p.id='lost';p.tabIndex=0;p.textContent="The city didn't answer. Tap to try again.";e.appendChild(p)}e.classList.add('lost')}
 function clear(){var p=D.getElementById('lost');if(p){p.remove();h().classList.remove('lost')}}
