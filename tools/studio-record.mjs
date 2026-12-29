@@ -1,0 +1,15 @@
+// Films the live view, frame by frame, from the real log. Never drops a frame, never needs a fast machine.
+//   node tools/studio-record.mjs --out name.mp4 [--secs 24] [--fps 30] [--size 1080x1920] [--query "last=200&speed=8&sock=12"]
+// last = start this many real seconds before the newest event (or from=ISO time), speed = how fast the night runs, sock = when the giant passes.
+import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { lock } from './browser-lock.mjs';
+const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dir = path.join(execFileSync('sh', [path.join(root, 'tools/workdir.sh')], { encoding: 'utf8' }).trim(), 'studio'); fs.mkdirSync(dir, { recursive: true }); const out = path.resolve(dir, opt('out', 'studio.mp4'));
+if (fs.existsSync(out)) { console.error('already filmed, pick another name: ' + path.basename(out)); process.exit(1); }
+const [w, h] = opt('size', '1080x1920').split('x').map(Number), fps = +opt('fps', 30), secs = +opt('secs', 24), g = path.join(root, '../.gpu-lock');
+for (let i = 0; ; i++) { try { fs.mkdirSync(g); break; } catch { if (!i) console.log('waiting for the machine lock'); if (i > 240) process.exit(2); await new Promise(r => setTimeout(r, 5000)); } } process.on('exit', () => { try { fs.rmdirSync(g); } catch {} }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
+await lock(); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
+await p.goto(`http://localhost:5225/studio/?harness=1&replay=1&${opt('query', 'last=200&speed=8&sock=12')}`); await p.waitForSelector('body[data-ready]', { timeout: 90000 });
+const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+const t0 = Date.now(), N = Math.round(secs * fps); for (let i = 0; i < N; i++) { const u = await p.evaluate(dt => { __studio.step(dt); return document.querySelector('canvas').toDataURL('image/jpeg', .95); }, 1 / fps); if (!ff.stdin.write(Buffer.from(u.slice(23), 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); }
+ff.stdin.end(); await new Promise(r => ff.on('close', r)); await b.close(); console.log(path.basename(out), N, 'frames in', ((Date.now() - t0) / 1000).toFixed(0) + ' s', (fs.statSync(out).size / 1e6).toFixed(1) + ' MB'); process.exit(0);

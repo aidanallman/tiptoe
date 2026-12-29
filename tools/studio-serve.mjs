@@ -3,7 +3,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), port = +(process.env.PORT || 5225);
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jsonl': 'text/plain', '.md': 'text/plain' };
-const logs = ['studio/events.jsonl', 'studio/activity.jsonl'].map(f => ({ f: path.join(root, f), pos: 0, ino: 0 })), rooms = new Set();
+const logs = ['studio/events.jsonl', '.tmp/studio/activity.jsonl'].map(f => ({ f: path.join(root, f), pos: 0, ino: 0 })), rooms = new Set();
 const lines = b => b.toString('utf8').split('\n').filter(Boolean);
 const history = () => logs.flatMap(l => { try { return lines(fs.readFileSync(l.f)); } catch { return []; } });
 const send = (r, name, data) => r.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -20,7 +20,8 @@ http.createServer((q, r) => {
   let p; try { p = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { r.writeHead(400).end(); return; }
   if (p === '/') { r.writeHead(302, { location: '/studio/' }).end(); return; }
   if (p === '/live') { r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' }); send(r, 'history', history()); rooms.add(r); q.on('close', () => rooms.delete(r)); return; }
-  if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p), rel = path.relative(root, f);
+  if (p.endsWith('/')) p += 'index.html'; const f0 = path.join(root, p), rel = path.relative(root, f0);
   if (rel.startsWith('..') || rel.split(path.sep).some(x => x.startsWith('.')) || rel === path.join('studio', 'local.json')) { r.writeHead(403).end(); return; }
+  const f = /^studio\/(activity\.jsonl|totals\.json|shots\/[0-9a-f]{12}\.jpg)$/.test(rel) ? path.join(root, '.tmp', rel) : f0; // the freshest copy lives behind .tmp
   fs.stat(f, (e, s) => { if (e || !s.isFile()) { r.writeHead(404).end('not found'); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); });
 }).listen(port, '127.0.0.1', () => console.log('studio live view on http://localhost:' + port + '/studio/'));

@@ -1,59 +1,59 @@
 {
- "updated": "2026-12-29T03:53:26.552Z",
+ "updated": "2026-12-29T04:04:44.694Z",
  "agents": {
   "juno": {
-   "tools": 28,
+   "tools": 46,
    "errors": 1,
-   "written": 193,
-   "input": 42,
-   "output": 43512,
-   "cacheRead": 2391317,
-   "cacheWrite": 136639
+   "written": 199,
+   "input": 82,
+   "output": 50637,
+   "cacheRead": 5486900,
+   "cacheWrite": 160997
   },
   "moss": {
-   "tools": 6,
+   "tools": 17,
    "errors": 0,
-   "written": 0,
-   "input": 12,
-   "output": 16460,
-   "cacheRead": 383473,
-   "cacheWrite": 83927
+   "written": 295,
+   "input": 26,
+   "output": 53855,
+   "cacheRead": 1198406,
+   "cacheWrite": 257661
   },
   "tuck": {
-   "tools": 7,
+   "tools": 17,
    "errors": 0,
-   "written": 485,
-   "input": 14,
-   "output": 47436,
-   "cacheRead": 485135,
-   "cacheWrite": 83883
+   "written": 1148,
+   "input": 30,
+   "output": 120337,
+   "cacheRead": 1672496,
+   "cacheWrite": 193885
   },
   "pip": {
-   "tools": 5,
+   "tools": 8,
    "errors": 0,
    "written": 241,
-   "input": 10,
-   "output": 22254,
-   "cacheRead": 290282,
-   "cacheWrite": 78029
+   "input": 16,
+   "output": 27906,
+   "cacheRead": 430030,
+   "cacheWrite": 176940
   },
   "bramble": {
-   "tools": 9,
-   "errors": 0,
-   "written": 384,
-   "input": 16,
-   "output": 31320,
-   "cacheRead": 626207,
-   "cacheWrite": 97601
+   "tools": 36,
+   "errors": 1,
+   "written": 1115,
+   "input": 62,
+   "output": 101252,
+   "cacheRead": 4745009,
+   "cacheWrite": 218815
   },
   "wren": {
-   "tools": 6,
+   "tools": 15,
    "errors": 0,
-   "written": 196,
-   "input": 12,
-   "output": 24908,
-   "cacheRead": 401009,
-   "cacheWrite": 96570
+   "written": 801,
+   "input": 30,
+   "output": 128908,
+   "cacheRead": 1472911,
+   "cacheWrite": 202054
   },
   "fig": {
    "tools": 6,

@@ -9,7 +9,8 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 import { execFile, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(REPO, 'studio/activity.jsonl'), TOTALS = path.join(REPO, 'studio/totals.json'), SHOTS = path.join(REPO, 'studio/shots');
+// Written live behind .tmp/ (off the synced Desktop); a snapshot goes into studio/ every 15 minutes, for the repo and the published replay.
+const LIVE = path.join(REPO, '.tmp/studio'), SNAP = path.join(REPO, 'studio'); const OUT = path.join(LIVE, 'activity.jsonl'), TOTALS = path.join(LIVE, 'totals.json'), SHOTS = path.join(LIVE, 'shots');
 let base = process.env.TIPTOE_SESSION; if (!base) try { base = JSON.parse(fs.readFileSync(path.join(REPO, 'studio/local.json'), 'utf8')).session; } catch {}
 if (!base) { console.error('Set TIPTOE_SESSION or studio/local.json'); process.exit(1); }
 base = base.replace(/^~(?=\/)/, os.homedir());
@@ -137,9 +138,12 @@ const count = () => { const o = { updated: new Date().toISOString(), agents: tot
 const PID = path.join(REPO, '.tmp/studio-collect.pid'), once = process.argv.includes('--once');
 if (!once) { let p = 0; try { p = +fs.readFileSync(PID, 'utf8'); process.kill(p, 0); } catch { p = 0; } if (p && p !== process.pid) { console.log('already running'); process.exit(0); }
   fs.mkdirSync(path.dirname(PID), { recursive: true }); fs.writeFileSync(PID, String(process.pid)); }
-fs.mkdirSync(SHOTS, { recursive: true });
+fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(path.join(SNAP, 'shots'), { recursive: true });
+for (const f of fs.readdirSync(path.join(SNAP, 'shots'))) if (SHOT.test(f) && !fs.existsSync(path.join(SHOTS, f))) fs.copyFileSync(path.join(SNAP, 'shots', f), path.join(SHOTS, f)); // .tmp was emptied: the repo remembers
+if (!fs.existsSync(OUT) && fs.existsSync(path.join(SNAP, 'activity.jsonl'))) fs.copyFileSync(path.join(SNAP, 'activity.jsonl'), OUT);
+function snapshot() { count(); for (const f of ['activity.jsonl', 'totals.json']) fs.copyFileSync(path.join(LIVE, f), path.join(SNAP, f)); for (const f of fs.readdirSync(SHOTS)) if (SHOT.test(f) && !fs.existsSync(path.join(SNAP, 'shots', f))) fs.copyFileSync(path.join(SHOTS, f), path.join(SNAP, 'shots', f)); }
 const all = sweep(); let old = []; try { old = fs.readFileSync(OUT, 'utf8').trim().split('\n'); } catch {}
 if (all.length >= old.length * .8) { fs.writeFileSync(OUT + '.tmp', text(all)); fs.renameSync(OUT + '.tmp', OUT); } // same night, retold with today's rules
 else { const last = JSON.parse(old.at(-1)).t; fs.appendFileSync(OUT, text(all.filter(e => e.t > last))); }
-count(); console.log(new Date().toISOString(), 'backfilled', all.length, 'events from', tails.size, 'transcripts');
-if (!once) { let k = 0; setInterval(() => { try { const L = sweep(); if (L.length) fs.appendFileSync(OUT, text(L)); if (++k % 10 === 0) count(); } catch (e) { console.log(new Date().toISOString(), 'hiccup', e.code || e.name); } }, 1500); }
+await thumbs; snapshot(); console.log(new Date().toISOString(), 'backfilled', all.length, 'events from', tails.size, 'transcripts');
+if (!once) { let k = 0; setInterval(() => { try { const L = sweep(); if (L.length) fs.appendFileSync(OUT, text(L)); if (++k % 40 === 0) count(); if (k % 600 === 0) snapshot(); } catch (e) { console.log(new Date().toISOString(), 'hiccup', e.code || e.name); } }, 1500); }
