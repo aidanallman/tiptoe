@@ -2,7 +2,7 @@
 // node dev/walk.mjs out-prefix [--grey] [--district n] [--steps n] [--only wide|tall]
 import { chromium } from 'playwright-core'; import { lock } from '../tools/browser-lock.mjs';
 const a = process.argv.slice(2), out = a[0], opt = (n, d) => { const i = a.indexOf('--' + n); return i < 0 ? d : a[i + 1]; };
-await lock(); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+await lock(); setTimeout(() => { console.error('walk: gave up after 150 s'); process.exit(2); }, 150000).unref(); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 for (const [name, w, h, touch] of [['wide', 1280, 720, false], ['tall', 390, 844, true]]) {
   if (opt('only') && opt('only') !== name) continue;
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch }), p = await c.newPage();
@@ -14,11 +14,11 @@ for (const [name, w, h, touch] of [['wide', 1280, 720, false], ['tall', 390, 844
   const move = async (x, y) => { X = x; Y = y; return touch ? cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }) : p.mouse.move(x, y); };
   const up = async () => touch ? cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : p.mouse.up();
   const scr = (x, z) => p.evaluate(([x, z]) => { const v = new __tiptoe.THREE.Vector3(x, 0, z).project(__tiptoe.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, [x, z]);
-  await S(1); await shot('0title'); await down(); await up(); await S(3.5); 
+  await S(1); await shot('0title'); for (let i = 0; i < 4 && (await S(0.1)).phase === 'title'; i++) { await down(); await S(0.1); await up(); await S(3); } 
   if (opt('district')) { await p.evaluate(d => __tiptoe.teleport(d), +opt('district')); await S(1); }
   await shot('1rest'); const N = +opt('steps', 2);
   for (let i = 0; i < N; i++) {
-    X = w * (touch ? 0.6 : 0.5); Y = h * (touch ? 0.8 : 0.62); await down(); let s = await S(0.7); while (!s.up && s.phase === 'play') { s = await S(0.5); if (s.air > 9) break; }
+    X = w * (touch ? 0.6 : 0.5); Y = h * (touch ? 0.8 : 0.62); await down(); let s = await S(0.7); for (let k = 0; !s.up && s.phase === 'play' && k < 6; k++) { if (k === 3) { await up(); await S(0.2); await down(); } s = await S(0.5); }
     const goal = await p.evaluate(() => { const T = __tiptoe, s = T.state, st = s.feet[1 - s.active]; let r = null, bd = 99; for (const q of T.map.route) { const d = Math.abs(q.z - st.z - 34); if (d < bd) { bd = d; r = q; } } return r; });
     for (let k = 0; k < 8; k++) { const [gx, gy] = await scr(goal.x, goal.z); if (touch) { const [dx, dy] = await scr(s.drop.x, s.drop.z); await move(X + (gx - dx) * 0.5, Y + (gy - dy) * 0.5); } else await move(gx, gy); s = await S(0.12); }
     if (i < 3) await shot(`2held${i}`); console.log(name, 'step', i, 'aim error', (s.drop.x - goal.x).toFixed(1), (s.drop.z - goal.z).toFixed(1), 'hits', s.hits.join()); await up(); s = await S(0.95); if (i < 3) await shot(`3fall${i}`); for (let k = 0; k < 20 && s.up; k++) s = await S(0.1); if (i < 3) await shot(`4land${i}`); await S(0.8);
