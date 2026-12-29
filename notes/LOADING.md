@@ -19,6 +19,8 @@ Whole network at 1.5 Mbit/s with 300 ms delay: live at 16.1 s. Nothing lost: liv
 
 32 lost-file cases: none stuck, no page errors. Also checked: a tap while the file is still gone brings the note back, a key recovers once it returns, lost sound is asked for again.
 
-Not covered: the page itself (`index.html`) failing shows the browser's own error. `giant-high.bin` is not asked for on a phone, so its fall back to the light giant has not been run.
+On a laptop (`... docs laptop`), with `giant-high.bin` lost the light giant stands in: live at 4 s when dropped, 2 s on 404, 18 s when stalled.
+
+Not covered: the page itself (`index.html`) failing shows the browser's own error.
 
 The public site changes only after `node tools/release.mjs` and a push.

@@ -70,6 +70,14 @@ if (args[0] === 'list') {
     }
     note(out); await context.close();
   }
+} else if (args[0] === 'laptop') {
+  // A laptop asks for the fine giant; lose it and the light one must stand in.
+  for (const kind of ['dropped always', '404', 'stalled']) {
+    fault = { file: 'assets/giant/giant-high.bin', kind }; seen = new Set(); const context = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await context.newPage(), t0 = Date.now();
+    await page.goto(base, { waitUntil: 'commit' });
+    const first = await page.waitForFunction(() => window.__tiptoe?.ready ? 'live' : document.getElementById('lost') ? 'message' : null, null, { timeout: 45000 }).then(h => h.jsonValue(), () => 'STUCK');
+    note({ file: fault.file, fault: kind, first, at: +((Date.now() - t0) / 1000).toFixed(1), askedHigh: seen.has(fault.file), askedLight: seen.has('assets/giant/giant-low.bin') }); await context.close();
+  }
 } else if (args[0] === 'slow') note(await visit(null, { slow: true }));
 else {
   const files = JSON.parse(fs.readFileSync(path.join(OUT, 'files.json'))), cases = files.flatMap(file => ['dropped once', 'dropped always', 'stalled', '404'].map(kind => ({ file, kind })));
