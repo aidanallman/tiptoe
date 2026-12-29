@@ -1,0 +1,159 @@
+{
+  "panel": "E",
+  "device": "phone",
+  "runs": [
+    {
+      "ending": "Got home at 2:49 with 101 people awake, 32 steps, 21 silent, one statue. Mum's letter: 'You sneak like a brass band on a trampoline.'",
+      "notes": "Played first as Linh and Mateo. Followed the first 'slide' hint off a safe spot and woke 3 people on step one. Lost a long fight with the reach limit beside a church (0:36 to 0:42) and woke 19 at once, which emptied most of the meter. Stepped on parked cars, then on houses, and got the 'Just a statue.' scene at 1:36, which put me back at the start of Tram Town. Second half went better: tram wire, held-in sneeze at 2:15, the turn for home, the giant front door. About 2 min 40 s of game time from opening to door."
+    },
+    {
+      "ending": "Not finished. Stopped from the pause screen in The Canals, 7 awake.",
+      "notes": "Second night has snow, visible breath, snow in the hair, and the note now says TEN in capitals. A quick tap does not step, and the game answers with 'hold', which is right. Waited out a cat on one leg: it left in under a second and the outline went white. Kept standing for about 8 s to test balance: he wobbled, then toppled into a step by himself. Seven quiet landings in a row in the old town, mostly by accepting or slightly stretching the spot offered. Then stepped on houses and on a cat on purpose."
+    }
+  ],
+  "people": [
+    {
+      "name": "Mateo",
+      "age": 22,
+      "stop_scrolling": 7,
+      "beauty": 9,
+      "fun": 6,
+      "clear_without_help": 7,
+      "original": 9,
+      "finished": 9,
+      "would_share": 7,
+      "overall": 7,
+      "best": "The giant sock and the big toe dropping into the street, and later the statue pose under the searchlights.",
+      "worst": "The first two seconds are an empty street at night, which is all the time he gives anything. After that every step is the same slow lift, aim, let go.",
+      "would_quit_at": "0:02 if the thumb is already moving, because nothing has happened yet. If he stays, about 0:40, when the foot kept sliding onto the church while he pulled the other way.",
+      "says": "The foot is crazy, but show me the foot first, not the street."
+    },
+    {
+      "name": "Aisha",
+      "age": 33,
+      "stop_scrolling": 8,
+      "beauty": 9,
+      "fun": 7,
+      "clear_without_help": 8,
+      "original": 9,
+      "finished": 9,
+      "would_share": 9,
+      "overall": 8,
+      "best": "Mum's letter with the photo of him as a statue. It is personal to the run, funny in one glance, and people woken up complain in their own languages.",
+      "worst": "'Tell someone' only said the link was copied. She wants the letter or the statue photo itself to send, because that is the joke.",
+      "would_quit_at": "never",
+      "says": "The letter from Mum is the thing I would send, so let me send the letter."
+    },
+    {
+      "name": "Bill",
+      "age": 67,
+      "stop_scrolling": 6,
+      "beauty": 8,
+      "fun": 6,
+      "clear_without_help": 6,
+      "original": 8,
+      "finished": 8,
+      "would_share": 5,
+      "overall": 7,
+      "best": "The workmanship: the knit of the sweater, the darned patch on the sock, tram wires that twang, footprints left in the snow.",
+      "worst": "The control is not true at full reach. He pushes straight ahead and the foot goes off to the side, three separate times.",
+      "would_quit_at": "0:40, at the church, annoyed at the foot. He would come back once because the character is well made.",
+      "says": "Somebody cared about that sweater, now fix the slop in the steering."
+    },
+    {
+      "name": "Linh",
+      "age": 11,
+      "stop_scrolling": 9,
+      "beauty": 9,
+      "fun": 8,
+      "clear_without_help": 7,
+      "original": 9,
+      "finished": 9,
+      "would_share": 9,
+      "overall": 8,
+      "best": "Getting caught and pretending to be a statue, then having to hold in the sneeze. Her brother would ask for both again.",
+      "worst": "She did what the hand said and slid the very first step, and that woke people up. Stepping on the cat did nothing funny.",
+      "would_quit_at": "never, she starts the snow night straight away",
+      "says": "Do the statue again, step on all the houses!"
+    },
+    {
+      "name": "Oskar",
+      "age": 48,
+      "stop_scrolling": 7,
+      "beauty": 9,
+      "fun": 7,
+      "clear_without_help": 8,
+      "original": 9,
+      "finished": 9,
+      "would_share": 8,
+      "overall": 8,
+      "best": "No ads, no menu, no sign-up. One touch and he is walking, a whole story in under three minutes, and an ending every parent recognises.",
+      "worst": "About six and a half seconds pass before the title and the hand appear, and nothing tells him he may touch earlier.",
+      "would_quit_at": "never, though he was impatient at 0:05",
+      "says": "I am that mother in the armchair, and my children will hear about this one."
+    }
+  ],
+  "live_view": [
+    {"name":"Mateo","fun_to_watch":6,"understood":6,"charm":8,"overall":6,"worst":"The first frame is ten tiny rooms at once with nothing to look at first, and the hole that starts the story is a blurry dark smudge in a red circle."},
+    {"name":"Aisha","fun_to_watch":7,"understood":8,"charm":9,"overall":8,"worst":"The problem shot is too murky for a story this neat. The repaired wall is clear, the broken one is not, so the before and after does not land."},
+    {"name":"Bill","fun_to_watch":5,"understood":6,"charm":7,"overall":6,"worst":"It says Moss works and works, but he never sees what the work was. A leafy puppet and a finished wall do not show him how it got fixed."},
+    {"name":"Linh","fun_to_watch":8,"understood":7,"charm":9,"overall":8,"worst":"The judges cut in just after Kit finds the hole, and she wants to see Moss go and fix it."},
+    {"name":"Oskar","fun_to_watch":6,"understood":7,"charm":8,"overall":7,"worst":"The hole is hard to see, and the cut to the judges delays a simple story about one wall."}
+  ],
+  "top_fixes": [
+    {
+      "what": "At full reach the footprint slides sideways when the finger keeps going forward. Stop it dead at the limit along the finger's line, and show that the leg is at full stretch.",
+      "where": "0:30, 0:39, 0:41 and 1:10, any long step",
+      "why": "It feels like the game disobeys. Pulling down moved the print 60 to 85 pixels sideways onto a church, and that one step woke 19 people and emptied most of the meter. It is the main reason anyone here would quit.",
+      "severity": 3
+    },
+    {
+      "what": "The first lesson says 'slide' while the foot is already over a safe white spot. Following it moves the foot onto houses. Either start the first foot over something bad so that sliding fixes it, or say 'let go' first.",
+      "where": "0:13 to 0:18, first step",
+      "why": "An obedient beginner is punished for obeying. The word also flipped from slide to 'let go' and back to 'slide' within half a second.",
+      "severity": 3
+    },
+    {
+      "what": "Bring the foot in during the first second.",
+      "where": "0:00 to 0:02",
+      "why": "The strongest image in the game arrives at 2.5 s, after two seconds of empty street. A scrolling viewer has gone by then.",
+      "severity": 2
+    },
+    {
+      "what": "Make the result of an orange landing match its warning. Give the cat a clear reaction when stepped on, and let the meter visibly pay for it.",
+      "where": "3:53 (cat, second night), 1:27 (dog by the striped roof)",
+      "why": "Both landings were outlined orange, and the sleep meter was higher afterwards. The cat gave no visible sound bubble or jump. The colour stops meaning anything.",
+      "severity": 2
+    },
+    {
+      "what": "Let people send the letter or the statue photo as a picture, with the link.",
+      "where": "End letter, 'Tell someone'",
+      "why": "The letter is the funniest and most personal thing in the game, and the button only reported a copied link.",
+      "severity": 2
+    },
+    {
+      "what": "Raise the camera or thicken the footprint once he walks side-on.",
+      "where": "2:30 to 2:40, Nearly home",
+      "why": "The outline becomes a thin flat strip at the bottom of his foot, so it is hard to tell which houses or trees it touches, right at the finish.",
+      "severity": 2
+    },
+    {
+      "what": "Retire the pointing hand once the player has taken a few good steps.",
+      "where": "Every landing, still there at 3:36 in the second night",
+      "why": "A cartoon hand sits over his sleeve and shoes during the landing, the best moment to look at him.",
+      "severity": 1
+    },
+    {
+      "what": "Darken or thicken the safe outline on snow.",
+      "where": "Second night, from 3:16",
+      "why": "White on white. The safe spot is much harder to read than on the first night.",
+      "severity": 1
+    }
+  ],
+  "bugs": [
+    "Footprint moves sideways, away from the finger, at full reach. Finger 300,755 to 305,805 moved the print about 80 px left (pictures 0026 and 0028, about 0:30). Finger 135,695 to 125,750 moved it about 75 px right (0038 and 0040, about 0:38). Finger 25,745 to 20,775 moved it about 80 px right (0046 and 0048, about 0:41).",
+    "White, safe outline over a line of wire, then 'TWANNNG!' on landing (pictures 0190 and 0191, 2:14). It also printed 'shhhh...' for the same step.",
+    "After 'Tell someone' the letter jumps up about 30 px to fit 'The link is copied. Paste it to a friend.', so a second tap where 'Sneak out again' had been missed the button, and the message sits against the bottom edge of the screen (pictures 0234, 0236 and 0238, about 3:00).",
+    "Stepping on a cat inside an orange outline: no visible reaction from the cat and the sleep meter was fuller on the next step (pictures 0293 and 0296, 3:52 to 3:55)."
+  ]
+}
