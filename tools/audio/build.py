@@ -1,7 +1,7 @@
 """Renders every sound, balances each one to a chosen loudness, packs them into three mp3 files (a: first, b: the rest, c: weather) and writes src/audio/bank.js.
     python3 tools/audio/build.py            (about 15 s, one process)
 Targets are LUFS over the loudest 200 ms, so a cat and a cello can be compared fairly."""
-import json, os, subprocess, sys, time
+import hashlib, json, os, subprocess, sys, time
 sys.dont_write_bytecode = True
 from dsp import *
 import instruments as I, voices as Vx, effects as E, tune
@@ -68,6 +68,8 @@ def main():
     keys = {d: {'shift': k[0], 'mode': k[1], 'start': tune.START[d]} for d, k in tune.KEYS.items()}
     with open(os.path.join(ROOT, 'src', 'audio', 'bank.js'), 'w') as fh:
         fh.write('// Written by tools/audio/build.py. Edit the Python, then run it again.\n// SOUNDS: name -> [file, start s, length s, gain, loops?]. TUNE cells: [pickup, landing, bass, [inner voices]] as midi notes.\n')
+        ver = hashlib.md5(b''.join(open(os.path.join(OUT, 'tiptoe-%s.mp3' % f), 'rb').read() for f in tr)).hexdigest()[:8]
+        fh.write('export const VERSION = "%s";      // keeps an old cached file from meeting a new list\n' % ver)
         fh.write('export const MARK = %s;\nexport const SOUNDS = {\n%s\n};\n' % (MARK, ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in bank.items())))
         fh.write('export const TUNE = %s;\nexport const KEYS = %s;\n' % (json.dumps({m: tune.cells(m) for m in ('minor', 'major')}), json.dumps(keys)))
     if '-v' in sys.argv:

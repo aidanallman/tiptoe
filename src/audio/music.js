@@ -39,7 +39,7 @@ export function createMusic(E) {
     lead(m1, t, g, c); n('bass', lowBass(A[2]), { t, gain: 0.95 * g }); lead(M(B[0]), t + 2 * e, 0.8 * g, c); lead(m2, t + 3 * e, 1.0 * g, c); n('bass', lowBass(B[2]), { t: t + 3 * e, gain: 0.62 * g });
     if (c.bow) { n('arco', lowBass(A[2]), { t, gain: 0.8 * g, dur: 2.6 * e, release: 0.25, send: 0.3, pan: -0.2 }); n('arco', lowBass(B[2]), { t: t + 3 * e, gain: 0.7 * g, dur: 2.7 * e, release: 0.4, send: 0.3, pan: -0.2 }); }
     const s = (cel, at, k) => cel[3].forEach((m, j) => { if (j < 3 - thin) n(c.soft, M(m), { t: at + j * 0.013, gain: k * g * (box ? 0.7 : 1), pan: -0.35 + j * 0.3, lp: box ? 0 : 2600 }); });
-    s(A, t + 0.012, 0.26); s(A, t + e, 0.2); s(B, t + 4 * e, 0.17); if (thin < 1) s(B, t + 5 * e, 0.12);
+    s(A, t + 0.012, 0.26); if (joy < 5) s(A, t + e, 0.2); s(B, t + 4 * e, 0.17); if (thin < 1 && joy < 5) s(B, t + 5 * e, 0.12);
     if (c.brush) { E.play('brush', { t: t + e, gain: 0.8 * c.brush * g, bus: 'music', pan: 0.3, tag: 'tune' }); E.play('swish', { t: t + 2.6 * e, gain: 0.9 * c.brush * g, bus: 'music', pan: 0.35, tag: 'tune' }); E.play('brush', { t: t + 4 * e, gain: 0.55 * c.brush * g, bus: 'music', pan: 0.3, tag: 'tune' }); }
     if (joy < 1) return;
     n('celesta', hi(m1), { t, gain: 0.95 * g, send: 0.5 }); n('celesta', hi(m2), { t: t + 3 * e, gain: 0.6 * g, send: 0.5 }); n('celesta', hi(M(A[3][2])), { t: t + 0.09, gain: 0.4 * g, pan: 0.3, send: 0.6 });
@@ -50,7 +50,7 @@ export function createMusic(E) {
     if (joy > 5) { n('glass', M(A[3][2]) + 12, { t, gain: 0.6 * g, dur: 5 * e, release: 0.8, send: 0.6, pan: -0.5 }); const lo = lowBass(A[2]) - 12; if (lo > 33) n('bass', lo, { t, gain: 0.6 * g }); }
     if (joy > 6) { for (const [k, m] of [[1, A], [2, A], [4, B], [5, B]]) n('bassoon', lowBass(m[2]) + (k % 3 === 1 ? 7 : 12), { t: t + k * e, gain: 0.42 * g, dur: 0.1, pan: -0.45 }); E.play('block', { t: t + 3 * e, gain: 0.5 * g, bus: 'music', pan: -0.5, tag: 'tune' }); }
     if (joy > 7) {                                              // tip, toe: a tiny orchestra of whispers, and the sleepers hum the chord without waking
-      for (const [k, w] of [[0, 1], [2, 0], [3, 1], [5, 0]]) for (const p of [-0.75, -0.3, 0.35, 0.8]) E.play('wh' + w, { t: t + k * e + 0.004 + Math.random() * 0.022, gain: (k % 3 ? 0.55 : 0.8) * (0.8 + Math.random() * 0.4), rate: 0.9 + Math.random() * 0.25, pan: p, bus: 'music', send: 0.35, tag: 'tune' });
+      for (const [k, w] of [[0, 1], [2, 0], [3, 1], [5, 0]]) for (const p of E.small ? [-0.6, 0.6] : [-0.75, -0.3, 0.35, 0.8]) E.play('wh' + w, { t: t + k * e + 0.004 + Math.random() * 0.022, gain: (k % 3 ? 0.55 : 0.8) * (0.8 + Math.random() * 0.4), rate: 0.9 + Math.random() * 0.25, pan: p, bus: 'music', send: 0.35, tag: 'tune' });
       A[3].forEach((m, j) => { let q = M(m); while (q > 63) q -= 12; n('hum', q, { t: t + 0.05 + j * 0.03, gain: 0.3, dur: 5 * e, attack: 0.12, release: 0.5, pan: [-0.8, 0.8, 0][j], send: 0.6 }); });
     }
   }

@@ -1,5 +1,5 @@
 // The desk: context, unlock, buses, ducking, reverb, limiter and a small sampler. Silent and harmless until unlocked.
-import { SOUNDS, MARK } from './bank.js';
+import { SOUNDS, MARK, VERSION } from './bank.js';
 import { get } from '../fetch.js';
 
 const SR = 44100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -13,7 +13,7 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
 
   // ---- files. Fetched early, decoded without touching the speakers, cut into separate sounds.
   const places = base ? [base] : [new URL('../../assets/audio/', import.meta.url).href, 'assets/audio/'];
-  async function grab(f) { for (const p of places) { try { return await get(p + 'tiptoe-' + f + '.mp3'); } catch { /* try the next place */ } } throw new Error('no sound file ' + f); }
+  async function grab(f) { for (const p of places) { try { return await get(p + 'tiptoe-' + f + '.mp3?v=' + VERSION); } catch { /* try the next place */ } } throw new Error('no sound file ' + f); }
   const decode = ab => new Promise((ok, no) => { const c = new OAC(1, 1, SR), p = c.decodeAudioData(ab, ok, no); p?.catch?.(no); });
   async function load(f) {
     const big = await decode(await grab(f)), d = big.getChannelData(0), sr = big.sampleRate; let at = 0, top = 0;
@@ -76,7 +76,7 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
     return { g, all: [src, g, ...extra], pan: extra.find(e => e.pan) };
   }
   function play(name, o = {}) {
-    const b = buf[name]; if (!ctx || !b || (!given && ctx.state !== 'running') || live.size > 90) return null;
+    const b = buf[name]; if (!ctx || !b || (!given && ctx.state !== 'running') || live.size > (o.bus === 'music' || o.bus === 'amb' ? (small ? 64 : 110) : 150)) return null;      // a crowded phone loses a whisper, never a landing
     const src = ctx.createBufferSource(); src.buffer = b; o = { ...o, t: Math.max(now(), o.t || 0) }; const rate = o.rate || 1, w = wire(src, o, SOUNDS[name][3] * (o.gain ?? 1));
     src.playbackRate.setValueAtTime(rate, o.t); if (o.bend) for (const [dt, semi] of o.bend) src.playbackRate.exponentialRampToValueAtTime(rate * 2 ** (semi / 12), o.t + dt);
     src.start(o.t, o.offset || 0);
@@ -115,7 +115,7 @@ export function createEngine({ ctx: given = null, base = null, small = false } =
   function weather(hz, echo) { if (!ctx) return; bus.air.frequency.setTargetAtTime(hz, now(), 0.6); bus.revOut.gain.setTargetAtTime(echo, now(), 0.6); }
   function setMuted(b) { muted = !!b; if (ctx) bus.out.gain.setTargetAtTime(muted ? 0 : 1, now(), 0.03); }
   return {
-    unlock, ready, weather, more: f => (AC && OAC ? ready.then(() => keep(f)) : ready), play, note, loop, duck, level, setMuted, now, live, loops, bus, has: n => !!buf[n], get ctx() { return ctx; }, get muted() { return muted; }, get ok() { return !!ctx && !!buf['cello@69'] && (given || ctx.state === 'running'); },
+    unlock, ready, small, weather, more: f => (AC && OAC ? ready.then(() => keep(f)) : ready), play, note, loop, duck, level, setMuted, now, live, loops, bus, has: n => !!buf[n], get ctx() { return ctx; }, get muted() { return muted; }, get ok() { return !!ctx && !!buf['cello@69'] && (given || ctx.state === 'running'); },
     stopTag(tag, fade) { for (const v of [...live]) if (v.tag === tag) v.stop(fade); },
     dispose() { for (const g of GEST) W.removeEventListener?.(g, onGesture, { capture: true }); W.document?.removeEventListener('visibilitychange', onHide); W.removeEventListener?.('pageshow', poke); W.removeEventListener?.('focus', poke); if (!given) ctx?.close(); ctx = null; },
   };

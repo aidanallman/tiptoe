@@ -1,5 +1,6 @@
 // Written by tools/audio/build.py. Edit the Python, then run it again.
 // SOUNDS: name -> [file, start s, length s, gain, loops?]. TUNE cells: [pickup, landing, bass, [inner voices]] as midi notes.
+export const VERSION = "25b5802d";      // keeps an old cached file from meeting a new list
 export const MARK = 0.06;
 export const SOUNDS = {
   "bass@38": ["a", 0.2, 1.5, 0.3389],
