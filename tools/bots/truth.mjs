@@ -40,7 +40,8 @@ export function tally(landings) {
   for (const l of landings) {
     T.voidedByRepress += l.voided || 0;
     for (const p of l.samples) {
-      const v = judge(p, l.out), w = (T.byWhen[v.when] ||= { n: 0, quietLies: 0, wrongCount: 0, unexplained: 0 }); T.samples++; w.n++;
+      const v = judge(p, l.out), w = (T.byWhen[v.when] ||= { n: 0, quiet: 0, quietLies: 0, noisePromised: 0, noiseEmpty: 0, exact: 0, within3: 0, worstOff: 0, wrongCount: 0, unexplained: 0 }); T.samples++; w.n++;
+      if (p.quiet) w.quiet++; else if (p.wakes > 0) w.noisePromised++; if (!v.off) w.exact++; if (Math.abs(v.off) <= 3) w.within3++; if (v.noiseEmpty) w.noiseEmpty++; w.worstOff = Math.max(w.worstOff, Math.abs(v.off));
       if (p.quiet) T.quiet++; else if (p.wakes > 0) T.promisedPeople++;
       if (v.houses) T.housesSame++;
       const wrong = v.off !== 0 || v.quietLie;
@@ -105,13 +106,28 @@ export function episode(seed, district, { only = null, trace = false } = {}) {
   return out;
 }
 
+// ---- whole nights: careful play against the two lazy ways. Same rules, plain Node.
+export async function lazy(nights) {
+  const { careful, noSteer, play } = await import('../tests/players.mjs');
+  const clicks = () => { let t = 0; return sim => { t += STEP * 4; sim.setHeld(sim.state.sneeze > 0 || t % 0.24 < 0.12); }; };
+  const out = {};
+  for (const [name, make] of [['careful', () => careful()], ['hold and release, no aiming', () => noSteer(1)], ['rapid clicks', clicks]]) {
+    const rows = [];
+    for (let seed = 1; seed <= nights; seed++) { const sim = createSim(map, { seed }); sim.start(); play(sim, make(), 420); const s = sim.state; rows.push({ woken: s.woken, caught: s.caughts, steps: s.steps, home: s.phase === 'home' }); }
+    const mean = k => +(rows.reduce((a, r) => a + r[k], 0) / rows.length).toFixed(1);
+    out[name] = { nights, woken: mean('woken'), caught: mean('caught'), steps: mean('steps'), home: rows.filter(r => r.home).length };
+  }
+  return out;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, a, b, c] = process.argv.slice(2);
   if (cmd === 'replay') { episode(+a, +b, { only: +c, trace: true }); process.exit(0); }
+  if (cmd === 'lazy') { const r = await lazy(+(a || 20)); fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'lazy.json'), JSON.stringify(r, null, 1)); console.table(r); process.exit(0); }
   if (cmd !== 'sim') { console.log('truth.mjs sim [episodes per district] | replay <seed> <district> <step>'); process.exit(1); }
   const N = +(a || 40), all = [], per = {};
   for (let d = 0; d < map.districts.length; d++) for (let seed = 1; seed <= N; seed++) { const got = episode(seed, d); all.push(...got); per[map.districts[d].id] = (per[map.districts[d].id] || 0) + got.length; }
-  const T = tally(all); T.perDistrict = per; T.twangLandings = all.filter(l => l.out.twang).length;
+  const T = tally(all); T.quietLieLandings = all.filter(l => l.samples.some(p => judge(p, l.out).quietLie)).length; T.perDistrict = per; T.twangLandings = all.filter(l => l.out.twang).length;
   fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'sim.json'), JSON.stringify({ ...T, worst: T.worst.slice(0, 40) }, null, 1));
   console.log(JSON.stringify({ ...T, worst: T.worst.slice(0, 8) }, null, 1));
 }
