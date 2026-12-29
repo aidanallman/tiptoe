@@ -13,8 +13,8 @@ export function track(keys) {
 
 // ---- the opening, second by second
 export const T = { dim: 2.2, down: 2.45, hover: 4.65, land: 5.0, toe: 5.55, pot: 5.3, rise: 6.35, face: 9.0, title: 9.0, end: 11 };
-const WIDE = track([[0, -6.2, 2.1, 61.5, 7.0, 6.0, 12, 48], [4.4, -3.4, 1.75, 55.6, 6.0, 7.6, 14, 55], [6.35, -2.4, 1.6, 52.4, 5.6, 7.4, 20, 55], [7.3, 7, 30, 74, 9.5, 34, 20, 52], [8.2, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
-const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.3, 1.8, 55.6, 4.0, 9.8, 22, 66], [6.35, -0.8, 1.75, 52.8, 4.0, 9.4, 22, 65], [7.3, 5, 32, 84, 7, 33, 16, 60], [8.2, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
+const WIDE = track([[0, -6.2, 2.1, 61.5, 7.0, 6.0, 12, 48], [4.4, -3.4, 1.75, 55.4, 4.2, 7.4, 8, 47], [6.35, -2.6, 1.6, 52.0, 4.0, 7.0, 12, 45], [7.3, 7, 30, 74, 9.5, 34, 20, 52], [8.2, 18, 74, 92, 15, 73, 10, 48], [T.end, 23, 95, 101, 28.2, 92.5, 4, 43, 1]]);
+const TALL = track([[0, -3.4, 2.0, 63.8, 4.2, 8.6, 20, 64], [4.4, -1.4, 1.8, 57.2, 2.6, 10.6, 14, 60], [6.35, -0.9, 1.75, 54.6, 2.7, 10.2, 14, 58], [7.3, 5, 32, 84, 7, 33, 16, 60], [8.2, 4, 74, 112, 3, 64, 8, 58], [T.end, 1.5, 90, 140, 1, 66, 4, 54, 1]]);
 
 // ---- coming home, in seconds since the last step
 export const H = { door: 2.7, walk: 3.0, dark: 3.75, black: 4.35, click: 5, oops: 7.0, back: 8.35 };
@@ -45,7 +45,7 @@ export function createCinema(ctx, hud) {
   const drop = u => 1.3 + 122 * Math.pow(1 - u, 2.1), lift = () => t < T.hover ? drop(clamp((t - T.down) / (T.hover - T.down))) : 1.3 * (1 - ss(T.hover, T.land, t));
   const poke = () => { const j = t - T.toe; return j < 0 ? 1 : Math.exp(-j * 7) * Math.cos(j * 13); };                 // the big toe hides in the sock, then pops out
   // The film puts the foot down a little back from the houses, then eases to the real spot while only the face is in frame.
-  const away = () => 1 - ss(7.7, 8.6, t), off = (f, z = 0) => ({ ...f, x: f.x - 8 * away(), z: f.z - 5 * away() + z });
+  const away = () => 1 - ss(7.7, 8.6, t), off = (f, z = 0) => ({ ...f, x: f.x - 9 * away(), z: f.z - 13 * away() + z });
   const staged = () => mode === 'opening';
   function fakeGiant(s) { const k = ss(T.rise + .1, T.rise + 1.5, t), up = k < 1, f = s.feet; return Object.assign(Object.create(s), { phase: t < T.land + .15 ? 'play' : 'title', up, held: up, falling: false, active: 1, wobble: 0, noise: 0, cats: [], feet: [{ ...off(f[0]), y: 0, planted: true }, { ...off(f[1], -16 * (1 - k)), y: 24 * (1 - k), planted: !up }] }); }
   function fakeWorld(s) { const u = clamp(t / 4.2), trams = s.trams.slice(); if (trams.length) trams[0] = { ...trams[0], x: lerp(-44, 66, u), z: -11, yaw: Math.PI / 2, braking: false }; return Object.assign(Object.create(s), { trams, feet: [{ ...off(s.feet[0]), y: lift(), planted: t >= T.land }, { ...s.feet[1], y: 40, planted: false }] }); }
