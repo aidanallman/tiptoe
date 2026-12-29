@@ -39,6 +39,7 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
   }
   const inView = (m, fr) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; if (m.userData.late) return false; if (m.isInstancedMesh) return !m.frustumCulled || fr.intersectsObject(m); if (!m.isSkinnedMesh && m.frustumCulled) return fr.intersectsObject(m); if (!m.getVertexPosition) return true; const n = m.geometry.attributes.position.count, p = new THREE.Vector3(); for (let i = 0; i < n; i += Math.max(1, n / 160 | 0)) if (fr.containsPoint(m.getVertexPosition(i, p).applyMatrix4(m.matrixWorld))) return true; return false; };
   async function warm(things, eye = camera, ms = 8, opening = false) {
+    const quiet = warmed && globalThis.__tiptoe?.state?.phase === 'play';   // mid-game: one small thing at a time, and only with both feet down
     const all = new Map(), wait = []; let t = performance.now(); const kick = (rt, fn) => { const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); const p = fn(); renderer.setRenderTarget(old); return p; }, breathe = async () => { if (performance.now() - t > ms) { await rest(); t = performance.now(); } };
     for (const o of [].concat(things)) o.traverse(m => { if (m.material && !m.isSprite && !m.userData.standin) { const k = keyOf(m) + eye.layers.mask; if (!touched.has(k)) (all.get(k) || all.set(k, []).get(k)).push(m); } });
     let now = [...all], later = [];
@@ -47,7 +48,7 @@ export function createPost({ renderer, scene, camera, quality = 'high' }) {
     const start = async list => { for (const [k, ms_] of list) { touched.add(k); wait.push(kick(main, () => renderer.compileAsync(ms_[0], eye, scene))); await breathe(); } };
     await start(now);
     if (!warmed) { warmed = true; for (const [m, rt] of [[down, mips[0]], [up, mips[0]], ...(low() ? [] : [[blur, dof]]), [final_, null]]) wait.push(kick(rt, () => { const s = new THREE.Scene(); s.add(new THREE.Mesh(quad.geometry, m)); return renderer.compileAsync(s, cam); })); }
-    await Promise.all(wait); for (const [, l] of now) { touch(l[0], eye); await breathe(); }
+    await Promise.all(wait); for (const [, l] of now) { if (quiet) do await new Promise(r => setTimeout(r, 260)); while (globalThis.__tiptoe?.state?.up); touch(l[0], eye); if (!quiet) await breathe(); }
     if (!later.length) return;
     for (const [, l] of later) for (const m of l) { const real = m.material; m.material = blank; m.userData.standin = true; back.push([m, real]); }
     const dress = m => { const i = back.findIndex(b => b[0] === m); if (i < 0) return; m.material = back[i][1]; delete m.userData.standin; back.splice(i, 1); };
