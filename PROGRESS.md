@@ -100,3 +100,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 06:36 frame rate at the public address, load 9 falling to 5, first four towns, real clock: laptop 2x 60.0, 1920x1080 60.0, phone 3x 60.0, worst gap 16.8 ms; phone with processor slowed 4 times 60.0, worst 33.4 ms (node dev/speed.mjs)
 - 06:39 coordinator played the public build: nights 1 and 3 home, no errors; repo and history clean. Magenta wall pictures and a missing icon on the live view page: Wren, then the final clip
 - 07:05 live view page refreshed (no magenta, icon). Final clip in deliverables/tiptoe-live-view.mp4, silent, 28.4 s, master on the drive. Trailer rendered; Kit recutting: last frame lost its title, Shhh too short. Film scripts had used ports 5241 and 5242, outside our range; being moved
+- 07:06 Kit's recut and 16 stills done from the built game. Moss closing a gap in the cottage roof; then republish, refilm the home shot and stills 10 and 16
