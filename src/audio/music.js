@@ -73,8 +73,8 @@ export function createMusic(E) {
     // Every frame while a foot is up: the held breath, and a tiny sneaking pulse until it starts to fall.
     airborne(s, on) {
       const t = E.now(), up = on && s.up && !off, A = cell(bar * 2 - 1 < 0 ? 13 : bar * 2 - 1), ch = [A[3][0], A[3][1], A[3][2]], fall = s.falling ? Math.max(0, 1 - (s.landIn || 0) / 0.9) : 0;
-      const lv = up ? Math.min(1, 0.25 + s.airT * 0.32) * (1 + 0.9 * s.wobble + 0.8 * fall) : 0;
-      air.forEach((L, i) => { const g = lv * [0.8, 0.7, 0.55][i]; if (g) L.rate(2 ** ((M(ch[i]) + (i === 2 && s.wobble > 0.4 ? 1 : 0) + 12 * (roots[i] > M(ch[i]) + 6) - roots[i]) / 12) * (1 + s.wobble * 0.01 * Math.sin(t * 9 + i)) * (tot ? 1 + 0.028 * Math.min(1, (t - tot) * 2) * Math.sin((t - tot) * (30 + 9 * s.wobble) + i * 0.7) : 1), tot ? 0.012 : 0.03); L.set(g * (tot ? 1.7 : 1), up ? 0.12 : 0.035); });
+      const lv = up ? Math.min(1, 0.25 + s.airT * 0.32) * (1 + 0.9 * s.wobble + 0.8 * fall + (s.quiet === false ? 0.7 * Math.min(1, (s.heard || 0) / 16) : 0)) : 0;
+      air.forEach((L, i) => { const g = lv * [0.8, 0.7, 0.55][i]; if (g) L.rate(2 ** ((M(ch[i]) + (i === 2 && (s.wobble > 0.4 || (s.quiet === false && s.airT > 0.45)) ? 1 : 0) + 12 * (roots[i] > M(ch[i]) + 6) - roots[i]) / 12) * (1 + s.wobble * 0.01 * Math.sin(t * 9 + i)) * (tot ? 1 + 0.028 * Math.min(1, (t - tot) * 2) * Math.sin((t - tot) * (30 + 9 * s.wobble) + i * 0.7) : 1), tot ? 0.012 : 0.03); L.set(g * (tot ? 1.7 : 1), up ? 0.12 : 0.035); });
       if (!up || s.falling) return; const e = col.e * (s.mask > 0.5 ? 0.85 : 1);
       if (t > pulseAt - 0.05 && t < pulseAt + 1) {
         const at = Math.max(t, pulseAt), k = Math.max(0.24, 0.5 - pulseN * 0.03) * (s.mask > 0.5 ? 2 : 1), low = lowBass(A[2]);
@@ -86,6 +86,7 @@ export function createMusic(E) {
     },
     // Thinks better of it: the pickup is taken back.
     twitch() { if (off) return; const t = E.now(), m = M(cell(bar * 2)[0]) + (col.oct || 0); E.stopTag('tune', 0.05); E.stopTag('pulse', 0.05); pulseAt = 1e9; n(col.lead, m, { t, gain: 0.4 }); n(col.lead, m - 5, { t: t + 0.13, gain: 0.45 }); },
+    safe() { if (off) return; const A = cell(bar * 2); n('celesta', M(A[1]) + 12, { gain: 0.42, send: 0.6, pan: 0.15, tag: 'pulse' }); E.play('ting', { gain: 0.5, bus: 'music', send: 0.5, pan: 0.15, tag: 'pulse' }); },
     totter() { tot = E.now(); },
     sky(k) { if (k === sky) return; sky = k; dress(); },
     // Two notes of the tune on their own: tip, toe.

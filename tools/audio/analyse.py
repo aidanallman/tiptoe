@@ -21,6 +21,7 @@ print(path.split('/')[-1], '%.1f s' % (x.shape[1] / SR), '|', g('I:').strip(), '
 marks = meta['marks']
 if 'name' in marks[0]:
     print('%-24s %8s %8s %6s %7s %14s' % ('event', 'LUFS.2s', 'phone', 'peak', 'balance', 'sharpest jump'))
+    marks = [m for i, m in enumerate(marks) if i + 1 == len(marks) or marks[i + 1]['t'] - m['t'] > .05]
     for i, m in enumerate(marks):
         a = int(m['t'] * SR); b = int(marks[i + 1]['t'] * SR) if i + 1 < len(marks) else x.shape[1]; y = x[:, a:b]; L = 10 * np.log10(np.mean(y[0] ** 2) + 1e-12); R = 10 * np.log10(np.mean(y[1] ** 2) + 1e-12); c = clicks(y)
         print('%-24s %8.1f %8.1f %6.2f %+7.1f %8.1f @%.2f' % (m['name'], loud2(y), loud2(y, extra=hp(250, 3)), np.abs(y).max(), R - L, c[0], c[1]))

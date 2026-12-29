@@ -34,7 +34,7 @@ FX = {
 }
 FX.update({
     'shh': (-29, Vx.shh, 0, 'a'), 'toe': (-24, E.toe, 0, 'a'), 'pot': (-27, E.pot, 0, 'a'), 'wh0': (-33, lambda: Vx.whisper(0), 0, 'a'), 'wh1': (-32, lambda: Vx.whisper(1), 0, 'a'), 'wh2': (-33, lambda: Vx.whisper(2), 0, 'a'),
-    'mmhm': (-20, Vx.mum_mmhm, 0, 'b'), 'mumsigh': (-20, Vx.mum_sigh, 0, 'b'), 'mumsnore': (-25, Vx.mum_snore, 0, 'b'), 'tut': (-25, Vx.tut, 0, 'b'), 'slipper': (-24, E.slipper, 0, 'b'),
+    'mmhm': (-20, Vx.mum_mmhm, 0, 'b'), 'mumsigh': (-20, Vx.mum_sigh, 0, 'b'), 'mumsnore': (-25, Vx.mum_snore, 0, 'b'), 'tut': (-25, Vx.tut, 0, 'b'), 'slipper': (-24, E.slipper, 0, 'b'), 'paper': (-27, E.paper, 0, 'b'),
     'crunch0': (-22, lambda: E.crunch(0), 0, 'c'), 'crunch1': (-22, lambda: E.crunch(1), 0, 'c'), 'skid': (-24, E.skid, 0, 'c'), 'flump0': (-19, lambda: E.flump(0), 0, 'c'), 'flump1': (-19, lambda: E.flump(1), 0, 'c'),
     'rain': (-34, E.rain, 1, 'c'), 'drip': (-38, E.drip, 1, 'c'), 'rumble': (-20, E.rumble, 1, 'c'), 'crack': (-18, E.crack, 0, 'c'),
 })

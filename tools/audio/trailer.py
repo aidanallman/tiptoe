@@ -107,6 +107,12 @@ for g, t in gags: put(GAGS[g](), t, GAIN[g], {'bell': -.4, 'bark': .45, 'look': 
 put(E.lampclick(), H['click'], -24, .1, .35, 'after'); F = H['final']
 for inst, m, d, db, p in (('bass', 38, 0, 0, 0), ('harp', 62, .02, -3, -.3), ('harp', 66, .06, -4, 0), ('harp', 69, .10, -4, .3), ('celesta', 86, .14, 2, .1), ('celesta', 98, .16, -4, .3), ('clarinet', 62, .1, -3, -.2), ('clarinet', 66, .12, -5, .2), ('glass', 74, .1, 0, 0)): nt(inst, m, F + d, db, pan=p, send=.6, to='after')
 
+if H['length'] - F > 5.2:                                          # a card that holds longer gets the end of the tune once more, on the music box, very softly
+    A, B = tune.cells('major')[14:16]; e = min(.36, (H['length'] - F - 3.6) / 8); at = F + 2.2
+    for k, m, d in ((0, A[0], -5), (1, A[1], -2), (3, B[0], -6), (4, B[1], -3)): nt('celesta', m + 12, at + k * e, d, pan=.1, send=.6, to='after')
+    for k, m in ((1, A[3][0]), (2, A[3][2]), (4, B[3][1])): nt('harp', m, at + k * e, -9, pan=-.2, send=.5, to='after')
+    nt('glass', 74, at + e, -4, send=.6, to='after')
+
 ir = reverb_ir(2.6); cut = np.clip((stop - np.arange(N) / SR) / .012, 0, 1)
 
 

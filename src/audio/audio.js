@@ -15,8 +15,8 @@ const IDS = ['oldtown', 'canals', 'tramtown', 'hills', 'home'];
 export function createAudio(opts = {}) {
   const small = opts.quality === 'low';                          // phones get fewer sleepers and a shorter echo
   const E = createEngine({ ctx: opts.audioContext || null, base: opts.audioBase || null, small }), music = createMusic(E), city = createCity(E, small), sky = createWeatherSound(E, music);
-  const fall = E.loop(null, { band: [300, 0.9], bus: 'sfx', pan: 0.0001 }), whistle = E.loop(null, { band: [500, 7], bus: 'sfx', pan: 0.0001, rate: 1.1 }), tickle = E.loop('trem@78', { bus: 'music', send: 0.3 });
-  let cinema = null, cam = null, S = null, lastT = -1, phase = '', dist = -1, said = {}, ahs = 0, mumT = 0, lastUpdate = 0, wires = [], talk = [], heart = 0, filmT = null, greeted = false, homeT = 0, mood = '', snoreBeat = null;
+  const fall = E.loop(null, { band: [300, 0.9], bus: 'sfx', pan: 0.0001 }), whistle = E.loop(null, { band: [500, 7], bus: 'sfx', pan: 0.0001, rate: 1.1 }), tickle = E.loop('trem@78', { bus: 'music', send: 0.3 }), thread = E.loop('trem@71', { bus: 'sfx', pan: 0.0001 });
+  let cinema = null, cam = null, S = null, lastT = -1, phase = '', dist = -1, said = {}, ahs = 0, lastUpdate = 0, wires = [], talk = [], heart = 0, filmT = null, greeted = false, homeT = 0, cues = null, pinched = false, noisy = false, calmT = 0, chimeT = -9;
   const film = opts.film || (() => { const c = typeof window !== 'undefined' ? window.__tiptoe?.views?.hud?.cinema : null; return c?.mode === 'opening' ? c : null; });
   // The same five Mums as src/cinema.js moodFor().
   const moodFor = n => (n <= 0 ? 'asleep' : n <= 25 ? 'proud' : n <= 130 ? 'raised' : n <= 420 ? 'cross' : 'done');
@@ -39,17 +39,17 @@ export function createAudio(opts = {}) {
     else {
       fx('thump0', w, { gain: (0.4 + 1.3 * Math.min(L, 0.6)) * k * calm }); fx('cloth' + (e.foot & 1), w, { gain: (0.42 + 0.8 * L) * calm }); fx('rollout', w, { gain: (0.3 + 1.0 * L) * calm, rate: 1.05 - 0.25 * L, send: 0.3 });
       if (L > 0.34) { fx('thump1', w, { gain: clamp((L - 0.25) / 0.75, 0, 1) * k, send: 0.3 }); E.duck('music', 1 - 0.5 * L, 0.18, 0.25); E.duck('amb', 1 - 0.8 * L, 0.5, 0.8); }
-      if (HARD.has(e.surface) && !snow) fx('cobbles', w, { gain: (0.25 + 1.2 * L) * calm, t: t + 0.03 }); if (L > 0.16 && !soft && !(e.unheard && L < 0.4)) for (const p of [-0.55, 0.5]) E.play('panes', { gain: 0.15 + 0.9 * L, pan: p, rate: rnd(0.88, 1.12), t: t + rnd(0.05, 0.13), send: 0.3 });
+      if (HARD.has(e.surface) && !snow) fx('cobbles', w, { gain: (0.25 + 1.2 * L) * calm, t: t + 0.03 }); if (L > 0.16 && !soft && !e.unheard) for (const p of [-0.55, 0.5]) E.play('panes', { gain: 0.15 + 0.9 * L, pan: p, rate: rnd(0.88, 1.12), t: t + rnd(0.05, 0.13), send: 0.3 });
     }
     if (GREEN.has(e.surface) && !snow) fx('rustle', w, { gain: e.silent ? 0.45 : 0.8 }); if (wet && e.silent) fx('squelch0', w, { gain: 0.15, rate: 0.8 });
   }
   function windows(e) {                                           // lamps click on in a ripple, then somebody has a question
-    const w = where(e), p = e.power || 0, big = e.radius > 400, n = big ? 22 : Math.round(1 + p * 11), t = E.now(), span = big ? 2 : 0.35 + p * 0.9;
+    const w = where(e), p = Math.max(e.power || 0, Math.min(1, (e.people || 0) / 22)), big = e.radius > 400, n = big ? 22 : Math.round(1 + p * 11), t = E.now(), span = big ? 2 : 0.35 + p * 0.9;
     for (let i = 0; i < n; i++) E.play('switch', { t: t + 0.12 + span * Math.sqrt((i + Math.random() * 0.7) / n) * (big ? 1 : 0.9), gain: rnd(0.5, 1) * (big ? 1.1 : 1), rate: rnd(0.8, 1.25), pan: clamp(w.pan + rnd(-1, 1) * (0.15 + 0.8 * i / n), -0.9, 0.9), send: 0.25 });
     if (big) return; if (p > 0.18) E.play('shutter', { t: t + 0.4 + Math.random() * 0.3, pan: clamp(w.pan + rnd(-0.4, 0.4), -0.9, 0.9), rate: rnd(0.9, 1.15), gain: 0.6 + p, send: 0.25 });
     talk = talk.filter(q => q > t); let m = p > 0.65 ? 3 : p > 0.3 ? 2 : p > 0.1 || Math.random() < 0.3 ? 1 : 0; let bag = [0, 1, 2, 3, 4, 5, 6, 7];
     while (m-- > 0 && talk.length < 4) { const at = t + 0.45 + talk.length * 0.42 + Math.random() * 0.3, k = pick(bag); bag = bag.filter(q => q !== k); talk.push(at + 1); E.play('mumble' + k, { t: at, bus: 'voice', gain: 0.6 + 0.55 * p, pan: clamp(w.pan + rnd(-0.5, 0.5), -0.85, 0.85), rate: rnd(0.93, 1.08), send: 0.3 }); }
-    if (p > 0.24) say('sorry', 7, { wait: 0.75 });
+    if (p > 0.24 && e.cause !== 'dog' && e.cause !== 'tram') say('sorry', 7, { wait: 0.75 });      // he does not apologise for the dog
   }
   const poses = { statue: ['fanfare', 1.05], lighthouse: ['foghorn', 1.0], tree: ['owl', 1.0], mountain: ['goat', 1.15] };
 
@@ -59,7 +59,7 @@ export function createAudio(opts = {}) {
       if (S.phase === 'home' && e.silent && e.surface === 'step') { weight(e); music.last(S.woken <= 0 ? 8 : S.streak || 3); return; } weight(e);
       if (list.some(q => q.type === 'caught')) return; if (list.some(q => q.type === 'home')) return;
       const cp = list.find(q => q.type === 'checkpoint'); if (cp) { dist = cp.district; music.setKey(cp.district); } if (cinema !== 'opening') music.land(e, S.noise, !!cp);
-      if (!e.silent && e.loud > 0.5) say('oop', 2.5, { wait: 0.02 }); else if ((e.unheard ?? e.silent) && (S.noise > 45 || Math.random() < 0.10)) say('phew', 9, { wait: 0.35 });
+      if (!e.unheard && !e.silent && e.loud > 0.5) say('oop', 2.5, { wait: 0.02 }); else if ((e.unheard ?? e.silent) && (S.noise > 45 || Math.random() < 0.10)) say('phew', 9, { wait: 0.35 });
     },
     squash(e, list) { const w = where(e), i = list.filter(q => q.type === 'squash').indexOf(e); if (i > 2) return; fx('squash' + (i & 1), w, { gain: (0.55 + 0.45 * (e.force ?? 1)) * (1 - 0.28 * i), rate: (e.kind === 'boat' ? 1.25 : e.kind === 'bridge' ? 0.78 : 1) * rnd(0.92, 1.08) * (1 - i * 0.1), t: E.now() + i * 0.09 }); },
     wake: windows,
@@ -77,30 +77,41 @@ export function createAudio(opts = {}) {
     clock(e) { const w = where(e); E.play('bong', { gain: 0.55 + 0.45 * w.g, pan: w.pan * 0.6, send: 0.4 }); E.duck('amb', 0.3, 0.9, 0.4); if (e.n === 1) say('breath', 1, { wait: 0.3 }); if (e.n === e.of) sky.cover(1.45); },
     twitch() { music.twitch(); say('oop', 2.5, { gain: 0.42, rate: 1.14, wait: 0.03 }); }, totter() { music.totter(); E.play('hum@55', { bus: 'voice', gain: 1.5, bend: [[0.25, 3], [0.45, 0.5], [0.7, 4]], dur: 0.8, send: 0.15 }); },
     slide(e) { sky.slide(e); say('breath', 5, { wait: 0.05 }); }, flump(e) { sky.flump(e, where(e).pan); }, flash(e) { sky.flash(e); }, thunder(e) { sky.thunder(e); }, gust(e) { sky.gust(e); },
-    sneezeStart() { ahs = 0; music.kill(0.4); E.play('ah0', { bus: 'voice', tag: 'ah', send: 0.15 }); ahs = 1; }, sneezeHeld() { ahs = 0; tickle.set(0, 0.05); E.stopTag('ah', 0.04); E.play('stifle', { bus: 'voice', send: 0.2 }); E.play('phew', { bus: 'voice', t: E.now() + 1.25, gain: 1 }); said.phew = E.now() + 2; },
+    sneezeStart() { ahs = 0; music.kill(0.4); E.play('ah0', { bus: 'voice', tag: 'ah', send: 0.15 }); ahs = 1; }, sneezeHeld() { ahs = 0; pinched = false; tickle.set(0, 0.05); E.stopTag('ah', 0.04); E.play('stifle', { bus: 'voice', send: 0.2 }); said.phew = said.any = E.now() + 1.3; },
     sneeze() { ahs = 0; tickle.set(0, 0.03); E.stopTag('ah', 0.03); E.duck('music', 0.05, 1.6, 0.8); E.duck('amb', 0.05, 1.4, 0.9); const t = E.now(); E.play('sneeze', { bus: 'voice', send: 0.35 }); E.play('thump1', { t: t + 0.1, gain: 0.7 }); for (const p of [-0.7, 0.7, 0]) E.play('panes', { t: t + 0.2 + Math.random() * 0.2, gain: 1.3, pan: p, rate: rnd(0.8, 1.1), send: 0.4 }); E.play('alarm1', { t: t + 1.5, gain: 0.55, pan: 0.6, lp: 1800, send: 0.3 }); E.play('bark0', { t: t + 1.75, gain: 0.4, pan: -0.6, lp: 1600, send: 0.4 }); },
     slip() { say('whoa', 2); },
     checkpoint() { music.arrive(dist); if (S.noise > 20 || Math.random() < 0.5) say('phew', 6, { wait: 0.6 }); },
     caught(e) {                                                   // needle off the record, one beat of nothing, then everybody at once
       const t = E.now(); music.kill(0.02); music.stumble(); city.stopSnores(0.03); fall.set(0, 0.02); whistle.set(0, 0.02); E.stopTag('ah', 0.02); tickle.set(0, 0.02); E.play('scratch', { t: t + 0.05 }); said.any = t + 3;
-      heart = t + 0.75; const p = poses[e.pose] || poses.statue; E.play(p[0], { t: t + p[1], bus: 'music', gain: 1, send: 0.35 });
+      heart = t + 0.75; const p = poses[e.pose] || poses.statue;
+      if (S.stats?.caught === 3) for (const d of [0, 0.95]) E.play('owl', { t: t + 0.95 + d, bus: 'music', gain: 0.8 - d * 0.2, rate: 1.42 - d * 0.04, pan: d ? 0.3 : -0.2, send: 0.3 });      // the third time the pigeons move in
+      else E.play(p[0], { t: t + p[1], bus: 'music', gain: 1, send: 0.35 });
     },
     home() { E.stopTag('pulse', 0.05); sky.reset(); music.doorstep(); say('breath', 0, { wait: 0.5 }); },
-    mum() {
-      if (moodFor(S.woken) === 'asleep') return; const t = E.now(), v = (n, d, o = {}) => E.play(n, { t: t + d, bus: 'voice', send: 0.12, ...o }), n = S.woken; mumT = t; mood = moodFor(n); music.kill(0.05); city.stopSnores(0.05); E.play('lampclick', { t });
-      if (mood === 'proud') { v('mmhm', 0.85); v('phew', 2.1, { gain: 0.9 }); }
-      else if (mood === 'raised') { v('mum', 0.85); v('oop', 2.15, { gain: 0.6, rate: 1.08 }); }
-      else if (mood === 'cross') { v('mum', 0.85, { rate: 0.92 }); v('oop', 2.15, { gain: 0.6, rate: 1.08 }); for (let i = 0; i < 5; i++) v('slipper', 2.7 + i * 0.34, { bus: 'sfx', gain: 0.9 - i * 0.08 }); }
-      else { v('mumsigh', 0.8); v('sorry', 2.7, { gain: 0.8 }); for (let i = 0; i < 3; i++) v('slipper', 3.9 + i * 0.5, { bus: 'sfx', gain: 0.7 }); }
-      if (n >= 60) { const k = clamp(n / 500, 0.25, 1); city.murmur(5 + 3 * k, 0.14 + 0.2 * k); for (let i = 0; i < 2 + 3 * k; i++) E.play('tut', { t: t + 1.55 + i * rnd(0.8, 1.15), gain: rnd(0.6, 1), rate: rnd(0.82, 1.15), pan: (i % 2 ? 1 : -1) * rnd(0.35, 0.8), send: 0.2 }); }   // the neighbours, in nightcaps, are not angry, just disappointed
-    },
+    mum() { if (moodFor(S.woken) !== 'asleep') { music.kill(0.05); city.stopSnores(0.05); } },      // the rest of the ending runs on the film's own clock, below
   };
 
-  // Nobody woke, not even her. One small breath in, one small pyoo out, for as long as you care to stand there.
-  function lullaby(s, t) {
-    const h = s.phaseT; if (h < 4.6) { homeT = 0; snoreBeat = null; return; } if (!homeT) { homeT = t; music.kill(1.2); city.stopSnores(1); }
-    const b = Math.floor(s.t / BREATH), late = (s.t / BREATH - b) * BREATH; if (h > 6.6 && b !== snoreBeat && late < 0.8) { snoreBeat = b; E.play('mumsnore', { bus: 'voice', gain: h < 9 ? 0.75 : 1, pan: -0.08, send: 0.22 }); }
-    if (h > 7.7 && h - 7.7 < 0.3) say('phew', 20, { gain: 0.5 });
+  // ---- coming home. Times are the film's: her (click), him (oops), her again (back), then the letter. If the film moves a cut, the sounds move with it.
+  const cuts = () => (opts.film ? opts.film()?.H : typeof window !== 'undefined' && window.__tiptoe?.views?.hud?.cinema?.H) || { click: 5, oops: 7.75, back: 9.4, letter: 12.1 };
+  const MUM_BREATH = Math.PI * 2 / 1.43, SNORE_AT = 3.49;            // how she breathes in src/render/mum-room.js: the snore is hers, so it follows her
+  function cuesFor(m, n) {
+    const H = cuts(), L = [], add = (at, name, o = {}) => L.push([at, () => E.play(name, { bus: 'voice', send: 0.12, tag: 'home', ...o })]), sfx = (at, name, o) => add(at, name, { bus: 'sfx', ...o }), chair = at => sfx(at, 'creak', { gain: 0.13, rate: 0.62, lp: 900 }), him = H.oops + 0.14, her = H.back;
+    if (m === 'asleep') { L.push([H.click - 0.4, () => { music.kill(1.2); city.stopSnores(1); }]); add(him + 0.1, 'shh', { gain: 0.8 }); for (let i = 0; i < 400; i++) add(H.click + SNORE_AT + i * MUM_BREATH, 'mumsnore', { gain: i ? 1 : 0.8, pan: -0.08, send: 0.22 }); }
+    else {
+      sfx(H.click, 'lampclick', { send: 0 }); const first = H.click + 0.85;
+      if (m === 'proud') { add(first, 'mmhm'); add(him, 'phew', { gain: 0.9 }); add(her + 1.55, 'mmhm', { gain: 0.5, rate: 0.94 }); }                                                      // she nods, late
+      else if (m === 'raised') { add(first, 'mum'); add(him, 'oop', { gain: 0.6, rate: 1.08 }); }
+      else if (m === 'cross') { add(first, 'mum', { rate: 0.92 }); add(him, 'oop', { gain: 0.6, rate: 1.08 }); for (let i = 0; i < 4; i++) sfx(her + 0.3 + i * 0.34, 'slipper', { gain: 0.62 - i * 0.06 }); }      // tapping while she looks at his socks
+      else { add(first - 0.05, 'mumsigh'); add(him + 0.05, 'sorry', { gain: 0.8 }); for (let i = 0; i < 3; i++) sfx(her + 0.4 + i * 0.5, 'slipper', { gain: 0.5 }); }
+      chair(her + (m === 'proud' ? 0.25 : 1.6));
+      if (n >= 60) { const k = clamp(n / 500, 0.25, 1), end = H.letter - 0.5; L.push([H.click + 0.1, () => city.murmur(end - H.click, 0.14 + 0.2 * k)]); for (const [i, at] of [H.click + 1.75, H.click + 2.4, her + 0.5, her + 1.25, her + 2.0].entries()) if (i < 2 + 3 * k && !(m === 'cross' && i === 2)) sfx(at, 'tut', { gain: rnd(0.6, 1), rate: rnd(0.82, 1.15), pan: (i % 2 ? 1 : -1) * rnd(0.35, 0.8), send: 0.2 }); }     // the neighbours, in nightcaps, are not angry, just disappointed. They leave him his close-up
+    }
+    sfx(H.letter - 0.03, 'paper', { pan: 0.15 }); return L.sort((x, y) => x[0] - y[0]);
+  }
+  function coming(s) {
+    const h = s.phaseT, was = homeT; homeT = h; if (h < 4.3 || h < was) { cues = null; return; } cues ||= cuesFor(moodFor(s.woken), s.woken);
+    if (h - was > 0.5) { E.stopTag('home', 0.06); city.shush(); }                    // a press jumps to the letter: whatever was being said stops politely
+    for (const [at, f] of cues) if (at > was && at <= h && h - at < 0.35) f();
   }
   // What a stranger hears first. While the film runs, sounds follow its clock; a tap skips to the title and gets the short version.
   function hello(s, t) {
@@ -118,9 +129,9 @@ export function createAudio(opts = {}) {
   function update(dt, state, events, camera) {
     S = state; cam = camera; if (!E.ok || !state) { lastT = state ? state.t : -1; phase = ''; return; }
     lastUpdate = typeof performance !== 'undefined' ? performance.now() : 0; const t = E.now(), id = IDS[state.district] || 'oldtown', list = events || [];
-    if (state.t < lastT - 0.05 || phase === '') { music.kill(0.1); city.reset(); sky.reset(); mumT = 0; filmT = null; heart = 0; ahs = 0; dist = -1; } lastT = state.t;
+    if (state.t < lastT - 0.05 || phase === '') { music.kill(0.1); city.reset(); sky.reset(); homeT = 0; cues = null; filmT = null; heart = 0; ahs = 0; dist = -1; } lastT = state.t;
     const has = k => list.some(e => e.type === k);
-    if (phase !== state.phase) { if (phase === 'caught') { city.shush(); music.reset(); } if (phase === 'home') { mumT = 0; music.kill(0.4); city.calm(1); } if (state.phase === 'title') city.calm(1); if (state.phase === 'play') music.box(false); phase = state.phase; }
+    if (phase !== state.phase) { if (phase === 'caught') { city.shush(); music.reset(); } if (phase === 'home') { homeT = 0; cues = null; E.stopTag('home', 0.3); city.shush(); music.kill(0.4); city.calm(1); } if (state.phase === 'title') city.calm(1); if (state.phase === 'play') music.box(false); phase = state.phase; }
     if (dist !== state.district && !has('checkpoint')) { dist = state.district; music.setKey(dist); }
     const noTune = cinema === 'opening' || cinema === 'quiet' || cinema === 'trailer'; music.silence(noTune);
     sky.update(state);
@@ -132,13 +143,16 @@ export function createAudio(opts = {}) {
     if (play || state.phase !== 'title') { fall.freq(down ? 190 + 620 * down * (0.4 + 0.6 * near) + 260 * near : 300 + f.y * 14, 0.04); fall.set(0.3 * down ** 1.5 + 0.045 * rise, down ? 0.04 : 0.05); fall.pan(w);
     whistle.freq(380 + 900 * down * (0.35 + 0.65 * near), 0.04); whistle.set(0.42 * down ** 2.2 * (0.3 + 0.7 * near), 0.04); whistle.pan(w); }
     music.airborne(state, play && !(state.sneeze > 0));
+    // The size of the print, by ear: strings lean on a sour note while somebody would wake, and one small bell says the print has gone white.
+    if (play && state.up && !state.falling && state.quiet !== undefined && state.airT > 0.45) { if (!state.quiet) { noisy = true; calmT = 0; } else if (noisy && (calmT += dt) > 0.2) { noisy = false; if (t - chimeT > 1.5) { chimeT = t; music.safe(); } } } else if (!state.up) noisy = false;
+    const pull = play && state.up && !state.falling ? clamp(state.strain || 0, 0, 1) : 0; thread.rate(1.3 + 0.35 * pull); thread.set(0.8 * pull, 0.08);      // the leg has an end, and it hums there
 
     if (state.sneeze > 0 && play) {                               // ah... aah... AAAH
-      const k = state.sneeze; if (!state.pinch) { if (ahs === 1 && k > 0.42) { ahs = 2; E.play('ah1', { bus: 'voice', tag: 'ah', send: 0.15 }); } else if (ahs === 2 && k > 0.72) { ahs = 3; E.play('ah2', { bus: 'voice', tag: 'ah', send: 0.15 }); } } else { if (ahs > 2 && k < 0.6) ahs = 2; if (ahs > 1 && k < 0.35) ahs = 1; }
+      const k = state.sneeze; if (!state.pinch) { pinched = false; if (ahs === 1 && k > 0.45) { ahs = 2; E.stopTag('ah', 0.05); E.play('ah1', { bus: 'voice', tag: 'ah', send: 0.15 }); } else if (ahs === 2 && k > 0.72) { ahs = 3; E.play('ah2', { bus: 'voice', tag: 'ah', send: 0.15 }); } } else { if (!pinched) { pinched = true; E.stopTag('ah', 0.04); E.play('hum@60', { bus: 'voice', tag: 'ah', gain: 1.6, bend: [[0.12, 4], [0.4, 2]], dur: 0.45, send: 0.1 }); } if (ahs > 2 && k < 0.6) ahs = 2; if (ahs > 1 && k < 0.35) ahs = 1; }      // fingers on the nose: it answers at once
       tickle.rate(2 ** ((k * 11 - 3) / 12), 0.1); tickle.set(0.3 + 2.4 * k * k, 0.1);
     } else tickle.set(0, 0.06);
     if (state.phase === 'title') hello(state, t);
-    if (state.phase === 'home') { const dream = moodFor(state.woken) === 'asleep'; city.calm(state.phaseT > 4.3 && (dream || state.phaseT < 9) ? 0 : 1); if (dream) lullaby(state, t); if (!noTune) music.box(dream ? state.phaseT > 11 : !!mumT && t > mumT + 4.6, dream ? 0.36 : 0.75); }
+    if (state.phase === 'home') { const dream = moodFor(state.woken) === 'asleep', H = cuts(), h = state.phaseT; coming(state); city.calm(h > H.click - 0.7 && (dream || h < H.letter) ? 0 : 1); if (!noTune) music.box(h > H.letter + 0.45, dream ? 0.36 : 0.7); }
     else if (cinema === 'score') music.box(true, 0.75); else if (state.phase === 'title' && !noTune) music.box(state.phaseT > 1.2 || greeted, 0.55); else music.box(false);
     city.update(state, id, where, cinema);
   }

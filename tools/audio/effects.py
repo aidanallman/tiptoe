@@ -260,3 +260,10 @@ def crack():         # how the roll begins: several soft doors slamming in heave
 
 def slipper():       # Mum's foot, waiting
     t = T(.2); return fade(norm(partials(.2, [(240, 1, .09), (390, .6, .06), (820, .2, .02)]) + .5 * filt(noise(len(t), 670), bp(400, 1900, 1)) * np.exp(-t / .012)), .002, .05)
+
+
+def paper():         # Mum's note, sliding across the kitchen table
+    d = .62; t = T(d); r = rng(680); g = np.zeros(len(t))
+    for _ in range(46): place(g, np.exp(-T(.02) / .005), min(.5, r.uniform(0, .30) + r.exponential(.03)), r.uniform(.15, 1) ** 2)
+    x = sweepnoise(d, 681, [(0, 1500), (.28, 2300), (d, 1700)], .55) * curve(t, [(0, 0), (.06, .7), (.26, 1), (.33, .15), (.36, .5), (.42, .1), (d, 0)])
+    return fade(norm(x / np.std(x) * (.35 + .65 * smooth(g, 3) / g.max())), .01, .12)
