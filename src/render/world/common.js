@@ -38,11 +38,11 @@ float wCalm(vec2 p) { return wFocus.z * smoothstep(40., 118., length((p - wFocus
 // Rings of light running outward from a noise, like a stone dropped in a pond. And the big one, when everybody wakes.
 float wRing(vec2 p) { float s = 0.; for (int i = 0; i < 3; i++) { if (wRip[i].w <= 0.) continue; float l = length(p - wRip[i].xy), t = wRip[i].z, x = l - t * 40.; if (x > 14. || x < -44.) continue; s += wRip[i].w * exp(-l * .016) * (exp(-x * x * .045) + .55 * exp(-(x + 12.) * (x + 12.) * .055) + .28 * exp(-(x + 23.) * (x + 23.) * .055)); }
   return s; }
-vec2 wWave(vec2 p) { if (wCaught.z < 0.) return vec2(0.); float x = length(p - wCaught.xy) - wCaught.z; return vec2(exp(-x * x * .0028) * step(x, 60.), smoothstep(6., -50., x)); }
+vec2 wWave(vec2 p) { if (wCaught.z < 0.) return vec2(0.); float x = length(p - wCaught.xy) - wCaught.z; return vec2(x > 0. ? exp(-x * .16) : exp(x * .035), smoothstep(8., -60., x)); }
 // Street light arriving at a point. Pools on the ground, climbs walls, leaves roofs to the moon.
 vec3 wLocal(vec3 p, vec3 n) {
   vec2 q = p.xz + n.xz * 1.3; vec4 g = wLampG(q); float y = p.y - g.a, h = max(y - 1.2, 0.); vec3 L = (g.rgb + wGlow(q)) / (1. + h * h * .055);
-  float up = smoothstep(3.2, 6.5, y); vec2 wv = wWave(p.xz); float rg = wRing(p.xz); return L * mix(.62 + .38 * max(n.y, 0.), saturate(.62 - n.y * .75), up) * (1. + wv.y * .9) + vec3(1., .56, .21) * (rg * 1.5 * (.45 + .55 * abs(n.y)) + wv.x * 2.4 + wv.y * .10);
+  float up = smoothstep(3.2, 6.5, y); vec2 wv = wWave(p.xz); float rg = wRing(p.xz); return L * mix(.62 + .38 * max(n.y, 0.), saturate(.62 - n.y * .75), up) * (1. + wv.y * 1.6) + vec3(1., .53, .185) * (rg * 3.0 * (.45 + .55 * abs(n.y)) + wv.x * 3.4 + wv.y * .11) * exp(-max(y, 0.) * .045);
 }
 // Everything between the eye and a point: distance haze, and the low mist lying in the streets.
 vec3 wAir(vec3 col, vec3 P, float mistK) {
@@ -50,7 +50,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
   float b = .0155, ky = clamp(d.y * b, -8., 8.), k = abs(ky) < 1e-3 ? 1. : (1. - exp(-ky)) / ky, dd = max(dist - 38., 0.);
   float od = .0024 * wHazeAmt * exp(-max(cameraPosition.y, 0.) * b) * k * dd; od += dd * dd * 5.5e-6 * wHazeAmt;
   vec3 hz = wSky(normalize(vec3(rd.x, abs(rd.y) * .35 + .02, rd.z)));
-  vec2 wv = wWave(P.xz); hz += vec3(.115, .050, .014) * wv.y * exp(-max(P.y, 0.) * .03) + vec3(.55, .28, .09) * wv.x; od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
+  vec2 wv = wWave(P.xz); hz += (vec3(.19, .080, .020) * wv.y + vec3(.62, .30, .085) * wv.x) * exp(-max(P.y, 0.) * .022); od += wCalm(P.xz) * .26 * exp(-max(P.y, 0.) * .03);
   col = mix(hz, col, exp(-od));
   float gy = wLampG(P.xz).a, py = max(P.y - gy, 0.), cy = max(cameraPosition.y - gy, 0.);
   if (mistK > 0. && py < 16.) {
@@ -59,7 +59,7 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
     float n = texture2D(wNoise, (A.xz + w1) * .0113).r * .70 + texture2D(wNoise, (B.xz + w2) * .037).r * .42;
     float mA = wMist(A.xz), mB = wMist(B.xz), dens = smoothstep(.40, 1.02, n * mix(mA, mB, .4) + max(mA - 1., 0.) * .42) + .05 * min(mA, 1.);
     float t = exp(-seg * dens * .105 * wMistAmt * mistK);
-    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5 + vec3(1., .54, .19) * (wRing(A.xz) * .9 + wv.x * 1.3 + wv.y * .16)) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
+    vec3 warm = (wLamp(A.xz) * .50 + wGlow(A.xz) * .5 + vec3(1., .54, .19) * (wRing(A.xz) * 1.5 + wv.x * 2.2 + wv.y * .42)) * exp(-py * .16), cool = wSky(normalize(vec3(rd.x, .12, rd.z))) * .62 + vec3(.004, .009, .013);
     col = mix(cool + warm * .55, col, max(t, .10));
   }
   return col;
@@ -121,10 +121,10 @@ export function surface(U, { name, vDecl = '', vNormal = '', vMain = '', fDecl =
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${REFL}`)
       .replace('#include <color_fragment>', '').replace('#include <alphatest_fragment>', '').replace('#include <emissivemap_fragment>', '')
       .replace('#include <normal_fragment_maps>', `
-        vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(cameraPosition - wP), alb = vec3(.3), emi = vec3(0.); float gloss = 0., spec = 0., ao = 1., alpha = 1., wet = 0.;
+        vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(cameraPosition - wP), alb = vec3(.3), emi = vec3(0.); float sunK = 1., gloss = 0., spec = 0., ao = 1., alpha = 1., wet = 0.;
         ${color}
         ${alphaTest ? `if (alpha < ${alphaTest.toFixed(2)}) discard;` : ''}
-        N = normalize(N); normal = normalize((viewMatrix * vec4(N, 0.)).xyz); diffuseColor = vec4(alb, alpha); gGloss = gloss; gSpecK = spec;`)
+        N = normalize(N); normal = normalize((viewMatrix * vec4(N, 0.)).xyz); diffuseColor = vec4(alb, alpha); gGloss = gloss; gSpecK = spec * sunK;`)
       .replace('#include <opaque_fragment>', `
         outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * ao + reflectedLight.directSpecular;
         outgoingLight += alb * wLocal(wP, N) * ${lamp.toFixed(2)} * mix(.5, 1., ao);
