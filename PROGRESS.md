@@ -9,8 +9,13 @@ Deadline: 1 p.m. US Central, Tue Dec 29 2026. Aim: all five deliverables by 11 a
 - Second: Moss (city, light, post), Pip (sound)
 - Third: Fig (lettering, HUD, cinematics), then bots and judges
 
+Bramble first shift done 22:04: whole route playable in grey boxes. Pip on second shift.
+
 ## Log
 - 21:45 studio opened, design and contract written, team started
 - 21:50 slowed to three agents because the Mac was overloaded
 - 21:50 node_modules, .tmp and deliverables/work moved to ~/.tiptoe-build and linked, because the Desktop syncs to iCloud
 - 22:03 external drive available for big output, see tools/workdir.sh; back to three agents once Wren ends the first shift
+- 22:05 git data lives in ~/.tiptoe-build/git (the .git here is a pointer file)
+- 22:25 Tuck's giant done (first shift), Moss's city in, Pip's sound in, Fig's wordmark and HUD in. Real input walk looks superb.
+- Next shifts: Bramble 2 (keep the face in frame while a foot is held; reaction beat after landing; scoring spread; bigger cats), Wren 2 (live view art pass), bots and judge rig
