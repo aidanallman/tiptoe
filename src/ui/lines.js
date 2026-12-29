@@ -23,12 +23,16 @@ export const CAUGHT = {
   mountain: ['Just a mountain.', 'Lovely views. Go back to bed.', 'It has always been there.'],
 };
 
+/** The third statue of a night. The pigeons take him at his word, and he wears it home. */
+export const NEST = 'The pigeons have moved in.';
+
 // Up to this many people woken, Mum says you sneak like... (cut points from dev/population.mjs, simulated players)
 export const RANKS = [
   [0, 'a cloud'], [8, 'a cat in slippers'], [25, 'a very polite ghost'], [50, 'a careful elephant'], [90, 'a wardrobe on the stairs'],
   [160, 'a brass band'], [320, 'a brass band on a trampoline'], [600, 'the weather'], [1000, 'the end of the world, in socks'], [Infinity, 'you want to be found'],
 ];
-export const rankFor = n => RANKS.find(r => n <= r[0])[1];
+/** Every statue costs a rank, and the two best are for nights without one. */
+export const rankFor = (n, caught = 0) => RANKS[Math.min(RANKS.length - 1, Math.max(RANKS.findIndex(r => n <= r[0]) + caught, caught ? 2 : 0))][1];
 
 const plural = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 const word = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? n.toLocaleString('en');
@@ -48,20 +52,20 @@ export function noteFor({ woken, steps, silent, seconds, pose, cats = 0, dogs = 
   // Nobody woke, so nobody told her. She wrote this before she nodded off, and he has added his own line underneath.
   if (!woken) return { secret: true, head: 'If you can read this, I fell asleep.', me: '', rank: '', lines: ['Wipe your feet. Both of them.'], bye: 'Dinner is in the oven.', sign: 'Mum x', him: [`${steps} steps. I woke NOBODY.`, 'Not even Mum.'] };
   const as = { statue: 'statue', lighthouse: 'lighthouse', tree: 'tree', mountain: 'mountain' }[pose] || 'statue', news = [];
+  if (caught) news.push(caught === 1 ? `Somebody saw a ${as} on our street. We do not own a ${as}.` : caught === 2 ? 'Two statues in one night. The mayor rang.' : caught === 3 ? 'Three statues in one night. There is a nest in your hair.' : `${cap(word(caught))} statues in one night. There is a nest in your hair, and a tour bus outside.`);
   if (sneezed) news.push('Bless you, by the way.');
   if (cats) news.push(cats > 3 ? `${cap(word(cats))} cats are writing me a letter.` : `${cap(word(cats))} ${cats === 1 ? 'cat is' : 'cats are'} offended.`);
   if (bestStreak > 3) news.push(`${cap(word(bestStreak))} silent in a row. ${bestStreak > 9 ? 'I have goosebumps.' : bestStreak > 6 ? 'You get that from me.' : 'I was almost proud.'}`);
-  if (caught) news.push(caught === 1 ? `You made a lovely ${as}.` : caught === 2 ? 'You hid in plain sight twice.' : caught < 5 ? `You hid in plain sight ${word(caught)} times.` : `Caught ${word(caught)} times. We are famous for our statues now.`);
   if (woken > 420) news.push('They have all come round to tell me.');
   if (trams) news.push('The tram driver wants a word.');
   if (houses) news.push(`${cap(word(houses))} ${houses === 1 ? 'roof' : 'roofs'} to straighten in the morning.`);
   if (dogs) news.push('Next door’s dog told everybody.');
   if (!news.length) news.push('The cats send their thanks.');
   return {
-    head: `You woke ${plural(woken, 'person', 'people')}.`, me: woken <= 25 ? 'And me. Only just.' : woken > 420 ? 'And me, obviously.' : 'And me.', rank: woken > 1000 ? 'You sneak like you want to be found.' : `You sneak like ${rankFor(woken)}.`,
+    head: `You woke ${plural(woken, 'person', 'people')}.`, me: woken <= 25 && !caught ? 'And me. Only just.' : woken > 420 ? 'And me, obviously.' : 'And me.', rank: rankFor(woken, caught) === RANKS.at(-1)[1] || woken > 1000 ? 'You sneak like you want to be found.' : `You sneak like ${rankFor(woken, caught)}.`,
     lines: [silent === 0 ? `${cap(word(steps))} ${steps === 1 ? 'step' : 'steps'}. I heard them all.` : silent >= steps ? `${cap(word(steps))} steps, all of them silent.` : `${cap(word(steps))} steps, ${word(silent)} of them silent.`, ...news.slice(0, 2), `Home at ${clockAt(seconds)}. I said ten.`],
-    bye: woken <= 25 ? 'I saved you the big piece.' : woken <= 130 ? 'Dinner is in the oven.' : woken <= 420 ? 'Dinner is in the oven. It was hot at ten.' : 'Dinner is gone. Everybody was hungry.', sign: woken <= 25 ? 'Mum xx' : woken <= 420 ? 'Mum x' : 'Your mother x',
+    bye: woken <= 25 && !caught ? 'I saved you the big piece.' : woken <= 130 ? 'Dinner is in the oven.' : woken <= 420 ? 'Dinner is in the oven. It was hot at ten.' : 'Dinner is gone. Everybody was hungry.', sign: woken <= 25 && !caught ? 'Mum xx' : woken <= 420 && caught < 3 ? 'Mum x' : 'Your mother x',
   };
 }
 export const LINK = 'https://aidanallman.github.io/tiptoe/';
-export const shareText = ({ woken, steps }) => woken ? `My mile-high giant tiptoed home in ${plural(steps, 'step', 'steps')} and woke ${plural(woken, 'person', 'people')}. And Mum. She says I sneak like ${rankFor(woken)}.` : `My mile-high giant tiptoed home in ${plural(steps, 'step', 'steps')} and woke nobody. Not even Mum.`;
+export const shareText = ({ woken, steps, caught = 0 }) => woken ? `My mile-high giant tiptoed home in ${plural(steps, 'step', 'steps')} and woke ${plural(woken, 'person', 'people')}. And Mum. She says I sneak like ${rankFor(woken, caught)}.` : `My mile-high giant tiptoed home in ${plural(steps, 'step', 'steps')} and woke nobody. Not even Mum.`;

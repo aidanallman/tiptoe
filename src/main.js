@@ -50,7 +50,7 @@ addEventListener('resize', size);
 
 // ---- input
 let unlocked = false;
-const input = createInput(canvas, camera, sim, { onPress() {
+const input = createInput(canvas, camera, sim, { aim: rig.aimCamera, onPress() {
   if (!unlocked) { unlocked = true; const a = views.audio; try { (a?.unlock || a?.start || a?.resume)?.call(a); } catch {} }
   if (state.phase === 'title') { if (state.phaseT > 0.4) sim.start(); return false; }
   if (state.phase === 'home') { if (state.phaseT > 8) { sim.toTitle(); rig.snap(); } return false; }

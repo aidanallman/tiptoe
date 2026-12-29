@@ -2,10 +2,14 @@
 export const FOOT = {
   length: 34, width: 15,
   hitHalfL: 13.6, hitHalfW: 6.0,          // forgiving footprint, 80 percent of the sock
-  reachAhead: 33, reachSide: 12, reachX: 27, reachZ: 25,
+  reachAhead: 28, reachSide: 12, reachX: 28, reachZ: 26,          // from almost on the spot to a great stride
   apart: 15.5,                             // side by side the feet never overlap
   corridor: 58,
 };
+// How far a noise carries past the sock: HEAR times the light sleep of the district times the root of the noise.
+export const HEAR = 1.95, LIGHT = { oldtown: 0.8, canals: 1, tramtown: 1.2, hills: 1.3, home: 1.15 };
+/** The ring of a plain let-go on clear ground. Level design needs it to leave room for a quiet landing. */
+export const plainRing = (surface, district) => HEAR * LIGHT[district] * Math.sqrt(['park', 'grass', 'field'].includes(surface) ? 2.6 : surface === 'sand' ? 9.1 : surface === 'step' ? 13.8 : ['hay', 'mattress'].includes(surface) ? 0.6 : surface === 'water' ? 4.4 : surface === 'carpark' ? 17.3 : 7.3);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const sideOf = (foot) => (foot === 0 ? 1 : -1);
 export function reachFrom(stance, foot) {

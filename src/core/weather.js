@@ -10,13 +10,13 @@ export function createWeather(map, seed) {
   if (storm) {
     const R = rng(seed * 131 + (map.night || 1) * 977 + 5); let dir = 1;
     for (let t = 7; t < 1800;) { dir = R() < 0.7 ? -dir : dir; const dur = R.range(1.7, 2.6); gusts.push({ a: t, b: t + dur, dir, dur, power: R.range(0.65, 1) }); t += dur + R.range(4.5, 10); }
-    for (let t = 9; t < 1800;) { const dur = R.range(2.8, 4.6), gap = R.range(1.8, 2.3); rolls.push({ f: t, a: t + gap, b: t + gap + dur, dur, gap }); t += gap + dur + R.range(5, 14); }
+    for (let t = 9; t < 1800;) { const dur = R.range(2.8, 4.6), gap = R.range(1.8, 2.3); rolls.push({ f: t, a: t + gap, b: t + gap + dur, dur, gap }); t += gap + dur + R.range(9, 19); }
   }
   const find = (list, t, pad) => { for (const g of list) { if (g.b + pad < t) continue; return g; } return null; };
   const windAt = (t) => { const g = find(gusts, t, 0); if (!g || t < g.a) return 0; const s = Math.sin(Math.PI * (t - g.a) / g.dur); return g.dir * g.power * GUST * s * s; };
   const maskAt = (t) => { const g = find(rolls, t, RUMBLE.fall); return g ? level(t, g.a, g.b, RUMBLE.rise, RUMBLE.fall) : 0; };
   return {
-    state, windy: storm, carry: snow ? 0.55 : 1, meter: snow ? 0.75 : 1, snow,
+    state, windy: storm, carry: snow ? 0.55 : 1, snow,
     tune: snow ? { skid: 5, wobbleFrom: 2.6, wobbleTo: 8.2 } : {},
     reset() { u = 0; Object.assign(state, { wind: 0, gustIn: 0, gustDir: 0, gust: 0, flash: 0, rollIn: 0, rumble: 0 }); },
     get wind() { return state.wind; }, maskIn: (h) => (storm ? maskAt(u + h) : 0),

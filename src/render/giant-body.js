@@ -63,13 +63,13 @@ export class Body {
   }
   event(e) {
     const f = this.fx; switch (e.type) {
-      case 'land': { const l = clamp(e.loud ?? 0), k = this.foot[e.foot ?? 0]; k.soft = 1 - l; k.sinceLand = 0; k.squash.v += 1.2 + l * 5; f.land = 0; f.loud = l; if (l > .22) { f.wince = Math.max(f.wince, .55 + l * 1.3); f.winceK = l; this.jolt = l; } else { f.relief = e.silent ? 1.15 : .7; } if (l > .6) f.sorry = 1.6; if (e.silent && this.noise > 45 && (e.streak || 0) < 3) f.shh = 1.2;
+      case 'land': { const l = clamp(e.loud ?? 0), k = this.foot[e.foot ?? 0]; k.soft = 1 - l; k.sinceLand = 0; k.squash.v += 1.2 + l * 5; f.land = 0; f.loud = l; this.hushed = !!e.unheard; const ouch = e.unheard ? 0 : Math.max(l, e.woke ? .24 + Math.min(.4, e.woke * .02) : 0); if (ouch > .22) { f.wince = Math.max(f.wince, .55 + ouch * 1.3); f.winceK = ouch; this.jolt = l; } else { f.wince = 0; f.relief = e.unheard ? 1.15 : .7; } if (ouch > .6) f.sorry = 1.6; if (e.silent && this.noise > 45 && (e.streak || 0) < 3) f.shh = 1.2;
         this.streak = e.unheard ? e.streak || 1 : e.unheard === undefined ? this.streak : 0; if (e.unheard && e.streak) { f.proud = .56; this.proudN = e.streak; if (e.streak >= 3) { f.relief = 0; f.shh = 0; } } if (e.stumble) { f.wince = Math.max(f.wince, 1.1); f.winceK = Math.max(f.winceK || 0, .8); } break; }
       case 'twitch': f.twitch = .85; f.relief = 0; break; case 'totter': f.totter = .5; break; case 'flash': f.flinch = .62; break; case 'gustSoon': f.soon = 1.6; this.gustDir = e.dir || 1; break; case 'slide': f.slide = .55; break;
       case 'squash': f.wince = Math.max(f.wince, 1.3); f.winceK = Math.max(f.winceK || 0, .8); f.sorry = 1.8; break;
       case 'cat': f.wince = 1.5; f.winceK = 1; f.sorry = 2; break; case 'dog': if ((e.level ?? 0) < 2) f.shh = 1.1; break; case 'catLook': f.cat = 1.6; break;
       case 'wire': case 'alarm': case 'tramBell': f.wince = Math.max(f.wince, .9); f.winceK = Math.max(f.winceK || 0, .5); break;
-      case 'splash': f.wince = Math.max(f.wince, .5); f.winceK = Math.max(f.winceK || 0, .3); break; case 'poof': f.pleased = 1.6; break;
+      case 'splash': if (this.hushed && f.land < .1) break; f.wince = Math.max(f.wince, .5); f.winceK = Math.max(f.winceK || 0, .3); break; case 'poof': f.pleased = 1.6; break;
       case 'clock': f.startle = e.n === 1 ? .6 : 0; break; case 'slip': f.slip = 1; break; case 'sneezeStart': f.pinch = 0; break; case 'sneezeHeld': f.pinch = .9; f.relief = 2.2; break; case 'sneeze': f.sneeze = 0; f.sorry = 2.4; break;
       case 'checkpoint': f.pleased = 1.4; break; case 'caught': this.pose = poseName(e.pose ?? Math.floor(this.t * 7)); break;
     } }
@@ -126,6 +126,7 @@ export class Body {
     if (fx.soon > 0 && !pose && !winceK && gst < .2) { goal.eyes = [-.46 * this.gustDir, .04]; goal.hy -= .22 * this.gustDir; goal.shrug += .2; }
     if (fx.slide > 0 && !pose) { goal.L = ARM.panic; goal.armW = 22; goal.roll += Math.sin(t * 16) * .10; goal.face = 'uhoh'; }
     if (fx.flinch > 0 && !pose) { const k = ss(0, .12, fx.flinch) ; goal.face = fx.flinch > .42 ? 'caught' : 'wince1'; goal.shrug = lerp(goal.shrug, 1.3, k); goal.crouch += 5 * k; goal.hp += .10 * k; goal.hunch += .08 * k; goal.quick = 1.8; if (!up) { goal.L = ARM.tuck; goal.armW = 24; } }
+    if (up && st.strain > .15 && !st.falling && !pose && !st.slipping) { const k = clamp(st.strain); goal.toe = 1; goal.crouch += 5 * k; goal.roll += Math.sin(t * 34) * .018 * k; goal.shrug += .35 * k; goal.L = ARM.tip; goal.face = 'hmm'; }      // the leg has no more to give
     if (fx.cat > 0 && up) { goal.hp += .08; goal.toe = 1; }
     if (fx.slip > 0 || st.slipping) { const u = ph * 1.6; goal.face = 'panic'; goal.L = this._wm[0]; goal.R = this._wm[1]; for (let o = 0; o < 2; o++) { const W = this._wm[o], y = Math.sin(u + o * 3.1), z = Math.cos(u + o * 3.1); W.p = [26, 14 + 19 * y, 3 + 11 * z]; W.a = [.6, .75 * y + .3, .5 * z]; W.n = [-.5, .6, -.4]; W.c = o ? ARM.shoesUp.c : [-.25, -.15, -.1, -.35]; W.s = o ? 0 : .75; W.pole = [1, -.4, -.4]; } goal.armW = 28; goal.armR = 24; goal.hunch += .22; goal.shrug = 1.0; goal.roll += .16 * Math.sin(u); }
     if (sneezeK > .02 && fx.sneeze > 1.3 && !pose) { const k = sneezeK; goal.face = st.pinch || fx.pinch > 0 ? 'pinch' : 'tickle'; goal.hp -= .42 * k; goal.hunch -= .22 * k; goal.shrug = .5 + .6 * k; goal.L = st.pinch || fx.pinch > 0 ? 'pinch' : k > .45 ? ARM.panic : ARM.tip; if (st.pinch) { goal.hp += .35 * k; goal.hunch += .3 * k; goal.shrug += .3; } goal.hitch = k; goal.eyes = [0, .1]; }
