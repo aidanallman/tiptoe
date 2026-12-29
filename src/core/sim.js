@@ -147,7 +147,7 @@ export function createSim(map, opts = {}) {
     const silent = n < 0.6;
     if (surface === 'water') { emit('splash', { x: f.x, z: f.z, loud }); f.wet = 2; }
     else if (f.wet > 0) { f.wet--; n += silent ? 0.8 : 3; emit('squelch', { foot: i, x: f.x, z: f.z }); }
-    if (surface === 'carpark' && v > T.silentV + 7) { n += 13; emit('alarm', { x: f.x, z: f.z }); }
+    if (surface === 'carpark' && v > T.silentV + 7) { n += 10; emit('alarm', { x: f.x, z: f.z }); }
     if (POOF.has(surface) && !blds) { n *= 0.2; state.noise = Math.max(0, state.noise - T.softTreat); emit('poof', { x: f.x, z: f.z }); }
     if (surface === 'step') { state.creak = 1; emit('creak', { x: f.x, z: f.z, loud }); }
     if (silent) { state.silent++; state.noise = Math.max(0, state.noise - T.silentTreat); }

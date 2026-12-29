@@ -6,7 +6,7 @@ import { reachFrom } from './core/foot.js';
 
 // d: distance ahead of the landing zone, y: height, ly/lz: where to look relative to the landing zone, fov: vertical degrees
 export const SHOTS = {
-  wide: { rest: { d: 128, y: 92, ly: 34, lz: -14, fov: 46 }, held: { d: 84, y: 84, ly: 9, lz: -7, fov: 46 } },
+  wide: { rest: { d: 146, y: 90, ly: 57, lz: -14, fov: 52 }, held: { d: 88, y: 86, ly: 10, lz: -7, fov: 47 } },
   tall: { rest: { d: 150, y: 104, ly: 32, lz: -14, fov: 60 }, held: { d: 82, y: 92, ly: 8, lz: -6, fov: 60 } },
 };
 const mix = (a, b, t) => ({ d: lerp(a.d, b.d, t), y: lerp(a.y, b.y, t), ly: lerp(a.ly, b.ly, t), lz: lerp(a.lz, b.lz, t), fov: lerp(a.fov, b.fov, t) });
@@ -25,19 +25,19 @@ export function createRig(camera, map) {
       t += dt; const tall = clamp((1.15 - aspect) / 0.55, 0, 1), a = SHOTS.wide, b = SHOTS.tall;
       if (s.phase !== phase) { if (s.phase === 'play') glide = phase === 'title' ? 2.6 : phase === 'caught' ? 0.9 : 0; phase = s.phase; }
       glide = Math.max(0, glide - dt);
-      const toHold = s.up && s.phase === 'play' ? 1 : 0; hold += (toHold - hold) * (1 - Math.exp(-(toHold ? 3.2 : 2.1) * dt));
+      const toHold = s.up && s.phase === 'play' ? 1 : 0; hold += (toHold - hold) * (1 - Math.exp(-(toHold ? 3.0 : 1.5) * dt));
       const h = smooth(hold), shot = mix(mix(a.rest, a.held, h), mix(b.rest, b.held, h), tall);
       const st = s.feet[1 - s.active], r = reachFrom(st, s.active), cx = lerp((st.x + r.x) / 2, r.x, h * 0.6), cz = r.z;
-      const fall = s.falling ? clamp(1 - s.landIn / 1.3, 0, 1) : 0, fx = lerp(cx, s.drop.x, s.up ? 0.18 + fall * 0.22 : 0), fz = lerp(cz, s.drop.z, s.up ? 0.18 + fall * 0.22 : 0);
+      const fall = s.falling ? clamp(1 - s.landIn / 1.3, 0, 1) : 0, fx = lerp(cx, s.drop.x, s.up ? 0.18 + fall * 0.22 : 0), fz = s.phase === 'home' ? st.z + 12 : lerp(cz, s.drop.z, s.up ? 0.18 + fall * 0.22 : 0);
       // On the way home the camera swings round to the side, and the cottage comes into view.
       const homeward = smooth((st.z - (map.length - 165)) / 110); az = -1.62 * homeward + 0.05 * Math.sin(st.z * 0.013);
       let d = shot.d * (1 - fall * 0.07) + homeward * 26, y = shot.y * (1 - fall * 0.05), ly = shot.ly + homeward * 10, w = 3.4;
-      if (s.phase === 'title') { const u = Math.min(1, s.phaseT / 12); want.set(7 - u * 3, 4.5 + u * 1.5, 76 - u * 4); wantL.set(-4, 18 + u * 10, 10); w = 1.2; }
+      if (s.phase === 'title') { const u = Math.min(1, s.phaseT / 12); want.set(-15 + u * 3, 5 + u * 1.5, 71 - u * 4); wantL.set(1, 17 + u * 9, 10); w = 1.2; }
       else {
-        if (s.phase === 'caught') { d += 95; y += 60; ly = 26; w = 1.9; }
-        if (s.phase === 'home') { d += 70; y += 14; ly = 62; w = 1.1; }
+        if (s.phase === 'caught') { d += lerp(62, 40, tall); y += 46; ly = lerp(54, 52, tall); w = 1.9; }
+        if (s.phase === 'home') { d += lerp(66, 120, tall); y -= 20; ly = 62; w = 1.1; }
         const lx = Math.cos(az), sx = Math.sin(az);
-        wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz + (s.phase === 'home' ? 30 : 0));
+        wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(6, 14, tall));
         want.set(fx * 0.55 + sx * d, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
         if (glide > 0) w = lerp(w, 1.5, clamp(glide, 0, 1));
       }
