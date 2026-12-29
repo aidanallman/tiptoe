@@ -60,7 +60,7 @@ export function createHud(ctx) {
     if (s.sneeze > 0) { if (s.pinch) pinched = true; idle = s.pinch ? 0 : idle + dt; if (idle > (pinched ? 1.4 : 0.5)) hand.show('press', 'hold'); else hand.hide(); return; }
     if (!s.up) { idle += dt; aim0 = null; fallT = 0; if (wasFalling) { wasFalling = false; obey('drop'); } if (idle > (learned.hold ? 12 : 1.1)) hand.show('press', 'hold'); else hand.hide(); return; }
     if (s.twitch || (tapping > 0 && s.airT < 0.5)) { hand.show('press', 'hold'); return; } tapping = 0; idle = 0; if (s.airT > 0.5) obey('hold'); if (!aim0) aim0 = { x: sim.aim?.x ?? 0, z: sim.aim?.z ?? 0 };
-    if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 4) obey('drag');
+    if (Math.hypot((sim.aim?.x ?? 0) - aim0.x, (sim.aim?.z ?? 0) - aim0.z) > 1.5) obey('drag');
     if (s.falling) { fallT += dt; wasFalling = true; const f = s.feet[s.active]; if (!learned.catch && obeyed.drop && tries < 3 && fallT > 0.22 && f.y > 5 && !s.slipping) hand.show('tap'); else if (hand.mode !== 'tap' || learned.catch) hand.hide(); return; }
     if (wasFalling) { wasFalling = false; obey('catch'); }
     if (!learned.drag && !heeded.drag && s.airT > 0.9 && s.airT < 3.1) hand.show('drag'); else if (!learned.drop && s.airT > (heeded.drag || learned.drag ? 1.6 : 3.1)) hand.show('lift', 'let go'); else hand.hide();
