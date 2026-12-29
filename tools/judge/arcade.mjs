@@ -89,12 +89,12 @@ async function compose(s, frames, { cols, tile, labels }) {
   return path.relative(ROOT, file);
 }
 const still = async (s, f) => compose(s, [f], { cols: 1, tile: s.D.w, labels: false });
-const sheet = async (s, frames) => compose(s, frames, { cols: s.D.cols, tile: s.D.tile, labels: true });
+const sheet = async (s, frames) => compose(s, frames, { cols: Math.min(s.D.cols, frames.length), tile: s.D.tile, labels: true });
 
 // Time passes and, if asked, `want` pictures are taken evenly through it.
 async function pass(s, seconds, film, want = 6) {
   const total = Math.max(0, Math.round(seconds * 60));
-  if (!total) { await run(s, 0, false); if (film) film.push(await snap(s)); return; }
+  if (!total) { if (film) { await run(s, 1, true); film.push(await snap(s)); } return; }       // a picture is always freshly drawn
   if (!film) return run(s, total, false);
   const k = Math.min(want, total); let done = 0;
   for (let i = 1; i <= k; i++) { const upto = Math.round(total * i / k); await run(s, upto - done, true); done = upto; film.push(await snap(s)); }
@@ -223,9 +223,10 @@ async function command({ session, cmd, args = [], opts = {} }) {
   return { line: `${said}. Frames: ${sheetFile}  Latest (aim on this one, ${s.D.w}x${s.D.h}): ${latestFile}`, sheet: sheetFile, picture: latestFile };
 }
 
-// One command at a time, each inside the team's browser lock.
+// One command at a time, each inside the team's browser lock. A real-clock page (the proof's control only) keeps
+// the lock until it closes, or somebody else's browser would stretch the gaps between its commands.
 let queue = Promise.resolve();
-const serial = fn => { const next = queue.then(async () => { await lock({ quiet: true }); try { return await fn(); } finally { unlock(); } }); queue = next.catch(() => {}); return next; };
+const serial = fn => { const next = queue.then(async () => { await lock({ quiet: true }); try { return await fn(); } finally { if (![...sessions.values()].some(s => s.realtime)) unlock(); } }); queue = next.catch(() => {}); return next; };
 
 setInterval(() => { for (const [name, s] of sessions) if (Date.now() - s.used > IDLE_MS) serial(() => closeSession(name)); }, 30e3).unref();
 
