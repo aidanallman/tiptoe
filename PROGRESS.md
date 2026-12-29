@@ -47,3 +47,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 01:25 Otto: truth bot 2120 landings, 2 lies (wire, bell ending), with Bramble. Memory: phone about 140 MB steady, one leak in Mum's room (Moss fixing), screenshots cause Chrome's growth. Moss fifth shift: snow and storm
 - 01:27 Otto: loading must survive dropped, stalled or missing files (tools/bots/lossy.mjs, notes/LOADING.md). Must be in the next publish
 - 01:40 Tuck second shift done. Pip third shift: snow, storm, streak music. Three nights are in the rules
+- 01:48 disk low: two agents only (Bramble, Otto); Moss and Pip pausing. Judge pictures and early frames moved to the external drive (judge-pictures, early-frames)
