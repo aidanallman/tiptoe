@@ -164,7 +164,8 @@ export class Body {
       const H = P['hand' + S_].copy(p).applyQuaternion(Q.chest).add(P.chest); a.applyQuaternion(Q.chest).normalize(); n.applyQuaternion(Q.chest); po.applyQuaternion(Q.chest);
       // two-bone solve
       const d = v[8].subVectors(H, shoulder); let L = d.length(); const max = (UPPER_ARM + FOREARM) * .995; let st1 = 1; if (L > max) { st1 = Math.min(L / max, 1.12); L = Math.min(L, max * st1); d.setLength(L); H.copy(shoulder).add(d); } if (L < 6) { d.setLength(6); L = 6; H.copy(shoulder).add(d); } d.divideScalar(L);
-      const l1 = UPPER_ARM * st1, l2 = FOREARM * st1, ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1); po.addScaledVector(d, -po.dot(d)); if (po.lengthSq() < 1e-4) po.set(k, 0, 0); po.normalize();
+      const l1 = UPPER_ARM * st1, l2 = FOREARM * st1, ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1); po.addScaledVector(d, -po.dot(d)); const pl = po.length(); // when the arm points along its own pole, remember which side the elbow was on
+      const mem = A.mem ||= new this.T.Vector3().copy(po).applyQuaternion(q[1].copy(Q.chest).invert()).normalize(); v[13].copy(mem).applyQuaternion(Q.chest); v[13].addScaledVector(d, -v[13].dot(d)); if (v[13].lengthSq() < 1e-4) v[13].set(k, 0, 0); v[13].normalize(); po.multiplyScalar(ss(.05, .5, pl) / (pl || 1)).multiplyScalar(snap ? 50 : dt * 14).add(v[13]).addScaledVector(d, -po.dot(d)).normalize(); mem.copy(po).applyQuaternion(q[1].copy(Q.chest).invert());
       const E = P['fore' + S_].copy(shoulder).addScaledVector(d, ca * l1).addScaledVector(po, Math.sqrt(1 - ca * ca) * l1); P['elbow' + S_].copy(E);
       const u1 = v[9].subVectors(E, shoulder).normalize(), u2 = v[10].subVectors(H, E).normalize(); const ra = v[11].copy(R.a).applyQuaternion(Q['clav' + S_]); Q['arm' + S_].setFromUnitVectors(ra, u1).multiply(Q['clav' + S_]);
       Q['fore' + S_].setFromUnitVectors(u1, u2).multiply(Q['arm' + S_]); Q['elbow' + S_].copy(Q['arm' + S_]).slerp(Q['fore' + S_], .5);
@@ -183,7 +184,8 @@ export class Body {
       const toeA = f.a ? f.th * .75 + f.tt : f.th * .02, drop = f.a ? Math.max(0, Math.sin(toeA)) * 7.4 : 0; const curl = i === 0 ? s.toeCurl.x : 0;
       const Qf = this.euler(Q['foot' + S_], f.th, yaw, f.a ? k * .05 * Math.sin(t * 2.1 + i) : 0), B = P['ball' + S_].set(f.x + sn * (BALL_Z - SOLE_Z), f.y + drop, f.z + c * (BALL_Z - SOLE_Z));
       this.euler(Q['ball' + S_], f.a ? toeA : 0, yaw, 0); const an = P['ank' + S_].set(0, ANKLE_H, -BALL_Z).applyQuaternion(Qf).add(B); P['foot' + S_].copy(an); B.y += 4.2; // ball joint sits a little above the sole
-      const d = v[8].subVectors(an, hip); let L = d.length(), str = 1; const max = LEG * .998; if (L > max) { str = L / max; } f.need = !f.a ? ss(LEG * .955, LEG * 1.12, L) * .75 + (f.need || 0) * 0 : 0; d.divideScalar(L); const l1 = THIGH * str, l2 = SHIN * str, La = Math.min(L, (l1 + l2) * .9995);
+      const d = v[8].subVectors(an, hip); let L = d.length(), str = 1; const da = LEG * .925, ds = LEG * .07, Ls = L > da ? da + ds * (1 - Math.exp(-(L - da) / ds)) : L; str = L / Ls; // eases into full stretch, so the knee never snaps
+      f.need = !f.a ? ss(LEG * .955, LEG * 1.12, L) * .75 + (f.need || 0) * 0 : 0; d.divideScalar(L); const l1 = THIGH * str, l2 = SHIN * str, La = L;
       const ca = clamp((l1 * l1 + La * La - l2 * l2) / (2 * l1 * La), -1, 1), ky = lerp(hipYaw, yaw, .5) + k * .16; const po = v[6].set(Math.sin(ky), .25, Math.cos(ky)); po.addScaledVector(d, -po.dot(d)).normalize();
       const K = P['shin' + S_].copy(hip).addScaledVector(d, ca * l1).addScaledVector(po, Math.sqrt(Math.max(0, 1 - ca * ca)) * l1); P['knee' + S_].copy(K);
       const frame = (out, from, to) => { const y = v[9].subVectors(from, to).normalize(), x = v[10].crossVectors(y, po).normalize(), z = v[11].crossVectors(x, y); return out.setFromRotationMatrix(this.m.makeBasis(x, y, z)); };
