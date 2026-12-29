@@ -151,7 +151,7 @@ export const HAIR = /* glsl */`{
   base = mix(base, base * vec3(1.25,1.15,.95), nest * .6); diffuseColor.rgb = base * mix(.92, 1.05, smoothstep(.22, .75, st)); gAO = gAO * mix(gAO, 1., .4); gHairS = st; gSheen = .9; gRimK = mix(.55, 1.45, st) * (1. - .92 * smoothstep(.06, .22, fwidth(dot(gN, normalize(vViewPosition))))); }`;          // where one lock turns away within a pixel or two the moon would draw a hard white line
 export const HAIR_LIGHT = /* glsl */`outgoingLight += alb * uFillCol * .55 * pow(saturate(Nw.y * .6 + .4), 2.) * gAO * mix(.5, 1.3, gHairS);`;
 
-export const PROPS = /* glsl */`{ gAO = vK1.w; float n = vnoise(vRest * 3.) ; diffuseColor.rgb = pow(vM.rgb, vec3(2.0)) * (.86 + .28 * n); gSheen = .4; }`;
+export const PROPS = /* glsl */`{ gAO = vK1.w; float n = vnoise(vRest * 3.) ; diffuseColor.rgb = pow(vM.rgb, vec3(2.0)) * (.86 + .28 * n); gSheen = .15; gRimK = .4; }`; // small things: a full moon rim would swallow their colour;
 
 export const EYE = /* glsl */`{
   vec3 d = normalize(vK1.xyz); float r = acos(clamp(d.z, -1., 1.)), an = atan(d.y, d.x), ir = .66 + .02 * uWide, pu = ir * uPupil; gAO = 1.;

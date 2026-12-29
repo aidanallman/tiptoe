@@ -28,19 +28,23 @@ const ARM = {
   tablet: { p: [7, -8, 21], a: [-.92, .35, .1], n: [.3, .15, .94], c: [.7, .75, .8, .3], s: 0, pole: [1, -.7, -.1] },
   branch: { p: [31, 14, 4], a: [.35, .92, .1], n: [-.9, .35, .1], c: [.1, .5, .25, -.2], s: .6, pole: [.6, -1, 0] },
   branch2:{ p: [25, 29, 3], a: [.75, .62, .1], n: [-.62, .75, .1], c: [.35, .05, .3, -.2], s: .6, pole: [1, -.4, 0] },
-  cover:  { p: [8, 33, 10], a: [-.85, .1, -.35], n: [.05, .95, .3], c: [.35, .4, .45, .1], s: .15, pole: [1, .35, .2] },
+  cover:  { p: [12, 26.5, 20.2], a: [-.34, .93, -.12], n: [.12, .12, 1], c: [.12, .16, .2, .1], s: .4, pole: [1, -.35, .1] },
+  cover2: { p: [12.6, 25.5, 20.4], a: [-.34, .93, -.12], n: [.12, .12, 1], c: [.14, .22, 1.35, .85], s: .4, pole: [1, -.35, .1] },
   hands:  { p: [8, -6, 20], a: [-.55, -.25, .75], n: [.55, .7, .3], c: [.9, .95, 1.0, .4], s: 0, pole: [1, -.6, -.3] },
   pump:   { p: [15, 6, 20], a: [-.25, .93, .2], n: [.6, .1, -.75], c: [1.5, 1.55, 1.6, .9], s: 0, pole: [1, -.9, -.2] },
   kiss:   { p: [12, 12, 24], a: [-.45, .85, .1], n: [.45, .3, .8], c: [.95, .5, .2, .85], s: .2, pole: [1, -.8, 0] },
   tada:   { p: [29, 14, 10], a: [.6, .78, .15], n: [-.7, .5, -.5], c: [-.1, -.05, 0, -.25], s: .5, pole: [.8, -.8, -.2] },
   wave:   { p: [22, 22, 12], a: [.15, .98, .1], n: [.1, 0, -1], c: [.05, .05, .1, 0], s: .35, pole: [1, -.8, 0] },
 };
+const WRIST = 1.2;
+const PINCH = { a: [-.30, .93, .05], n: [.12, .0, .95], tip: [-4.8, 97.4, 25.6], back: 15, c: [.45, 1.5, 1.6, .05], pole: [1, -.8, .1] }; // from below: finger one side, thumb the other, forearm straight into the sleeve
 export const POSES = ['liberty', 'lighthouse', 'tree', 'mountain'];
 export function poseName(p) {
   if (p === null || p === undefined || p === false) return null; if (typeof p === 'number') return POSES[((p % 4) + 4) % 4]; p = String(p).toLowerCase();
   if (/lib|statue|torch/.test(p)) return 'liberty'; if (/light|house|beacon/.test(p)) return 'lighthouse'; if (/tree|bird/.test(p)) return 'tree'; if (/mount|hill|duck|rock/.test(p)) return 'mountain'; return POSES[p.length % 4];
 }
 
+export { PINCH };
 export class Body {
   constructor(THREE) {
     const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(); this.T = THREE;
@@ -141,7 +145,7 @@ export class Body {
         if (pose === 'liberty') { goal.R = ARM.torch; goal.L = ARM.tablet; goal.torch = 1; goal.hunch = -.05; goal.hp = -.10; goal.cyaw = .10; goal.crouch = -1; }
         if (pose === 'lighthouse') { goal.L = ARM.side; goal.R = ARM.side; goal.crouch = -2; goal.hy = 1.15 * Math.sin(t * 1.9); goal.face = 'sing'; goal.eyes = [0, 0]; goal.shrug = -.1; }
         if (pose === 'tree') { goal.L = ARM.branch; goal.R = ARM.branch2; goal.roll = .06 * Math.sin(t * 1.4); goal.hr = -.05; goal.crouch = -1; }
-        if (pose === 'mountain') { goal.L = ARM.cover; goal.R = ARM.cover; goal.crouch = 19; goal.hunch = .62; goal.hp = .28; goal.shrug = 1.0; goal.face = pt > 1.1 && peek > .3 ? 'wince1' : 'wince2'; } } }
+        if (pose === 'mountain') { goal.L = ARM.cover; goal.R = ARM.cover2; goal.crouch = 19; goal.hunch = .62; goal.hp = .28; goal.shrug = 1.0; goal.face = pt > 1.1 && peek > .3 ? 'wince1' : 'wince2'; } } }
     if (this.forceFace && FACE[this.forceFace]) goal.face = this.forceFace;
 
     // ---- feet
@@ -186,7 +190,7 @@ export class Body {
       const shoulder = P['arm' + S_].copy(rest['arm' + S_]).sub(rest['clav' + S_]).applyQuaternion(Q['clav' + S_]).add(P['clav' + S_]);
       if (typeof g === 'string') { // goals pinned to the face, turned into chest space
         const bob = Math.sin(t * 3.1) * .25; if (g === 'shh') { a.set(-.30, .95, .02).normalize(); n.set(.80, .22, .55).normalize(); p.set(-.6, 91.0 + bob, 22.6).sub(rest.head).addScaledVector(a, -16.3); v[7].crossVectors(a, n); p.addScaledVector(v[7], -3.4); this._c = [.02, 1.65, 1.75, 1.0]; po.set(1, -.8, .1); }
-        else { a.set(-.35, .72, -.60).normalize(); n.set(.45, .62, .64).normalize(); p.set(2.4, 95.4 + bob, 25.2).sub(rest.head).addScaledVector(a, -12.2); this._c = [.75, 1.3, 1.45, .75]; po.set(1, -.8, .1); }
+        else { const K = PINCH; a.fromArray(K.a).normalize(); n.fromArray(K.n).normalize(); p.fromArray(K.tip); p.y += bob; p.sub(rest.head).addScaledVector(a, -K.back); this._c = K.c; po.fromArray(K.pole); }
         for (const u of [a, n]) u.applyQuaternion(Q.head); p.applyQuaternion(Q.head).add(P.head).sub(P.chest); q[1].copy(Q.chest).invert(); p.applyQuaternion(q[1]); a.applyQuaternion(q[1]); n.applyQuaternion(q[1]); g = { c: this._c, s: 0 };
       } else { p.set(g.p[0] * k, g.p[1] + sh * 2.4 + breathe * .4, g.p[2]); a.set(g.a[0] * k, g.a[1], g.a[2]); n.set(g.n[0] * k, g.n[1], g.n[2]); po.set(g.pole[0] * k, g.pole[1], g.pole[2]); if (!pose && !i && !up) p.y += Math.sin(t * 1.3) * .8; if (goal.jit) { p.x += goal.jit; p.y += goal.jit * .6 * k; } if (gst > .02) p.x += wind * (i ? 3 : 5); }
       const W = (i && goal.armR ? goal.armR : goal.armW * (i ? .92 : 1)), Zt = goal.armW > 18 ? .7 : .58; A.p.to(p.x, p.y, p.z, W, Zt, dt, snap, p); A.a.to(a.x, a.y, a.z, W * .9, .6, dt, snap, a); A.n.to(n.x, n.y, n.z, W * .9, .7, dt, snap, n); A.pole.to(po.x, po.y, po.z, 8, 1, dt, snap, po);
@@ -198,6 +202,7 @@ export class Body {
       const E = P['fore' + S_].copy(shoulder).addScaledVector(d, ca * l1).addScaledVector(po, Math.sqrt(1 - ca * ca) * l1); P['elbow' + S_].copy(E);
       const u1 = v[9].subVectors(E, shoulder).normalize(), u2 = v[10].subVectors(H, E).normalize(); const ra = v[11].copy(R.a).applyQuaternion(Q['clav' + S_]); Q['arm' + S_].setFromUnitVectors(ra, u1).multiply(Q['clav' + S_]);
       Q['fore' + S_].setFromUnitVectors(u1, u2).multiply(Q['arm' + S_]); Q['elbow' + S_].copy(Q['arm' + S_]).slerp(Q['fore' + S_], .5);
+      A.bend = Math.acos(clamp(a.dot(u2), -1, 1)); if (A.bend > WRIST) { q[1].setFromUnitVectors(a, u2); q[0].identity().slerp(q[1], 1 - WRIST / A.bend); a.applyQuaternion(q[0]); n.applyQuaternion(q[0]); } // a wrist only bends so far, whatever the pose asks
       n.addScaledVector(a, -n.dot(a)).normalize(); v[12].crossVectors(a, n); Q['hand' + S_].setFromRotationMatrix(this.m.makeBasis(a, n, v[12])).multiply(R.q);
       const flex = 1 - Math.max(0, u1.dot(u2)); this.set('clav' + S_, P['clav' + S_], Q['clav' + S_]); this.set('arm' + S_, shoulder, Q['arm' + S_]); this.set('elbow' + S_, E, Q['elbow' + S_], 1 + .10 * flex, 1 + .10 * flex, 1 + .10 * flex); this.set('fore' + S_, E, Q['fore' + S_]); this.set('hand' + S_, H, Q['hand' + S_]);
       const sp = A.s.to(g.s, 14, .5, dt, snap); for (let j = 0; j < 4; j++) { const c = A.c[j].to(g.c[j] + (wob > .1 && !i && up ? Math.sin(t * 17 + j * 1.7) * .12 * wob : 0) + (pose ? 0 : Math.sin(t * 1.1 + j) * .04), 15, .55, dt, snap); const fn = 'f' + j + S_, gn = 'g' + j + S_, Qf = Q[fn], Qg = Q[gn];
@@ -246,7 +251,7 @@ export class Body {
       const by = f.bY + f[i ? 'bR' : 'bL'], yi = by * 1.9 + f.bT * 1.7 - .8, yo = by * 1.5 - f.bT * 1.5 + .1, ang = Math.atan2(yo - yi, 6.4) * k; const Qb = Q['browI' + S_].copy(Q.head).multiply(q[0].setFromAxisAngle(this.Z, ang)); rel('browI' + S_, 0, yi, -.16 * Math.max(yi, 0)); rel('browO' + S_, 0, yo, -.18 * Math.max(yo, 0)); this.set('browI' + S_, P['browI' + S_], Qb, 1, 1.05, 1); Q['browO' + S_].copy(Qb); this.set('browO' + S_, P['browO' + S_], Qb);
       const co = J('cheek' + S_, 'head', .5, 1.6), pf = f.chk; P['cheek' + S_].add(co).add(v[8].set(k * pf * 2.4, pf * .2, pf * 2.0).applyQuaternion(Q.head)); this.set('cheek' + S_, P['cheek' + S_], Q.head, 1 + pf * .40, 1 + pf * .34, 1 + pf * .36);
       const eo = J('ear' + S_, 'head', .6, 1.5); P['ear' + S_].addScaledVector(eo, .2); Q['ear' + S_].copy(Q.head).multiply(q[0].setFromAxisAngle(this.Y, k * (v[8].copy(eo).applyQuaternion(q[1].copy(Q.head).invert()).z * .16))); this.set('ear' + S_, P['ear' + S_], Q['ear' + S_]); }
-    rel('nose'); const ns = f.nos * (1 + .05 * Math.max(0, breathe)); Q.nose.copy(Q.head); this.set('nose', P.nose, Q.head, ns, ns, ns); this.set('jaw', rel('jaw'), Q.head);
+    rel('nose'); const ns = f.nos * (1 + .05 * Math.max(0, breathe)); Q.nose.copy(Q.head); const sqz = this.sqz = lerp(this.sqz || 0, goal.L === 'pinch' ? 1 : 0, 1 - Math.exp(-dt * 12)); this.set('nose', P.nose, Q.head, ns * (1 - .20 * sqz), ns * (1 + .05 * sqz), ns * (1 + .07 * sqz)); this.set('jaw', rel('jaw'), Q.head);
     // hair and birds
     q[2].copy(Q.head).invert(); for (const [name, amt, max, g] of [['tuft', 1, 7, .075], ['hairF', .8, 3, .06], ['hairB', .9, 4, .05]]) { const oo = v[13].copy(J(name, 'head', amt, max)).applyQuaternion(q[2]); Q[name].copy(Q.head).multiply(this.euler(q[0], oo.z * g, 0, -oo.x * g)); this.set(name, P[name], Q[name]); }
     const jumpy = pose || winceK > .4 || fx.sneeze < .5 || fx.flinch > .3 || (fx.proud > 0 && this.proudN >= 8) || w4 > .3; this.birds.forEach((b, i) => { b.next -= dt; if (b.next < 0) { b.next = 3 + 5 * Math.abs(Math.sin(t * 13 + i)); b.turnT = Math.sin(t * 5 + i * 9) * 1.1; b.hop.v += 9; } if (jumpy && b.hop.x < .3 && b.hop.v < 2) b.hop.v += 14 + 5 * i; const h = Math.max(-.25, b.hop.to(0, 11, .22, dt, snap)); const yw = b.turn.to(b.turnT + [.5, -.45, .1][i], 7, .5, dt, snap), nm = 'bird' + i, br = 1 + .035 * Math.sin(t * 2.3 + i * 2); rel(nm, 0, h * .9 - .6, 0); Q[nm].copy(Q.head).multiply(this.euler(q[0], .06 * Math.sin(t * 2.3 + i), yw, 0)); this.set(nm, P[nm], Q[nm], br, 2 - br + h * .05, br); });

@@ -115,7 +115,7 @@ const TH = { b: J.f3L, m: J.g3L, tip: add(J.g3L, [A[0] * 1.75 - 0.2, A[1] * 1.75
 function handD(p) {
   const q = mir(p), r = sub(q, J.handL), t = dot(r, A), u = dot(r, Nn), z = r[2];
   let d = ellipsoid([t, u, z], [5.2, 0.1, 0], [5.3, 2.5, 5.7]);
-  d = smin(d, cone(q, add(J.handL, mul(A, -4)), add(J.handL, mul(A, 3)), 2.9, 3.0), 2.2);
+  d = smin(d, cone(q, add(J.handL, mul(A, -9)), add(J.handL, mul(A, 3)), 2.7, 3.0), 2.2); // a real forearm, rounded off deep inside the sleeve
   let f = 1e9; for (const h of HB) f = smin(f, Math.min(cone(q, h.b, h.m, h.r + 0.1, h.r), cone(q, h.m, h.tip, h.r, h.r + 0.12)), 0.12);
   d = smin(d, f, 1.1);
   d = smin(d, Math.min(cone(q, TH.b, TH.m, 2.3, 1.95), cone(q, TH.m, TH.tip, 1.95, 1.85)), 1.8);
@@ -244,8 +244,8 @@ function headW(p) { const q = mir(p), s = p[0] > 0 ? 'L' : 'R';
   const m = Math.max(0, 1 - nose - ear - ch); return W('nose', nose, 'ear' + s, ear, 'cheek' + s, ch, 'neck', m * neck, 'head', m * (1 - neck)); }
 function handW(p) { const s = p[0] > 0 ? 'L' : 'R', q = mir(p); let best = 0, d0 = 1e9; HB.concat([TH]).forEach((h, i) => { const d = Math.min(cone(q, h.b, h.m, 1.9, 1.9), cone(q, h.m, h.tip, 1.9, 1.9)); if (d < d0) { d0 = d; best = i; } });
   const h = best < 3 ? HB[best] : TH, dir = norm(sub(h.m, h.b)), t = dot(sub(q, h.b), dir), L = len(sub(h.m, h.b));
-  const f = sstep(-1.6, 1.4, t) * (best === 3 ? sstep(3.2, 1.0, d0) : 1), g = sstep(L - 1.5, L + 1.5, t) * f; const wr = 0;
-  return W('hand' + s, 1 - f, 'f' + best + s, f - g, 'g' + best + s, g); }
+  const f = sstep(-1.6, 1.4, t) * (best === 3 ? sstep(3.2, 1.0, d0) : 1), g = sstep(L - 1.5, L + 1.5, t) * f; const wr = (1 - f) * sstep(1.4, -2.4, dot(sub(q, J.handL), A)); // the skin bends at the wrist, the forearm stays in the sleeve
+  return W('fore' + s, wr, 'hand' + s, 1 - f - wr, 'f' + best + s, f - g, 'g' + best + s, g); }
 function toeW(p) { const t = sstep(toeP[2] - 1.2, toeP[2] + 2.6, p[2]); return W('toe', 1 - t, 'toeTip', t); }
 function hairW(p, fl) { let t = fl.id === 'tuft' ? sstep(121, 131, p[1]) : 0, f = fl.id === 'fringe' ? sstep(118, 111, p[1]) * 0.7 : 0, b = fl.id === 'back' ? sstep(112, 94, p[1]) * 0.75 : fl.id === 'side' ? sstep(110, 101, p[1]) * 0.4 : 0; return W('tuft', t, 'hairF', f, 'hairB', b, 'head', 1 - t - f - b); }
 const browW = p => { const s = p[0] > 0 ? 'L' : 'R', t = sstep(5, 10.4, Math.abs(p[0])); return W('browI' + s, 1 - t, 'browO' + s, t); };
@@ -271,7 +271,7 @@ function finish(name, m, f) { // f(p, n) -> { w, k1, k2, m }
   }
   (parts[name] ||= []).push({ ...m, si, sw, k1, k2, mk });
 }
-const TRI = { high: { jumper: 11000, trousers: 4600, sock: 5700, head: 7000, hand: 1700, toe: 1100, hair: 7800, brow: 260, lid: 330, bird: 460, shoe: 2200 }, low: { jumper: 4200, trousers: 1700, sock: 2200, head: 3400, hand: 760, toe: 420, hair: 3100, brow: 120, lid: 160, bird: 190, shoe: 760 } };
+const TRI = { high: { jumper: 11000, trousers: 4600, sock: 5700, head: 7000, hand: 1850, toe: 1100, hair: 7800, brow: 260, lid: 330, bird: 460, shoe: 2200 }, low: { jumper: 4200, trousers: 1700, sock: 2200, head: 3400, hand: 820, toe: 420, hair: 3100, brow: 120, lid: 160, bird: 190, shoe: 760 } };
 const mirrorMesh = m => { const o = { pos: m.pos.slice(), nor: m.nor.slice(), idx: m.idx.slice() }; for (let i = 0; i < o.pos.length; i += 3) { o.pos[i] *= -1; o.nor[i] *= -1; } for (let i = 0; i < o.idx.length; i += 3) { const t = o.idx[i]; o.idx[i] = o.idx[i + 1]; o.idx[i + 1] = t; } return o; };
 const cache = {}; const cs = draft ? 1.6 : 1;
 function sculpt(key, f, lo, hi, cell, tris, extra, w) { const t0 = Date.now(); const M = cache[key] ||= S.mesh(f, lo, hi, cell * cs); const m = S.decimate(M, tris, extra, w); S.snap(m, f, 0.1, 2); console.log(`${key}: ${M.idx.length / 3} -> ${m.idx.length / 3} tris, ${Date.now() - t0} ms`); return m; }
@@ -297,7 +297,7 @@ function build(lod) {
   if (want('skin')) {
     const blush = p => { const q = mir(p); return clamp(Math.exp(-(len(sub(q, [10.8, 93.6, 13])) ** 2) / 26) * 0.85 + sstep(6.8, 4.4, len(sub(p, [0, 96.0, 20.2]))) * 0.8 + sstep(16.4, 19.5, q[0]) * 0.7); };
     finish('skin', sculpt('head', p => Math.max(headD(p), 78 - p[1]), [-24, 77, -17], [24, 120, 28], 0.62, T.head, p => [blush(p) * 0.25], 0.6), (p, n) => ({ w: headW(p), k1: [0, 0, 0, 0], m: [ao(p, n, q => Math.min(headD(q), hairD(q), collarD(q))), blush(p), Math.max(sstep(16.6, 19.5, Math.abs(p[0])) * sstep(8, 5, Math.abs(p[1] - 97.2)), 0.42 * sstep(7.4, 5.0, len(sub(p, [0, 96.0, 20.2])))), 0] }));
-    const hm = sculpt('hand', p => Math.max(handD(p), dot(sub(mir(p), J.handL), A) * -1 - 3.4), [32, 31, -9], [60, 62, 13], 0.42, T.hand, null, 0.4);
+    const hm = sculpt('hand', handD, [28, 31, -9], [60, 65, 13], 0.42, T.hand, null, 0.4);
     for (const m of [hm, mirrorMesh(hm)]) finish('skin', m, (p, n) => { const q = mir(p), tip = Math.min(...HB.concat([TH]).map(h => len(sub(q, h.tip)))); return { w: handW(p), m: [0.55 + 0.45 * ao(p, n, q => Math.min(handD(q), sleeveD(q))), sstep(3.4, 1.2, tip) * 0.5 + 0.12, 0.06, 0] }; });
     finish('skin', sculpt('toe', toeD, [-1, 0, 16], [11, 10, 32], 0.27, T.toe, p => [nailM(p) * 0.6], 0.4), (p, n) => ({ w: toeW(p), m: [ao(p, n, q => Math.min(toeD(q), sockD(q, 1))), 0.30 + 0.35 * sstep(25, 28.5, p[2]), 0.45, nailM(p) * 0.5] }));
     for (const up of [1, 0]) { const NA = lod === 'high' ? 26 : 16, prof = []; const Ro = EYE_R * 1.145, Ri = EYE_R * 1.03, rm = (Ro + Ri) / 2, th = (Ro - Ri) / 2; const NP = lod === 'high' ? 7 : 5;
@@ -319,7 +319,7 @@ function build(lod) {
       finish('props', S.tube([P(-l, 9.0 + g, h0 - 0.6), P(-l * 0.4, 8.9, h0 + 0.5), P(l * 0.3, 8.6, h0 + 0.7), P(l, 9.6 + R() * 1.6, h0 + 0.5 + R())], 0.26, lod === 'high' ? 4 : 3), () => ({ w: W('head', 1), k1: [0, 0, 1, 0.9], m: [...c, 0] })); } }
     const shoe = sculpt('shoe', shoeD, [-7, -15.5, -8], [7, 15.5, 9.5], 0.42, T.shoe, p => { const s = shoeParts(p); return [s.sole < 0.1 ? 0.4 : 0, s.cap < 0.1 ? 0.4 : 0]; }, 0.4);
     for (const s of ['L', 'R']) {
-      finish('props', shoe, (p, n) => { const q = shoeParts(p), o = ao(p, n, shoeD); let c = [0.62, 0.70, 0.73]; if (q.tongue < 0.12) c = [0.80, 0.79, 0.72]; if (ellipsoid(p, [0, 7.6, 6.6], [3.2, 5.2, 7.2]) < 0.35) c = [0.42, 0.36, 0.33]; if (q.cap < 0.1) c = [0.90, 0.87, 0.78]; if (q.sole < 0.1) c = Math.abs(p[2] + 4.7) < 0.32 ? [0.72, 0.30, 0.25] : [0.92, 0.89, 0.80]; return { w: W('shoe' + s, 1), k1: [0, 0, 0.6, o], m: [...c, 0] }; });
+      finish('props', shoe, (p, n) => { const q = shoeParts(p), o = ao(p, n, shoeD); let c = [0.17, 0.47, 0.46]; if (q.tongue < 0.12) c = [0.24, 0.56, 0.53]; if (ellipsoid(p, [0, 7.6, 6.6], [3.2, 5.2, 7.2]) < 0.35) c = [0.34, 0.25, 0.20]; if (q.cap < 0.1) c = [0.90, 0.84, 0.70]; if (q.sole < 0.1) c = Math.abs(p[2] + 4.7) < 0.32 ? [0.76, 0.22, 0.17] : [0.90, 0.84, 0.70]; return { w: W('shoe' + s, 1), k1: [0, 0, 0.6, o], m: [...c, 0] }; });
       const lace = pts => finish('props', S.tube(pts, 0.36, lod === 'high' ? 5 : 3), () => ({ w: W('shoe' + s, 1), k1: [0, 0, 0.8, 1], m: [0.95, 0.92, 0.84, 0] }));
       const surf = (x, y) => { let z = 12; for (let i = 0; i < 40; i++) { const d = shoeD([x, y, z]); z -= d * 0.8; if (d < 0.01) break; } return z + 0.2; };
       for (let i = 0; i < 4; i++) { const y = -4.6 + i * 1.9; for (const k of [1, -1]) lace([-2.5, -1.3, 0, 1.3, 2.5].map((x, j) => [x, y + k * x * 0.32, surf(x, y + k * x * 0.32) + (k > 0 ? 0.15 : 0)])); }
