@@ -1,0 +1,17 @@
+{
+  "name": "tiptoe",
+  "version": "0.1.0",
+  "description": "A mile-high giant sneaks home through a sleeping city. One huge foot at a time.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tools/tests/"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}
