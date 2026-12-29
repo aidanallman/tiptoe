@@ -8,7 +8,7 @@ export const UPPER_ARM = 17, FOREARM = 16.5, THIGH = 21.5, SHIN = 19.5;
 export const ANKLE_H = 8.5;        // ankle above the sole
 export const SOLE_Z = 7.5;         // sole centre sits this far ahead of the ankle
 export const BALL_Z = 17;          // ball joint ahead of the ankle
-export const HIP_X = 8.6;
+export const HIP_X = 9.4;
 export const EYE_R = 4.7, EYE_SY = 1.16;
 
 const J = {};
@@ -37,7 +37,7 @@ for (const [s, k] of [['L', 1], ['R', -1]]) {
   J['shoe' + s] = [0, 0, 0]; // sculpted at the origin, hung from the laces
 }
 J.toe = [HIP_X - 4.7, 4.6, 20.5]; J.toeTip = [HIP_X - 4.7, 4.7, 24.6];
-J.bird0 = [-7.5, 121, 2]; J.bird1 = [6.5, 121.5, 1]; J.bird2 = [0.5, 122.5, -7];
+J.bird0 = [-12.6, 119.2, 7.5]; J.bird1 = [11.4, 120.8, 7.0]; J.bird2 = [-3.6, 124.4, 5.5];
 export const REST = J;
 export const BONES = Object.keys(J);
 export const BI = Object.fromEntries(BONES.map((n, i) => [n, i]));

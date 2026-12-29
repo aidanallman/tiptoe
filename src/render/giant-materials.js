@@ -36,7 +36,7 @@ float vnoise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y), mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 #define STW 52.
 float cableH(vec2 q) { // two ropes trading places; q.x across (-1..1), q.y along
-  float a = q.y * 3.14159, s = sin(a) * .46, c = cos(a); float r1 = 1. - pow(abs(q.x - s) / .5, 2.), r2 = 1. - pow(abs(q.x + s) / .5, 2.);
+  float a = q.y * 3.14159, s = sin(a) * .50, c = cos(a); float r1 = 1. - pow(abs(q.x - s) / .43, 2.), r2 = 1. - pow(abs(q.x + s) / .43, 2.);
   float h1 = sqrt(max(r1, 0.)) * (.72 + .28 * c) , h2 = sqrt(max(r2, 0.)) * (.72 - .28 * c); return max(h1, h2); }
 struct Yarn { vec2 uv; vec2 gx; vec2 gy; vec2 slope; float h; float f; float far; };
 // cylinder coordinates without a seam: pick whichever derivative does not jump
@@ -88,12 +88,12 @@ export const KNIT_JUMPER = /* glsl */`
   float cuff = smoothstep(28.4, 29.2, vK2.z) * slv, hem = (1. - smoothstep(47.6, 48.6, vK1.z)) * (1. - slv), rib = max(max(cuff, hem), col);
   Yarn t = yarn(vK1.xyz, STW, 1.75), a = yarn(vK2.xyz, 24., 1.75), y = t; if (slv > .5) y = a;
   float n = vnoise(vRest * .35) * .6 + vnoise(vRest * 1.3) * .4;
-  vec3 base = mix(vec3(.760,.415,.052), vec3(.900,.560,.105), n); vec2 sl = y.slope * .60; float h = y.h, dark = 1.;
+  vec3 base = mix(vec3(.800,.375,.030), vec3(.930,.520,.070), n); vec2 sl = y.slope * .60; float h = y.h, dark = 1.;
   // ribbing
   float rp = cos(y.uv.x * 3.14159); if (rib > 0.) { sl.x += -sin(y.uv.x * 3.14159) * 1.25 * rib; dark *= mix(1., .52 + .48 * smoothstep(-.9, .5, rp), rib); }
   // cables down the front: a fat one in the middle, thin ones beside it
   float ang = atan(vK1.x, vK1.y) * 57.2958, front = (1. - slv) * (1. - rib) * smoothstep(80.5, 78., vK1.z);
-  if (front > 0.) for (int i = -1; i <= 1; i++) { float w = i == 0 ? 15. : 8.5, c0 = float(i) * 31.; vec2 q = vec2((ang - c0) / w, vK1.z / (i == 0 ? 9.6 : 6.4));
+  if (front > 0.) for (int i = -1; i <= 1; i++) { float w = i == 0 ? 14. : 8.5, c0 = float(i) * 31.; vec2 q = vec2((ang - c0) / w, vK1.z / (i == 0 ? 6.6 : 4.2));
     if (abs(q.x) < 1.25) { float e = .04, ch = cableH(q), m = smoothstep(1.22, 1.02, abs(q.x)) * front; float cx = (cableH(q + vec2(e, 0.)) - cableH(q - vec2(e, 0.))) / (2. * e), cy = (cableH(q + vec2(0., e)) - cableH(q - vec2(0., e))) / (2. * e);
       float gut = smoothstep(.0, .45, ch); sl.x += clamp(cx * (360. / STW) / w * 2.1, -2.6, 2.6) * m; sl.y += clamp(cy * .55, -2., 2.) * m; dark *= mix(1., .36 + .72 * gut, m); } }
   float seam = exp(-pow(vK1.w / .55, 2.)) * smoothstep(.2, .6, 1. - col); dark *= 1. - .35 * seam * (.6 + .4 * sin(y.uv.y * 6.2831));
@@ -106,7 +106,7 @@ export const KNIT_SOCK = /* glsl */`{
   // stripes follow the knitted rows, with the little jog where a new colour begins
   float jog = (atan(vK1.x, vK1.y) / 6.2831853 + .5) * .74, vv = v + jog - 1.2, per = 6.4, s = fract(vv / per);
   float aa = max(fwidth(vv) / per, .012), red = smoothstep(.0, aa, s) * (1. - smoothstep(.5, .5 + aa, s));
-  float foot = smoothstep(38.9, 39.1, v), heel = smoothstep(.2, .0, length(vec2((v - 24.) / 7., vK1.y + .95)) - .62); red = max(red, foot * smoothstep(42.4, 42.6, v)); red = max(red, heel);
+  float foot = 0., heel = smoothstep(.2, .0, length(vec2((v - 24.) / 7., vK1.y + .95)) - .62); red = mix(red, 1., smoothstep(45.6, 45.75, v)); red *= 1. - smoothstep(43.6, 43.75, v) * (1. - smoothstep(45.6, 45.75, v)); red = max(red, heel);
   float n = vnoise(vRest * .9); vec3 cr = mix(vec3(.80,.72,.57), vec3(.93,.87,.73), n), rd = mix(vec3(.56,.050,.042), vec3(.74,.095,.070), n), base = mix(cr, rd, red);
   vec2 sl = y.slope * .62; float h = y.h, dark = 1.;
   // the darn: somebody's gran, blue wool, a proper woven patch on the right foot
@@ -129,11 +129,11 @@ export const CORDUROY = /* glsl */`{
 
 export const SKIN = /* glsl */`{
   float n = vnoise(vRest * 1.7) * .5 + vnoise(vRest * 5.) * .5, bl = saturate(vM.y * (1. + uBlush * .7) + uBlush * .15), nail = step(.4, vM.w) * step(vRest.y, 40.), lash = vM.w * step(80., vRest.y);
-  vec3 base = mix(vec3(.840,.520,.395), vec3(.900,.590,.455), n); base = mix(base, vec3(.800,.265,.215), bl * .78);
+  vec3 base = mix(vec3(.880,.480,.310), vec3(.950,.560,.375), n); base = mix(base, vec3(.860,.225,.165), bl * .80);
   vec2 fq = vec2(abs(vRest.x) - 9.4, vRest.y - 96.6); vec3 cell = vec3(floor(vRest.xy * 1.05), 1.); vec2 fo = fract(vRest.xy * 1.05) - .5 - (vec2(hash3(cell), hash3(cell + 7.)) - .5) * .6;
   float fr = step(.52, hash3(cell + 3.)) * smoothstep(.24, .10, length(fo)) * smoothstep(5.2, 2.6, length(fq * vec2(.8, 1.1))) * step(8., vRest.z) * step(lash, .01); base = mix(base, vec3(.52,.235,.150), fr * .62);
   base = mix(base, vec3(.93,.70,.62), nail * .7); base = mix(base, vec3(.105,.050,.045), smoothstep(.55, .92, lash)); 
-  diffuseColor.rgb = base; gScat = vec3(.95,.30,.18); gSSS = 1.; gRimK = 1.05; }`;
+  diffuseColor.rgb = base; gScat = vec3(.95,.30,.18); gRimK = mix(.9, .05, smoothstep(.1, .5, lash)); gAO *= mix(1., .45, nail * 0.); }`;
 export const SKIN_LIGHT = /* glsl */`
   outgoingLight += alb * vec3(1., .30, .16) * uMoonCol * (vM.z * 1.5 * saturate(dot(-Vw, uMoonDir) * .6 + .5) + .22 * pow(1. - ndv, 1.6)) * gAO;
   outgoingLight += uFillCol * .16 * pow(saturate(dot(Nw, normalize(uFillDir + Vw))), 26.) * gAO;`;
@@ -141,7 +141,7 @@ export const SKIN_LIGHT = /* glsl */`
 export const HAIR = /* glsl */`{
   vec3 T = normalize(vK1.xyz + 1e-4), q = vRest - T * dot(vRest, T) * .93; float brow = step(.9, vM.w);
   float s1 = vnoise(q * 2.4), s2 = vnoise(q * 6.5), st = s1 * .55 + s2 * .45, far = smoothstep(.10, .5, length(fwidth(vRest))); st = mix(st, .5, far * .5);
-  vec3 base = mix(vec3(.105,.045,.022), vec3(.300,.140,.062), st * .75 + vM.z * .25); base = mix(base, vec3(.46,.235,.10), vM.y * vM.y * .45); base = mix(base, base * .72, brow);
+  vec3 base = mix(vec3(.130,.042,.014), vec3(.400,.155,.048), st * .75 + vM.z * .25); base = mix(base, vec3(.58,.265,.085), vM.y * vM.y * .5); base = mix(base, base * .72, brow);
   diffuseColor.rgb = base * mix(.6, 1.1, smoothstep(.2, .7, st)); vec3 g = vec3(vnoise(q * 2.4 + vec3(.12,0,0)) - s1, vnoise(q * 2.4 + vec3(0,.12,0)) - s1, vnoise(q * 2.4 + vec3(0,0,.12)) - s1) * 5.;
   gHairT = T; gHairG = g; gHairS = st; gRimK = 1.25; }`;
 export const HAIR_LIGHT = /* glsl */`{
@@ -158,7 +158,7 @@ export const EYE = /* glsl */`{
   diffuseColor.rgb = c; gRimK = .25; }`;
 export const EYE_LIGHT = /* glsl */`{
   vec3 e = normalize(vWp - uEyeC[vK1.w > 0. ? 0 : 1]); float hi = dot(e, normalize(Vw + vec3(-.36, .46, 0.))), lo = dot(e, normalize(Vw + vec3(.34, -.36, 0.)));
-  outgoingLight *= mix(.42, 1., smoothstep(.75, -.2, Ng.y)); outgoingLight = mix(outgoingLight, vec3(1.25, 1.32, 1.4), smoothstep(.968, .978, hi)); outgoingLight += vec3(.32,.36,.42) * smoothstep(.978, .992, lo); }`;
+  outgoingLight *= mix(.42, 1., smoothstep(.75, -.2, Ng.y)); outgoingLight = mix(outgoingLight, vec3(1.25, 1.32, 1.4), smoothstep(.978, .985, hi)); outgoingLight += vec3(.32,.36,.42) * smoothstep(.986, .996, lo) * .7; }`;
 
 export const MOUTH = /* glsl */`{
   gAO = 1.; float lip = step(.5, vM.w); vec2 q = vK1.xy; // q.x across 0..1, q.y 0 bottom .. 1 top
