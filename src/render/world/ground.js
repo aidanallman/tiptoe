@@ -73,7 +73,7 @@ export function waterMaterial(U, refl, low) {
       { vec3 R = reflect(-V, N); R.y = abs(R.y) + .02; R = normalize(R); float fr = .10 + .90 * pow(1. - saturate(dot(V, N)), 3.2); vec3 sk = wSky(R); vec3 rf = sk;
         vec2 q = wP.xz + R.xz / max(R.y, .12) * 3.8; vec3 lampR = (wLamp(q) + wGlow(q)) * .55;
         if (wRefK > .5 && wRefK < 1.5) { vec4 rc = wRefM * vec4(wP, 1.); vec2 uv = rc.xy / rc.w; uv += rip * vec2(.006, .022); vec4 t = texture2D(tRef, uv); t += texture2D(tRef, uv + vec2(0., .010)) + texture2D(tRef, uv - vec2(0., .012)); t /= 3.; rf = t.rgb; lampR *= .25; } 
-        float ml = pow(saturate(dot(R, wMoonVis)), 380.) * 7. + pow(saturate(dot(R, wMoonVis)), 40.) * .35;
+        float ml = pow(saturate(dot(R, wMoonVis)), 420.) * 2.6 + pow(saturate(dot(R, wMoonVis)), 40.) * .16;
         float rk = 1. - smoothstep(.80, 1.30, length((wP.xz - wReach.xy) / (wReach.zw + 7.))); outgoingLight += vec3(.020, .046, .054) * rk * wFocus.z; outgoingLight = outgoingLight * .6 + rf * fr * 1.25 + lampR * (fr + .12) + vec3(.80, .92, 1.) * ml * fr; }`,
   });
 }

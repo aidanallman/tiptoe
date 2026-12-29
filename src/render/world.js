@@ -10,6 +10,7 @@ import { buildCity } from './world/arch.js';
 import { BLDW, cityMaterial, cityDepth } from './world/city.js';
 import { groundGeometry, groundMaterial, waterMaterial, WATER_Y } from './world/ground.js';
 import { createSky, createBeams } from './world/sky.js';
+import { createHome } from './world/home.js';
 import { createFlow } from './world/flow.js';
 import { createHero, HERO_LAMPS, HERO_CATS } from './world/hero.js';
 import { createTrees, createLamps, createSmoke, createDust, createTrams, createPets, createWires, createProps } from './world/life.js';
@@ -23,7 +24,7 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
 
   // ---- paint
   const groundY = makeGround(map); U.wNoise.value = noiseTexture(renderer); const mat = materialArray(renderer, K.mat), win = windowArrays(renderer), maps = groundMaps(renderer, map, K.sdf);
-  U.wFoot.value = footTexture(renderer); U.wLampTex.value = lampMap(renderer, map, [...map.lamps, ...HERO_LAMPS], K.lamp, low ? 8 : 16, groundY);
+  U.wFoot.value = footTexture(renderer); U.wLampTex.value = lampMap(renderer, map, [...map.lamps, ...HERO_LAMPS, { x: map.home.doorX + map.home.doorW / 2 + 17, z: map.home.doorZ - 16, r: 74, k: 1.3 }], K.lamp, low ? 8 : 16, groundY);
 
   // ---- light
   const hemi = new THREE.HemisphereLight('#7fb2cc', '#22343e', .34), moon = new THREE.DirectionalLight('#c3dcf0', 1.75); root.add(hemi, moon, moon.target);
@@ -48,8 +49,8 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
   const wm = waterMaterial(U, refl, low); let wx0 = 1e9, wz0 = 1e9, wz1 = -1e9; for (const w of map.water) for (const p of w.poly) { wx0 = Math.min(wx0, p[0]); wz0 = Math.min(wz0, p[1]); wz1 = Math.max(wz1, p[1]); }
   const water = new THREE.Mesh(new THREE.PlaneGeometry(540, wz1 - wz0 + 8, 1, 1).rotateX(-Math.PI / 2), wm); water.position.set(0, WATER_Y, (wz0 + wz1) / 2); water.receiveShadow = true; water.name = 'water'; root.add(water); const wbox = new THREE.Box3(new THREE.Vector3(-150, -1, wz0), new THREE.Vector3(150, 0, wz1));
   const sky = createSky(U, root), beams = createBeams(U, root); createTrees(U, root, map.trees, groundY, low); const halos = createLamps(U, root, [...map.lamps, ...HERO_LAMPS, ...city.extraLamps.map(([x, z]) => ({ x, z, h: 4.2 }))], groundY, low), smoke = createSmoke(U, root, city.smoke, low), dust = createDust(U, root);
-  const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }, low ? [] : HERO_CATS), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
-  const hero = low ? null : createHero(U, root, map);
+  const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }, HERO_CATS), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
+  const hero = createHero(U, root, map), home = createHome(U, root, map, mat);
   const flow = createFlow(renderer, U, city.spill, low);
 
   // the landing mark seen through whatever hides it
@@ -99,7 +100,7 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
   function adopt() { for (const o of scene.children) { if (o === root) continue; o.traverse(m => { if (m.isMesh && m.material) for (const k of [].concat(m.material)) if (!k.userData.noAir) dressForeign(k, U, { lamp: .55, mist: 1 }); }); } }
 
   const api = {
-    U, root, city, stats: { build: 0, cityTris: city.tris },
+    U, root, city, home, stats: { build: 0, cityTris: city.tris },
     update(dt, s, events, camera) {
       const T = U.wT.value += dt; if (s.t < lastT - .5) reset(); lastT = s.t; U.wBreath.value = s.t / BREATH;
       for (const v of U.wImp.value) v.z += dt; for (const v of U.wRip.value) if (v.w > 0) { v.z += dt; if (v.z * 40 > v.max) v.w *= Math.exp(-dt * 5); if (v.w < .01) v.w = 0; }
@@ -111,11 +112,11 @@ export function createWorld({ renderer, scene, map, quality = 'high', state: s0 
         else if (e.type === 'land') { const L = e.loud || 0, im = U.wImp.value.reduce((a, b) => a.z > b.z ? a : b); im.set(e.x, e.z, 0, .30 + 1.1 * L); flow.impulse(e.x, e.z, e.yaw || 0, 13 + 26 * L); if (e.surface !== 'water') dust.burst(e.x, e.z, e.yaw || 0, T, e.surface === 'hay' ? .9 : .12 + L, false); }
         else if (e.type === 'splash') dust.burst(e.x, e.z, 0, T, .5 + (e.loud || 0), true); else if (e.type === 'wire') wires?.twang(e.id, T); else if (e.type === 'settle') { for (let i = 0; i < nB; i++) { const a = A(i); if (D[a + 1] > T + 5) { D[a + 1] = T + 1 + hsh(i) * 4; dirty = true; } } }
       }
-      if (s.phase !== phase) { if (phase === 'caught') allSleep(2.2); if (s.phase === 'title') reset(); phase = s.phase; } if (caughtAt >= 0) { const c = T - caughtAt; U.wCaught.value.z = c * (110 + 50 * c); } U.wWarm.value += ((caughtAt >= 0 ? 1 : 0) - U.wWarm.value) * (1 - Math.exp(-dt * 1.6)); beams.visible = U.wWarm.value > .02;
+      if (s.phase !== phase) { if (phase === 'caught') allSleep(2.2); if (s.phase === 'title') { reset(); home.setDoor(0); home.setLamp(0); } phase = s.phase; } if (caughtAt >= 0) { const c = T - caughtAt; U.wCaught.value.z = c * (110 + 50 * c); } U.wWarm.value += ((caughtAt >= 0 ? 1 : 0) - U.wWarm.value) * (1 - Math.exp(-dt * 1.6)); beams.visible = U.wWarm.value > .02;
       springs(dt, s); mark(dt, s); if (dirty) { bt.needsUpdate = true; dirty = false; }
       const fx = (s.feet[0].x + s.feet[1].x) / 2, fz = (s.feet[0].z + s.feet[1].z) / 2; aimMoon(fx * .6, fz + 22); trams.update(dt, s, groundY, hit); pets.update(dt, s, events, hit);
       let n = 0; for (const t of s.trams) { if (Math.abs(t.z - fz) > 150) continue; const q = new THREE.Matrix4().makeRotationY(t.yaw); q.scale(new THREE.Vector3(5, 1, 8)); q.setPosition(t.x + Math.sin(t.yaw) * 4, 0, t.z + Math.cos(t.yaw) * 4); if (n < 24) flow.extra.setMatrixAt(n++, q); } flow.extra.count = n; if (n) flow.extra.instanceMatrix.needsUpdate = true;
-      flow.update(dt, s, fx, fz + 26, T < awakeUntil); if ((scan -= dt) <= 0) { scan = .8; adopt(); } if (camera) { const D1 = low ? 90 : 180, D2 = low ? 330 : 470; if (hero) hero.moths.visible = camera.position.z < 190; for (const l of lod) if (l.f) { const d = Math.hypot(l.c.x - camera.position.x, l.c.y - camera.position.y, l.c.z - camera.position.z) - l.r * .35, far = d > D1; l.m.visible = !far; l.f.visible = far && d < D2; } mirror(camera); }
+      flow.update(dt, s, fx, fz + 26, T < awakeUntil); if ((scan -= dt) <= 0) { scan = .8; adopt(); } if (camera) { const D1 = low ? 90 : 180, D2 = low ? 330 : 470; if (hero) hero.moths.visible = camera.position.z < 190; home.root.visible = camera.position.z > map.length - 420; for (const l of lod) if (l.f) { const d = Math.hypot(l.c.x - camera.position.x, l.c.y - camera.position.y, l.c.z - camera.position.z) - l.r * .35, far = d > D1; l.m.visible = !far; l.f.visible = far && d < D2; } mirror(camera); }
     },
     wake, wave, setQuality(v) { q = v; }, dispose() { scene.remove(root); flow.dispose(); rt?.dispose(); root.traverse(o => { o.geometry?.dispose?.(); }); },
   };

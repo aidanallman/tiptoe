@@ -16,6 +16,7 @@ export const V = {
   canal: `W.sim.setHeld(false); W.sim.teleport(1); W.cam([4, 14, 440], [2, 2, 380], 48); W.run(1);`, canal2: `W.cam([20, 5, 372], [6, 3, 300], 50); W.run(.2);`,
   trams: `W.sim.setHeld(false); W.sim.teleport(2); W.cam([20, 13, 706], [-6, 5, 670], 45); W.run(4);`, clock: `W.cam([10, 18, 760], [-27, 20, 716], 50); W.run(.2);`,
   hero: `W.sim.setHeld(false); W.sim.toTitle(); W.cam([-9, 2.6, 66], [4, 3, 50], 46); W.run(.5);`, hero2: `W.cam([-15, 2.2, 60], [-24, 3.4, 40], 50); W.run(.1);`, moonclose: `W.cam([0, 90, 150], [-24, 118, 0], 24); W.run(.1);`,
+  home1: `W.sim.setHeld(false); W.sim.teleport(4); W.cam([-190, 96, 1080], [10, 80, 1185], 50); W.run(1);`, home2: `W.cam([-20, 30, 1080], [0, 74, 1210], 56); W.run(.1);`, home3: `W.world.home.setDoor(.5); W.world.home.setLamp(1); W.cam([30, 46, 1110], [-6, 84, 1210], 60); W.run(.1);`,
   cat: `W.sim.setHeld(false); W.sim.teleport(0); W.cam([18, 3.4, 168], [14, 1.4, 160], 40); W.run(.5);`, hills: `W.sim.teleport(3); W.cam([30, 20, 920], [10, 2, 860], 46); W.run(.5);`, wash: `W.cam([20, 5, 958], [16, 4, 944], 50); W.run(.2);`,
 };
 // cost of each part: triangles, draws, and milliseconds per frame with the queue flushed every frame
