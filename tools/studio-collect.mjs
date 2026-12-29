@@ -19,7 +19,7 @@ const PARENT = base + '.jsonl', SUBS = path.join(base, 'subagents'), DIRECTOR = 
 // ---------- the only shapes that may leave this file
 const KINDS = new Set(['start', 'finish', 'write', 'edit', 'read', 'run', 'test', 'look', 'search', 'think', 'message', 'spawn', 'commit', 'wait', 'ok', 'error']);
 const FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,46}\.(js|mjs|json|jsonl|md|html|css|glsl|png|jpg|webp|svg|mp3|wav|ogg|m4a|mp4|txt|sh|woff2)$/;
-const NAME = /^[a-z]{2,12}$/, SHOT = /^[0-9a-f]{12}\.jpg$/;
+const NAME = /^([a-z]{2,12}|panel-[a-h])$/, CAST = /^[A-Z][A-Za-z'-]{1,11}$/, SHOT = /^[0-9a-f]{12}\.jpg$/;
 const ROLES = [['gameplay', /gameplay|feel/i], ['city', /city|light|mist|world/i], ['giant', /giant/i], ['sound', /music|sound|audio/i], ['studio', /live view|studio/i],
   ['cinema', /cinema|film|video|trailer|clip|edit/i], ['interface', /interface|\bui\b|hud|title/i], ['tester', /test|robot|qa|play|review|check/i], ['judge', /judge|critic|jury/i]];
 // second net: anything that smells of this machine or its owner is dropped, even if it has the right shape
@@ -39,6 +39,7 @@ function emit(t, who, kind, x = {}) {
   if (x.ms) e.ms = int(x.ms, 36e5);
   if (x.to && NAME.test(x.to)) e.to = x.to;
   if (x.role && ROLES.some(r => r[0] === x.role)) e.role = x.role;
+  if (x.cast) { const c = x.cast.filter(n => CAST.test(n) && !smells(n)).slice(0, 5); if (c.length) e.cast = c; }
   if (x.shot && SHOT.test(x.shot)) e.shot = x.shot;
   sink.push(e);
 }
@@ -83,8 +84,10 @@ function shot(f, t, who) { // a small copy of a picture an agent is looking at, 
   thumbs = thumbs.then(() => new Promise(r => execFile('ffmpeg', ['-v', 'error', '-y', '-i', keep, '-frames:v', '1', '-map_metadata', '-1', '-vf', "scale='if(gt(iw,ih),420,-2)':'if(gt(iw,ih),-2,420)'", '-q:v', '6', dst], () => { fs.rmSync(keep, { force: true }); r(); })));
   return id;
 }
-const roleOf = d => /^Judge\s/.test(d) ? 'judge' : (ROLES.find(r => r[1].test(d.split(':').slice(1).join(':'))) || [])[0];
-const nameOf = d => { const m = /^(?:Judge\s+)?([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
+const roleOf = d => /^Judges?\s/.test(d) ? 'judge' : (ROLES.find(r => r[1].test(d.split(':').slice(1).join(':'))) || [])[0];
+// the five made-up people a judge panel plays come from the public cast list in this repo, first names only
+const castOf = who => { const m = /^panel-([a-h])$/.exec(who); if (!m) return; try { return JSON.parse(fs.readFileSync(path.join(REPO, 'tools/judge/panels/people.json'), 'utf8'))[m[1].toUpperCase()].people.map(p => p.split(',')[0].trim()); } catch {} };
+const nameOf = d => { const pn = /^Judges? panel ([A-H])\b/i.exec(String(d || '')); if (pn) return 'panel-' + pn[1].toLowerCase(); const m = /^(?:Judge\s+)?([A-Z][a-z]{1,11})\b/.exec(String(d || '')); return m ? m[1].toLowerCase() : undefined; };
 
 class Tail { // one transcript
   constructor(file, who, role) { this.file = file; this.who = who; this.role = role; this.pos = 0; this.rest = ''; this.open = new Map(); this.n = 0; this.begun = false; this.done = false; this.msgs = new Set(); }
@@ -94,7 +97,7 @@ class Tail { // one transcript
     for (const l of buf.subarray(0, cut).toString('utf8').split('\n')) { let d; try { d = JSON.parse(l); } catch { continue; } this.row(d); } }
   row(d) {
     const who = this.who, t = d.timestamp; if (!t || (d.type !== 'assistant' && d.type !== 'user')) return;
-    if (!this.begun) { this.begun = true; emit(t, who, 'start', { role: this.role }); }
+    if (!this.begun) { this.begun = true; emit(t, who, 'start', { role: this.role, cast: castOf(who) }); }
     const T = total[who] ||= { tools: 0, errors: 0, written: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, m = d.message || {}, C = Array.isArray(m.content) ? m.content : [];
     if (d.type === 'user') { for (const c of C) if (c.type === 'tool_result') { const o = this.open.get(c.tool_use_id); if (!o) continue; this.open.delete(c.tool_use_id);
         const ms = Date.parse(t) - o.at; if (c.is_error) T.errors++; emit(t, who, c.is_error ? 'error' : 'ok', { n: o.n, of: o.kind, ms }); } return; }

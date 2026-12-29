@@ -106,7 +106,7 @@ export class Puppet {
     // eyes
     if (t > this.blinkAt) { this.blink = t; this.blinkAt = t + 1.6 + 4 * rnd(Math.floor(t * 7) + this.seed * 50); } const bl = this.blink ? clamp(1 - abs(t - this.blink - .07) / .07) : 0; const lid = clamp(max(q.lid.x, bl)), wd = this.wide; for (const e of this.eyes) { e.lid.rotation.x = mix(-1.05 - wd * .4, 1.35, lid); const x = clamp(q.ex.x, -1, 1) * .45, y = clamp(q.ey.x, -1, 1) * .4; e.p.position.set(sin(x) * e.r * .72, sin(y) * e.r * .72, cos(x) * cos(y) * e.r * (.58 + wd * .16)); e.p.scale.setScalar((1 - wd * .2) * (lid > .9 ? .4 : 1)); e.g.scale.setScalar(1 + wd * .16); }
     // limbs
-    const H = this.hoses, root = this.root.matrix.compose(this.root.position, this.root.quaternion, this.root.scale); const P = (v, x, y, z, m) => { v.set(x, y, z); if (m) v.applyMatrix4(m); return v.applyMatrix4(root); };
+    const HH = this.hoses, rk = this.root.scale.x, H = rk === 1 ? HH : { put: (a, b, c, r0, r1, col, m) => HH.put(a, b, c, r0 * rk, r1 * rk, col, m) }, root = this.root.matrix.compose(this.root.position, this.root.quaternion, this.root.scale); const P = (v, x, y, z, m) => { v.set(x, y, z); if (m) v.applyMatrix4(m); return v.applyMatrix4(root); };
     [-1, 1].forEach((s, i) => { const k = i ? 'r' : 'l'; let hx = q[k + 'x'].x, hyy = q[k + 'y'].x + hop, hz = q[k + 'z'].x; if (up > .01) { hx = mix(hx, s * .2, up); hyy = mix(hyy, 2.05, up); hz = mix(hz, .25, up); } const a = P(this.a, s * S.sh[0], S.sh[1], 0, this.m).clone(); const c = P(this.c, hx, hyy, hz).clone(); const d = a.distanceTo(c), sl = Math.sqrt(max(0, S.arm * S.arm - d * d)) * .75; const mid = a.clone().add(c).multiplyScalar(.5); mid.y -= sl * .8; mid.x += s * sl * .55 * cos(this.yaw); mid.z -= sl * .2; H.put(a, mid, c, S.armR[0], S.armR[1], this.armC); this.hands[i].position.set(hx, hyy, hz); });
     if (S.octo) for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + .5, ww = wa * sin(w * 2 + i * 2); H.put(P(this.a, cos(a) * .14, .02, sin(a) * .14, this.m).clone(), P(this.b, cos(a) * .42, .22 + .05 * sin(t * 1.3 + i) + ww * .1, sin(a) * .38).clone(), P(this.c, cos(a) * .5 + .05 * sin(t + i * 2), .05 + max(0, ww) * .1, sin(a) * .42 + .12).clone(), .085, .03, this.legC); }
     else [-1, 1].forEach((s, i) => { const ph = w + (i ? PI : 0), fx = s * (S.hipW + .02), fy = max(0, sin(ph)) * .16 * wa * S.bounce, fz = cos(ph) * .15 * wa; const f = this.feet[i]; const uy = mix(fy, 2.72, up); f.position.set(fx, uy, fz); f.rotation.x = max(0, sin(ph)) * .5 * wa + up * PI; const a = P(this.a, s * S.hipW, .02, 0, this.m).clone(), c = P(this.c, fx, uy + .05, fz).clone(); const d = a.distanceTo(c), sl = max(0, S.hip - d) * .8; const mid = a.clone().add(c).multiplyScalar(.5); mid.z += sl + .02; mid.x += s * sl * .4; H.put(a, mid, c, S.legR[0], S.legR[1], this.legC); });
@@ -116,8 +116,8 @@ export class Puppet {
 }
 
 // Small things to hold. Built once per puppet, shown when needed.
-export function makeTools(light) {
-  const T = {}, add = (n, f) => { const b = new Build(); f(b); T[n] = b.mesh(light); T[n].visible = false; };
+export function makeTools(light, only) {
+  const T = {}, add = (n, f) => { if (only && !only.includes(n)) return; const b = new Build(); f(b); T[n] = b.mesh(light); T[n].visible = false; };
   add('hammer', b => b.cyl(.018, .022, .4, { at: [0, .12, 0], c: '#a9794a', m: WOOD }).box(.2, .09, .09, { at: [0, .33, 0], c: '#8e9aa0', m: BRASS }));
   add('brush', b => b.cyl(.014, .018, .34, { at: [0, .08, .06], rot: [.7, 0, 0], c: '#c79a5e', m: WOOD }).cone(.03, .1, { at: [0, .24, .2], rot: [.7, 0, 0], c: '#ffd489', m: ALWAYS, k: 1.2 }));
   add('needle', b => b.cyl(.012, .012, .62, { at: [0, .12, .1], rot: [.5, 0, .5], c: '#d8c08c', m: WOOD }).ball(.03, { at: [.15, -.12, -.03], c: '#c8543f' }));
