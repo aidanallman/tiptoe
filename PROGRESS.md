@@ -26,3 +26,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 23:12 tools/release.mjs builds the site into docs/; checked served from a plain static folder
 - 23:25 Bramble second shift done (face in frame, two forks per district, fair scores, quiet help). Moss third shift: load time, hills, cat
 - 23:43 what broke: my walk script held the one browser for 16 minutes (the opening film changed what the first press does). Fixed the script, and the lock now gives up after 10 minutes
+- 00:10 Otto done: judge rig proven, all seven claims true (notes/JUDGE-RIG-PROOF.md). Round 1 judging starts on frozen copy c80864d: panels A to H, plus two control panels (sessions kite and lantern) on early build 01f126a who are not told
