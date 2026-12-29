@@ -101,3 +101,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 06:39 coordinator played the public build: nights 1 and 3 home, no errors; repo and history clean. Magenta wall pictures and a missing icon on the live view page: Wren, then the final clip
 - 07:05 live view page refreshed (no magenta, icon). Final clip in deliverables/tiptoe-live-view.mp4, silent, 28.4 s, master on the drive. Trailer rendered; Kit recutting: last frame lost its title, Shhh too short. Film scripts had used ports 5241 and 5242, outside our range; being moved
 - 07:06 Kit's recut and 16 stills done from the built game. Moss closing a gap in the cottage roof; then republish, refilm the home shot and stills 10 and 16
+- 07:35 FINAL BUILD PUBLIC da4ab6d (from e55f03b), checked at the public address. Live view clip final

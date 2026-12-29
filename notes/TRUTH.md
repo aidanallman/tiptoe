@@ -57,3 +57,9 @@ Pictures (10, `.tmp/truth/sheet.jpg`): drawn agrees with state in all. Ring draw
 | rapid clicks on one spot | 0 | 0 | 0 (never moves) |
 
 Real page, first district: 60 rapid taps gave 0 steps and woke nobody; 16 hold and release gave 15 steps, 38 woken, 1 catch.
+
+---
+
+## Final build
+
+Rules of c12f8a9, unchanged in the final release: 2216, 2214 and 2227 landings on nights 1, 2 and 3. A white print woke somebody 0 times in 6657 landings. Counts exact 99.2, 99.2 and 98.1 percent of readings.
