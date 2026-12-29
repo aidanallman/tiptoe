@@ -230,7 +230,7 @@ function trouserW(p) { const s = p[0] > 0 ? 'L' : 'R', o = p[0] > 0 ? 'R' : 'L',
   return W('pelvis', h0, 'hip' + s, h1 * sh, 'hip' + o, h1 * (1 - sh), 'thigh' + s, h2 * k0 * sh, 'thigh' + o, h2 * k0 * (1 - sh), 'knee' + s, h2 * k1, 'shin' + s, h2 * k2); }
 function jumperW(p) {
   const s = p[0] > 0 ? 'L' : 'R', f = armFrame(p), y = p[1];
-  const arm = sstep(-3.5, 6, f.t) * sstep(-13, -8, f.u), [e0, e1, e2] = bend((f.t - UPPER_ARM) / 6.5);
+  const arm = sstep(-3.5, 6, f.t) * Math.max(sstep(-1.6, 2.2, torsoD(p) - sleeveD(p)), sstep(-3, 2, f.u) * 0.9), [e0, e1, e2] = bend((f.t - UPPER_ARM) / 6.5);
   const t = 1 - arm, cl = t * sstep(5, 13, Math.abs(p[0])) * sstep(67, 76, y) * 0.85, r = t - cl;
   const nk = sstep(79.5, 83.5, y) * sstep(15, 12, Math.hypot(p[0], p[2])) * 0.45, q = r * (1 - nk);
   const hem = sstep(52, 46, y) * 0.75, bl = Math.exp(-((y - 56) ** 2) / 70 - p[0] ** 2 / 160) * sstep(2, 16, p[2]) * 0.8 * (1 - hem);
@@ -297,7 +297,7 @@ function build(lod) {
     const blush = p => { const q = mir(p); return clamp(Math.exp(-(len(sub(q, [10.8, 93.6, 13])) ** 2) / 26) * 0.85 + sstep(6.8, 4.4, len(sub(p, [0, 96.0, 20.2]))) * 0.8 + sstep(16.4, 19.5, q[0]) * 0.7); };
     finish('skin', sculpt('head', p => Math.max(headD(p), 78 - p[1]), [-24, 77, -17], [24, 120, 28], 0.62, T.head, p => [blush(p) * 0.25], 0.6), (p, n) => ({ w: headW(p), k1: [0, 0, 0, 0], m: [ao(p, n, q => Math.min(headD(q), hairD(q), collarD(q))), blush(p), Math.max(sstep(16.6, 19.5, Math.abs(p[0])) * sstep(8, 5, Math.abs(p[1] - 97.2)), 0.42 * sstep(7.4, 5.0, len(sub(p, [0, 96.0, 20.2])))), 0] }));
     const hm = sculpt('hand', p => Math.max(handD(p), dot(sub(mir(p), J.handL), A) * -1 - 3.4), [32, 31, -9], [60, 62, 13], 0.42, T.hand, null, 0.4);
-    for (const m of [hm, mirrorMesh(hm)]) finish('skin', m, (p, n) => { const q = mir(p), tip = Math.min(...HB.concat([TH]).map(h => len(sub(q, h.tip)))); return { w: handW(p), m: [ao(p, n, q => Math.min(handD(q), sleeveD(q))), sstep(3.4, 1.2, tip) * 0.5 + 0.12, 0.25, 0] }; });
+    for (const m of [hm, mirrorMesh(hm)]) finish('skin', m, (p, n) => { const q = mir(p), tip = Math.min(...HB.concat([TH]).map(h => len(sub(q, h.tip)))); return { w: handW(p), m: [0.55 + 0.45 * ao(p, n, q => Math.min(handD(q), sleeveD(q))), sstep(3.4, 1.2, tip) * 0.5 + 0.12, 0.25, 0] }; });
     finish('skin', sculpt('toe', toeD, [-1, 0, 16], [11, 10, 32], 0.27, T.toe, p => [nailM(p) * 0.6], 0.4), (p, n) => ({ w: toeW(p), m: [ao(p, n, q => Math.min(toeD(q), sockD(q, 1))), 0.30 + 0.35 * sstep(25, 28.5, p[2]), 0.45, nailM(p) * 0.5] }));
     for (const up of [1, 0]) { const NA = lod === 'high' ? 26 : 16, prof = []; const Ro = EYE_R * 1.145, Ri = EYE_R * 1.03, rm = (Ro + Ri) / 2, th = (Ro - Ri) / 2; const NP = lod === 'high' ? 7 : 5;
       for (let i = 0; i <= NP; i++) { const a = i / NP * Math.PI / 2 * 0.985; prof.push([Math.sin(a) * Ro, Math.cos(a) * Ro, Math.sin(a), Math.cos(a)]); } for (const b of [45, 90, 135]) { const t = b / 180 * Math.PI; prof.push([rm + Math.cos(t) * th, -Math.sin(t) * th, Math.cos(t), -Math.sin(t)]); } prof.push([Ri, 0.1, -1, 0], [Math.sin(1.2) * Ri, Math.cos(1.2) * Ri, -0.93, -0.36]);

@@ -24,10 +24,10 @@ const ARM = {
   sorry:  { p: [13, 3, 23], a: [-.35, .9, .2], n: [.35, -.05, -.95], c: [.1, .15, .2, 0], s: .16, pole: [.9, -.9, 0] },
   tuck:   { p: [11, -1, 20], a: [-.75, .45, .3], n: [.35, .3, .88], c: [1.0, 1.05, 1.1, .5], s: 0, pole: [1, -.8, -.2] },
   side:   { p: [19.5, -26, 1], a: [.04, -1, .05], n: [1, .04, 0], c: [.03, .03, .03, .05], s: 0, pole: [.8, 0, -1] },
-  torch:  { p: [20, 34, 5], a: [.1, .9, .42], n: [.35, .35, -.85], c: [1.4, 1.45, 1.5, .8], s: 0, pole: [1, .1, -.2] },
+  torch:  { p: [18, 39, 4], a: [.1, .95, .3], n: [.35, .35, -.85], c: [1.4, 1.45, 1.5, .8], s: 0, pole: [1, .1, -.2] },
   tablet: { p: [7, -8, 21], a: [-.92, .35, .1], n: [.3, .15, .94], c: [.7, .75, .8, .3], s: 0, pole: [1, -.7, -.1] },
   branch: { p: [31, 14, 4], a: [.35, .92, .1], n: [-.9, .35, .1], c: [.1, .5, .25, -.2], s: .6, pole: [.6, -1, 0] },
-  branch2:{ p: [27, 24, 3], a: [.75, .62, .1], n: [-.62, .75, .1], c: [.35, .05, .3, -.2], s: .6, pole: [1, -.4, 0] },
+  branch2:{ p: [25, 29, 3], a: [.75, .62, .1], n: [-.62, .75, .1], c: [.35, .05, .3, -.2], s: .6, pole: [1, -.4, 0] },
   cover:  { p: [8, 33, 10], a: [-.85, .1, -.35], n: [.05, .95, .3], c: [.35, .4, .45, .1], s: .15, pole: [1, .35, .2] },
   hands:  { p: [8, -6, 20], a: [-.55, -.25, .75], n: [.55, .7, .3], c: [.9, .95, 1.0, .4], s: 0, pole: [1, -.6, -.3] },
   wave:   { p: [22, 22, 12], a: [.15, .98, .1], n: [.1, 0, -1], c: [.05, .05, .1, 0], s: .35, pole: [1, -.8, 0] },
@@ -192,7 +192,7 @@ export class Body {
       this.set('hip' + S_, hip, Q['hip' + S_], 1.03, 1, 1.03); this.set('thigh' + S_, hip, Qt, thin, str, thin); this.set('knee' + S_, K, Q['knee' + S_], 1.0, 1 + .1 * flex, 1 + .16 * flex); this.set('shin' + S_, K, Qs, thin, str, thin); this.set('ank' + S_, an, Q['ank' + S_], 1.02, 1, 1.02);
       this.set('foot' + S_, an, Qf, 1 + sq * .5, 1 - sq * .4, 1); this.set('ball' + S_, B, Q['ball' + S_], 1 + sq * .8, 1 - sq * .8, 1 + sq * .4);
       if (i === 0) { // the toe is a character
-        const wig = goal.toe ? 0 : (Math.sin(t * .63) > .72 || phase === 'title' ? Math.sin(t * 11) * .32 : 0); const near = (st.cats || []).some(u => u.mode !== 'bolt' && Math.hypot(u.x - lx, u.z - lz) < 16) && st.up && st.active === 0; const tc = s.toeCurl.to(near ? .95 : typeof goal.toe === 'number' ? goal.toe * .5 : f.a ? -.28 + wig * .4 : wig, 13, .38, dt, snap);
+        const wig = goal.toe ? 0 : (Math.sin(t * .63) > .72 || phase === 'title' ? Math.sin(t * 9) * .22 : 0); const near = (st.cats || []).some(u => u.mode !== 'bolt' && Math.hypot(u.x - lx, u.z - lz) < 16) && st.up && st.active === 0; const tc = s.toeCurl.to(near ? .95 : typeof goal.toe === 'number' ? goal.toe * .5 : f.a ? -.28 + wig * .4 : wig, 13, .38, dt, snap);
         P.toe.copy(rest.toe).sub(rest.ballL).applyQuaternion(Q.ballL).add(B); Q.toe.copy(Q.ballL).multiply(q[0].setFromAxisAngle(this.X, tc * .55)); P.toeTip.subVectors(rest.toeTip, rest.toe).applyQuaternion(Q.toe).add(P.toe); Q.toeTip.copy(Q.toe).multiply(q[0].setFromAxisAngle(this.X, tc * .9)); this.set('toe', P.toe, Q.toe, 1 + sq, 1 - sq, 1); this.set('toeTip', P.toeTip, Q.toeTip, 1 + sq, 1 - sq, 1); }
     }
 

@@ -129,7 +129,7 @@ export const CORDUROY = /* glsl */`{
 
 export const SKIN = /* glsl */`{
   float n = vnoise(vRest * 1.7) * .5 + vnoise(vRest * 5.) * .5, bl = saturate(vM.y * (1. + uBlush * .7) + uBlush * .15), nail = step(.4, vM.w) * step(vRest.y, 40.), lash = vM.w * step(80., vRest.y);
-  vec3 base = mix(vec3(.900,.560,.415), vec3(.955,.635,.480), n); base = mix(base, vec3(.820,.310,.250), bl * .55);
+  vec3 base = mix(vec3(.900,.560,.415), vec3(.955,.635,.480), n); base = mix(base, vec3(.840,.300,.235), bl * .66);
   vec2 fq = vec2(abs(vRest.x) - 9.4, vRest.y - 96.6); vec3 cell = vec3(floor(vRest.xy * 1.05), 1.); vec2 fo = fract(vRest.xy * 1.05) - .5 - (vec2(hash3(cell), hash3(cell + 7.)) - .5) * .6;
   float fr = step(.52, hash3(cell + 3.)) * smoothstep(.24, .10, length(fo)) * smoothstep(5.2, 2.6, length(fq * vec2(.8, 1.1))) * step(8., vRest.z) * step(lash, .01); base = mix(base, vec3(.52,.235,.150), fr * .62);
   base = mix(base, vec3(.93,.70,.62), nail * .7); base = mix(base, vec3(.105,.050,.045), smoothstep(.55, .92, lash)); 
@@ -162,4 +162,4 @@ export const MOUTH = /* glsl */`{
   vec3 ins = mix(vec3(.090,.018,.022), vec3(.25,.045,.045), smoothstep(.55, 0., q.y)); float tn = smoothstep(.36, .30, length((q - vec2(.5, .02)) * vec2(.9, 1.2))) * uTongue; ins = mix(ins, vec3(.62,.19,.18), tn);
   float edge = vK1.z, top = vK1.w; float tx = q.x * 9. ; float gap = smoothstep(.02, .10, abs(fract(tx) - .5) * -1. + .5);
   float th = uTeeth * smoothstep(-.02, .02, top - (1. - .55 * min(uTeeth, 1.))) ; vec3 tc = vec3(.90,.87,.78) * mix(.45, 1., gap); ins = mix(ins, tc, saturate(th));
-  diffuseColor.rgb = mix(ins, vec3(.60,.225,.185), lip); gSheen = 0.; gRimK = lip; }`;
+  diffuseColor.rgb = mix(ins, vec3(.72,.36,.275), lip); gSheen = 0.; gRimK = lip; }`;
