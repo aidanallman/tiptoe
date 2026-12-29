@@ -49,3 +49,4 @@ Bramble first shift done 22:04: whole route playable in grey boxes. Pip on secon
 - 01:40 Tuck second shift done. Pip third shift: snow, storm, streak music. Three nights are in the rules
 - 01:48 disk low: two agents only (Bramble, Otto); Moss and Pip pausing. Judge pictures and early frames moved to the external drive (judge-pictures, early-frames)
 - 01:50 Pip paused (recipes written, not packed or wired: see list in studio log). .tmp/audio (17 MB scratch) is left alone: the safety guard asked for Aidan's OK to delete it. Resume Pip after Bramble or Otto ends
+- QUIET WINDOW: save frame-rate reading, trailer capture and final live view capture for ONE window after the 8 a.m. freeze (about 40 min). Tell the coordinator 15 minutes ahead with the length. Trailer capture steps the clock frame by frame, so only the frame-rate reading truly needs quiet
