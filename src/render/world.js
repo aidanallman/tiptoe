@@ -13,7 +13,8 @@ import { createSky, createBeams, nightfall } from './world/sky.js';
 import { createHills } from './world/hills.js';
 import { createHome } from './world/home.js';
 import { createFlow } from './world/flow.js';
-import { createHero, HERO_LAMPS, HERO_CATS } from './world/hero.js';
+import { createHero, heroLamps, heroCats } from './world/hero.js';
+import { createWeatherView } from './world/weather.js';
 import { createTrees, createLamps, createSmoke, createDust, createMotes, createShouts, createLanterns, createTrams, createPets, createWires, createProps } from './world/life.js';
 
 const BREATH = 4.4, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -22,14 +23,14 @@ const BREATH = 4.4, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const bites = ms => { let t = performance.now(); return () => performance.now() - t < ms ? null : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); t = performance.now(); r(); }; c.port2.postMessage(0); }); };
 
 export async function createWorld({ renderer, scene, map, quality = 'high', state: s0 }) {
-  const t00 = performance.now(), mk = n => performance.mark('world:' + n); mk('start'); const U = makeUniforms(), root = new THREE.Group(); root.name = 'world'; scene.add(root); scene.background = null; scene.fog = null;
+  const t00 = performance.now(), mk = n => performance.mark('world:' + n); mk('start'); const U = makeUniforms(map.weather || 'clear'), root = new THREE.Group(); root.name = 'world'; scene.add(root); scene.background = null; scene.fog = null;
   let q = quality; const low = q === 'low', TIER = { high: { mat: 512, sdf: 2, lamp: 1.6, sh: 2048, ref: .5 }, mid: { mat: 512, sdf: 2, lamp: 1.3, sh: 1536, ref: .34 }, low: { mat: 256, sdf: 1.5, lamp: 1, sh: 1024, ref: 0 } }, K = { ...TIER[q] };
   U.wImp = { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 9, 0)) };
 
   const rest = bites(12);
 
   // ---- paint
-  const groundY = makeGround(map); const noise = noiseTexture(renderer), stuff = materialArray(renderer, K.mat), mat = stuff.t, maps = groundMaps(renderer, map, K.sdf), foot = footTexture(renderer), lampT = lampMap(renderer, map, [...map.lamps, ...HERO_LAMPS, { x: map.home.doorX + map.home.doorW / 2 + 17, z: map.home.doorZ - 16, r: 74, k: 1.3 }], K.lamp, low ? 8 : 16, groundY); U.wNoise.value = noise.t; U.wFoot.value = foot.t; U.wLampTex.value = lampT.t; await rest(); const win = windowArrays(rest), painted = Promise.all([noise.done, stuff.done, maps.done, foot.done, lampT.done, win.done]);
+  const groundY = makeGround(map); const noise = noiseTexture(renderer), stuff = materialArray(renderer, K.mat), mat = stuff.t, maps = groundMaps(renderer, map, K.sdf), foot = footTexture(renderer), lampT = lampMap(renderer, map, [...map.lamps, ...heroLamps(map), { x: map.home.doorX + map.home.doorW / 2 + 17, z: map.home.doorZ - 16, r: 74, k: 1.3 }], K.lamp, low ? 8 : 16, groundY); U.wNoise.value = noise.t; U.wFoot.value = foot.t; U.wLampTex.value = lampT.t; await rest(); const win = windowArrays(rest), painted = Promise.all([noise.done, stuff.done, maps.done, foot.done, lampT.done, win.done]);
 
   mk('paint');
   // ---- light
@@ -63,11 +64,12 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   const wm = waterMaterial(U, refl, low); let wx0 = 1e9, wz0 = 1e9, wz1 = -1e9; for (const w of map.water) for (const p of w.poly) { wx0 = Math.min(wx0, p[0]); wz0 = Math.min(wz0, p[1]); wz1 = Math.max(wz1, p[1]); }
   const water = new THREE.Mesh(new THREE.PlaneGeometry(540, wz1 - wz0 + 8, 1, 1).rotateX(-Math.PI / 2), wm); water.position.set(0, WATER_Y, (wz0 + wz1) / 2); water.receiveShadow = true; water.name = 'water'; root.add(water); const wbox = new THREE.Box3(new THREE.Vector3(-150, -1, wz0), new THREE.Vector3(150, 0, wz1));
   mk('ground');
-  const sky = createSky(U, root), beams = createBeams(U, root); createTrees(U, root, map.trees, groundY, low); await rest(); const halos = createLamps(U, root, [...map.lamps, ...HERO_LAMPS, ...city.extraLamps.map(([x, z]) => ({ x, z, h: 4.2 }))], groundY, low), dust = createDust(U, root), motes = createMotes(U, root), shouts = createShouts(U, root), lanterns = createLanterns(U, root);
-  puff(); await rest(); const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }, HERO_CATS), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
+  const sky = createSky(U, root), beams = createBeams(U, root); createTrees(U, root, map.trees, groundY, low); await rest(); const halos = createLamps(U, root, [...map.lamps, ...heroLamps(map), ...city.extraLamps.map(([x, z]) => ({ x, z, h: 4.2 }))], groundY, low), dust = createDust(U, root), motes = createMotes(U, root), shouts = createShouts(U, root), lanterns = createLanterns(U, root);
+  puff(); await rest(); const trams = createTrams(U, root, map.trams), pets = createPets(U, root, { cats: map.cats, dogs: map.dogs }, heroCats(map)), wires = createWires(U, root, map.wires); createProps(U, root, map, groundY, { bridge: iBridge, boat: iBoat, car: iCar, none: iNone });
   mk('life');
   await rest(); const hero = createHero(U, root, map);
   let home = null, hills = null; const later = (function* () { home = createHome(U, root, map, mat); yield; hills = yield* createHills(U, root, map, groundY, low); })(); let planted = false; const plant = () => planted ||= later.next().done;
+  const thawed = new Set(), sky2 = createWeatherView({ U, scene: root, map, low, dust, groundY, bare: { has: i => thawed.has(i), add(i) { thawed.add(i); D[A(i) + 7] += 251.327412; dirty = true; } } });
   const flow = createFlow(renderer, U, city.spill, low);
 
   mk('home');
@@ -87,7 +89,7 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
   function wake(x, z, r, p, ids) { const t = now(), R = r * 1.3 + 4; ripple(x, z, ids ? r + 10 : R, clamp(.45 + p, .4, 1.3)); if (ids) { for (const i of ids) { const d = Math.hypot(cx[i] - x, cz[i] - z); light(i, t + .06 + d / 60 + hsh(i) * .16, 9 + 5 * hsh(i + 3), .80); const b = map.buildings[i]; lanterns.lit(b.x, groundY(b.x, b.z) + b.h * .92, b.z + b.d * .2, t + .06 + d / 60 + hsh(i) * .16, Math.max(b.w, b.d)); } return; } for (let i = 0; i < nB; i++) { const d = Math.hypot(cx[i] - x, cz[i] - z); if (d > R) continue; const k = d / R; if (hsh(i + 7) > 1.45 - k * .9) continue; light(i, t + .10 + d / 40 + hsh(i) * .28, (5.5 + 8 * p) * (1.15 - .6 * k) + hsh(i + 3) * 4, clamp((.72 + .5 * p) * (1.2 - .55 * k), .35, .96)); } }
   function wave(x, z) { const t = now(); caughtAt = t; U.wCaught.value.set(x, z, 0, 0); for (let i = 0; i < nB; i++) { const d = Math.hypot(cx[i] - x, cz[i] - z); light(i, t + (Math.sqrt(16900 + 360 * d) - 130) / 180 + hsh(i) * .2, 600, .86 + .14 * hsh(i + 1)); } }
   function allSleep(span) { const t = now(); for (let i = 0; i < nB; i++) { const a = A(i); if (D[a + 1] > t) { if (D[a] > t) D[a] = D[a + 1] = -999; else D[a + 1] = t + hsh(i) * span; } } awakeUntil = t + span + 10; caughtAt = -1; U.wCaught.value.z = -1; dirty = true; }
-  function reset() { for (let i = 0; i < total; i++) { const a = A(i); D[a] = D[a + 1] = -999; D[a + 2] = 0; D[a + 3] = 1; D[a + 6] = 0; } sq.clear(); jig.clear(); stir.clear(); caughtAt = -1; U.wCaught.value.z = -1; dirty = true; }
+  function reset() { for (let i = 0; i < total; i++) { const a = A(i); D[a] = D[a + 1] = -999; D[a + 2] = 0; D[a + 3] = 1; D[a + 6] = 0; } sq.clear(); jig.clear(); stir.clear(); for (const i of thawed) D[A(i) + 7] -= 251.327412; thawed.clear(); sky2.reset(); caughtAt = -1; U.wCaught.value.z = -1; dirty = true; }
   const KIND = { building: 0, bridge: iBridge, boat: iBoat }, idx = (type, id) => type === 'building' ? id : type === 'bridge' ? iBridge + map.bridges.findIndex(b => b.id === id) : type === 'boat' ? iBoat + map.boats.findIndex(b => b.id === id) : -1;
   const size = i => i < nB ? map.buildings[i] : i < iBoat ? { ...map.bridges[i - iBridge], d: map.bridges[i - iBridge].len, h: 1.8 } : { ...map.boats[i - iBoat], d: map.boats[i - iBoat].len, h: 1.6 };
   const stir = new Map(), ear = { r: 0, v: 0, kick: 0, was: 0 }; const hot = new Map(), hit = (type, id) => hot.get(type + id) || 0; let wasHot = new Set();
@@ -147,6 +149,7 @@ export async function createWorld({ renderer, scene, map, quality = 'high', stat
       if (s.phase !== phase) { if (phase === 'caught') allSleep(2.2); if (s.phase === 'title') { reset(); home?.setDoor(0); home?.setLamp(0); } phase = s.phase; } if (caughtAt >= 0) { const c = T - caughtAt; U.wCaught.value.z = c * (130 + 90 * c); } { const z = U.wCaught.value.z; U.wWarm.value += ((caughtAt >= 0 ? Math.min(1, Math.max(0, (z - 60) / 380)) : 0) - U.wWarm.value) * (1 - Math.exp(-dt * (caughtAt >= 0 ? 5 : 1.5))); } beams.visible = U.wWarm.value > .02;
       hush.t += dt; U.wHush.value.z = hush.k * Math.min(1, hush.t / .45) * Math.exp(-Math.max(0, hush.t - .9) * .85);
       { const c = s.phase === 'title' ? 0 : s.phase === 'home' ? 1 : clamp((Math.min(s.feet[0].z, s.feet[1].z) * .5 + Math.max(s.feet[0].z, s.feet[1].z) * .5) / map.length, 0, 1), far = Math.abs(c - hour) > .12; hour = far || hour < 0 ? c : hour + (c - hour) * (1 - Math.exp(-dt * .9)); nightfall(U, hemi, moon, hour); U.wHome.value = .62 * Math.pow(clamp((hour - .04) / .92, 0, 1), 1.35) * (.96 + .04 * Math.sin(T * 1.7) * Math.sin(T * .63)); }
+      if (map.weather === 'clear' || !map.weather) U.wCloud.value.x = T * .0035; else sky2.update(dt, s, events, T);
       springs(dt, s); mark(dt, s); if (dirty) { bt.needsUpdate = true; dirty = false; }
       const fx = (s.feet[0].x + s.feet[1].x) / 2, fz = (s.feet[0].z + s.feet[1].z) / 2; aimMoon(fx * .6, fz + 22); trams.update(dt, s, groundY, hit); pets.update(dt, s, events, hit);
       let n = 0; for (const t of s.trams) { if (Math.abs(t.z - fz) > 150) continue; const q = new THREE.Matrix4().makeRotationY(t.yaw); q.scale(new THREE.Vector3(5, 1, 8)); q.setPosition(t.x + Math.sin(t.yaw) * 4, 0, t.z + Math.cos(t.yaw) * 4); if (n < 24) flow.extra.setMatrixAt(n++, q); } flow.extra.count = n; if (n) flow.extra.instanceMatrix.needsUpdate = true;

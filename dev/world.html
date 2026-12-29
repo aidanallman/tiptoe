@@ -4,7 +4,7 @@
 <script type="module">
 // Test bench for the city: the real rules and camera, the world and the lens, and a fake foot until the giant shows up.
 import * as THREE from 'three'; import { buildMap } from '../src/map/map.js'; import { createSim } from '../src/core/sim.js'; import { createRig } from '../src/camera.js'; import { createWorld } from '../src/render/world.js'; import { createPost } from '../src/render/post.js'; import { greyGiant } from '../src/greybox.js';
-const q = new URLSearchParams(location.search), quality = q.get('q') || 'high', canvas = document.getElementById('game'), map = buildMap(7), sim = createSim(map), s = sim.state;
+const q = new URLSearchParams(location.search), quality = q.get('q') || 'high', canvas = document.getElementById('game'), map = buildMap(7, { night: +(q.get('night') || 1) }), sim = createSim(map), s = sim.state;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); renderer.info.autoReset = false; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .5, 1600), rig = createRig(camera, map);
 let giant; try { if (q.get('grey')) throw 0; giant = (await import('../src/render/giant.js')).createGiant({ THREE, scene, quality, renderer, map, state: s }); } catch { giant = greyGiant({ scene }); scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); }
 const size = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); renderer.setSize(innerWidth, innerHeight, false); rig.setAspect(innerWidth / innerHeight); }; size();

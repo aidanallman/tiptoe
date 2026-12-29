@@ -18,12 +18,16 @@ export const parts = {
   pigeon(k, x, y, z, yaw) { k.at(x, y, z, yaw, .9); k.ink('#76838c', 0, .3); k.ball(.15, .15, .24, 8, 5); k.ink('#5b7a7c', 0, .5); k.at(0, .12, .12).ball(.09, .10, .10, 6, 4).up(); k.ink('#4d5861', 0, .3); k.at(0, -.01, -.24, 0, 1, .3).ball(.08, .03, .16, 5, 3).up(); k.up(); },
 };
 // two extra lamps the map does not know about, and one cat with a favourite bollard
-export const HERO_LAMPS = [{ x: 3.1, z: 50.6, h: 3.9 }, { x: -25.9, z: 56.5, h: 4.2 }], HERO_CATS = [{ x: 2.35, y: .98, z: 45.4, yaw: -.75, s: .62 }];
+// On a mirrored night they swap sides with the rest of the street, and nobody is put inside a house.
+const freeAt = (map, x, z, r = .7) => !map.buildings.some(b => Math.abs(b.x - x) < 16 && Math.abs(b.z - z) < 16 && (() => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c - dz * s) < b.w / 2 + r && Math.abs(dx * s + dz * c) < b.d / 2 + r; })()), side = map => map.mirror ? -1 : 1;
+export const heroLamps = map => [{ x: 3.1, z: 50.6, h: 3.9 }, { x: -25.9, z: 56.5, h: 4.2 }].map(l => ({ ...l, x: l.x * side(map) })).filter(l => freeAt(map, l.x, l.z));
+export const heroCats = map => [{ x: 2.35 * side(map), y: .98, z: 45.4, yaw: -.75 * side(map), s: .62 }].filter(c => freeAt(map, c.x, c.z));
 export function createHero(U, scene, map) {
+  const sd = side(map);
   const k = new Kit(), P = parts; if (!map.buildings[33]) return; const b = i => map.buildings[i];
   // the fronts of the houses on the right-hand side of the square, as local places: along the wall, away from the wall
   const at = (B, along, out) => { const c = Math.cos(B.yaw), s = Math.sin(B.yaw), z = B.d / 2 + out; return [B.x + along * c + z * s, B.z - along * s + z * c]; };
-  const near = map.buildings.filter(B => !B.far && B.z > 34 && B.z < 84 && B.x > -36 && B.x < 12 && ['terrace', 'house', 'shop'].includes(B.kind)).filter(B => { const [x, z] = at(B, 0, 1.6); return x > -28 && x < 5 && z > 30 && z < 78; }), R = rng(31);
+  const near = map.buildings.filter(B => !B.far && B.z > 34 && B.z < 84 && B.x * sd > -36 && B.x * sd < 12 && ['terrace', 'house', 'shop'].includes(B.kind)).filter(B => { const [x, z] = at(B, 0, 1.6); return x * sd > -28 && x * sd < 5 && z > 30 && z < 78; }), R = rng(31);
   near.forEach((B, i) => { const spots = [-B.w * .36, B.w * .36, 0]; const put = (n, o, f) => { const [x, z] = at(B, spots[n], o); f(x, z); }; const m = i % 6;
     if (m === 0) { put(0, .38, (x, z) => P.bicycle(k, x, z, B.yaw + Math.PI / 2, -.17)); put(1, .55, (x, z) => P.tub(k, x, z, 1, i)); }
     if (m === 1) { put(1, .5, (x, z) => { P.bin(k, x, z); }); put(1, .5, (x, z) => { const [x2, z2] = at(B, B.w * .36 - .9, .5); P.bin(k, x2, z2, .32); }); put(0, .3, (x, z) => P.milk(k, x, z)); }
@@ -32,9 +36,9 @@ export function createHero(U, scene, map) {
     if (m === 4) { put(1, .38, (x, z) => P.bicycle(k, x, z, B.yaw - Math.PI / 2, .17, '#7a3a34')); put(0, .32, (x, z) => P.milk(k, x, z)); }
     if (m === 5) { put(0, .55, (x, z) => P.tub(k, x, z, 1.2, i)); put(1, 1.8, (x, z) => P.cafe(k, x, z, B.yaw - .7)); }
     if (B.kind === 'shop' || R() < .35) { const [x, z] = at(B, -B.w * .42, 0); P.sign(k, x, 2.75, z, B.yaw, ['#7a2f2a', '#2f6a63', '#2e4f74', '#8a6a2a'][i % 4]); } });
-  for (let i = 0; i < 6; i++) { k.at(2.35, 0, 38.4 + i * 3.5); k.ink('#26343a', 0, .6); k.lathe([[.21, 0], [.19, .1], [.14, .16], [.13, .74], [.19, .78], [.19, .86], [.13, .97], [0, .99]], 10); k.up(); }
+  for (let i = 0; i < 6; i++) { if (!freeAt(map, 2.35 * sd, 38.4 + i * 3.5, .3)) continue; k.at(2.35 * sd, 0, 38.4 + i * 3.5); k.ink('#26343a', 0, .6); k.lathe([[.21, 0], [.19, .1], [.14, .16], [.13, .74], [.19, .78], [.19, .86], [.13, .97], [0, .99]], 10); k.up(); }
   k.at(-7.5, 0, 40.5, .3); k.up();
-  for (const [x, z] of [[-9.4, 53], [-2.2, 66.4], [-16, 48.6]]) P.drain(k, x, z);
+  for (const [x, z] of [[-9.4, 53], [-2.2, 66.4], [-16, 48.6]]) P.drain(k, x * sd, z);
   const m = new THREE.Mesh(k.build(), toyMaterial(U, 'static')); m.castShadow = m.receiveShadow = true; m.name = 'hero'; scene.add(m);
   // moths, who have never once slept
   const L = map.lamps.filter(l => l.z > 20 && l.z < 130 && Math.abs(l.x) < 45), n = L.length * 5, a = new Float32Array(n * 4); L.forEach((l, i) => { for (let j = 0; j < 5; j++) a.set([l.x, l.h * .9, l.z, i * 5 + j + R()], (i * 5 + j) * 4); });

@@ -5,8 +5,10 @@ export const RECT = { x0: -270, z0: -290, w: 540, h: 1720 };        // what the 
 export const ACT = 260;                                               // size of the live window that follows the action
 const v2 = (x = 0, y = 0) => new THREE.Vector2(x, y), v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w);
 
-export function makeUniforms() {
-  return {
+// kind: clear, snow or storm. The weather is written into the shaders only on the nights that have it, so a clear night compiles exactly what it always did.
+export function makeUniforms(kind = 'clear') {
+  const U = {
+    wFlash: { value: 0 }, wWind: { value: 0 }, wCloud: { value: v2() }, wBolt: { value: v2() },
     wT: { value: 0 }, wLampTex: { value: null }, wGlowTex: { value: null }, wMistTex: { value: null }, wNoise: { value: null }, wMat: { value: null },
     wAct: { value: v4(0, 0, 1 / ACT, 0) },                            // x0, z0, 1/size
     wMoonDir: { value: v3(-0.70, 0.58, -0.56).normalize() },          // where the light comes from
@@ -16,18 +18,21 @@ export function makeUniforms() {
     wCaught: { value: v4(0, 0, -1, 0) }, wFocus: { value: v4() }, wReach: { value: v4(0, 0, 27, 25) }, wRip: { value: [v4(), v4(), v4()] },                              // centre and radius of the big wave
     wBld: { value: null }, wBreath: { value: 0 }, wEar: { value: v4() }, wHush: { value: v4() }, wSkyH: { value: v3(.0105, .0350, .0550) }, wSkyZ: { value: v3(.0020, .0078, .0168) }, wDawn: { value: 0 }, wHome: { value: 0 }, wGlitch: { value: 0 }, wWire: { value: v4() }, wPal: { value: v2() },
   };
+  Object.defineProperty(U, 'kind', { value: kind, enumerable: false }); return U;
 }
 
 export const AIR = /* glsl */`
-uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; uniform vec4 wAct, wCaught; uniform vec3 wMoonDir, wMoonVis; uniform float wMistAmt, wHazeAmt, wLampAmt, wWarm; uniform vec4 wFocus, wReach, wRip[3], wHush; uniform vec3 wSkyH, wSkyZ; uniform float wDawn;
+uniform highp float wT; uniform sampler2D wLampTex, wGlowTex, wMistTex, wNoise; uniform vec4 wAct, wCaught; uniform vec3 wMoonDir, wMoonVis; uniform float wMistAmt, wHazeAmt, wLampAmt, wWarm; uniform vec4 wFocus, wReach, wRip[3], wHush; uniform vec3 wSkyH, wSkyZ; uniform float wDawn, wFlash;
 #ifndef saturate
 #define saturate(a) clamp(a, 0., 1.)
 #endif
+float wSq(float x) { return x * x; }
 vec3 wSky(vec3 rd) {                       // the sky as light: used for haze, reflections and the dome itself
   float y = max(rd.y, 0.), m = max(dot(normalize(vec3(rd.x, rd.y * .8, rd.z)), normalize(vec3(wMoonVis.x, wMoonVis.y * .8, wMoonVis.z))), 0.);
   vec3 c = mix(wSkyH, wSkyZ, 1. - exp(-y * mix(3.4, 5.2, wDawn)));
   c += vec3(.046, .084, .098) * pow(m, 5.) * exp(-y * 1.6) * .60 * (1. - .75 * wDawn) + vec3(.30, .38, .40) * pow(m, 34.) * .20 * (1. - .8 * wDawn);
   if (wDawn > .001) { float bk = saturate(-normalize(vec3(rd.x, 0., rd.z + 1e-4)).z * .5 + .5); c += (vec3(.40, .115, .062) * exp(-y * 6.5) * .60 + vec3(1.45, .60, .13) * exp(-y * 13.) * wDawn * .95) * wDawn * wDawn * pow(bk, 5.); }          // first gold, behind him
+  c += vec3(.30, .36, .56) * wFlash * exp(-y * 1.5) * (.55 + .45 * saturate(-rd.z));
   return c;
 }
 vec4 wLampG(vec2 p) { vec2 u = (p - vec2(${RECT.x0}., ${RECT.z0}.)) / vec2(${RECT.w}., ${RECT.h}.); vec4 l = texture2D(wLampTex, u); l.rgb *= wLampAmt; return l; }   // a: how high the ground is here
@@ -72,19 +77,19 @@ vec3 wAir(vec3 col, vec3 P, float mistK) {
 // Adds street light and air to any lit material, the giant's included. Runs after everything the material already does.
 export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
   if (m.userData.wAir || m.isShaderMaterial || m.fog === false || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial || m.isMeshBasicMaterial)) return false;
-  m.userData.wAir = true; const prev = m.onBeforeCompile, key = m.customProgramCacheKey, lit = !m.isMeshBasicMaterial;
+  m.userData.wAir = true; const storm = U.kind === 'storm', prev = m.onBeforeCompile, key = m.customProgramCacheKey, lit = !m.isMeshBasicMaterial;
   m.onBeforeCompile = function (s, r) {
     prev?.call(this, s, r); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwVP = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wVP; uniform float wHome;\n' + AIR).replace('#include <fog_fragment>', `
       { float hot = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); gl_FragColor.rgb *= hot > .46 ? (.46 + (hot - .46) / (1. + (hot - .46) * 1.9)) / hot : 1.; }
-      ${lit ? `{ vec3 wn = inverseTransformDirection(normal, viewMatrix); gl_FragColor.rgb += diffuseColor.rgb * wLocal(wVP, wn) * ${lamp.toFixed(2)}; gl_FragColor.rgb += diffuseColor.rgb * vec3(1., .50, .19) * wHome * pow(saturate(wn.z * .80 + .20 + wn.y * .05), 1.5) * smoothstep(14., 74., wVP.y); }` : ''}
+      ${lit ? `{ vec3 wn = inverseTransformDirection(normal, viewMatrix); gl_FragColor.rgb += diffuseColor.rgb * wLocal(wVP, wn) * ${lamp.toFixed(2)}; gl_FragColor.rgb += diffuseColor.rgb * vec3(1., .50, .19) * wHome * pow(saturate(wn.z * .80 + .20 + wn.y * .05), 1.5) * smoothstep(14., 74., wVP.y); ${storm ? `{ vec3 wv = normalize(cameraPosition - wVP); float edge = pow(1. - saturate(dot(wn, wv)), 2.2) * smoothstep(.5, -.5, wn.z); gl_FragColor.rgb = gl_FragColor.rgb * (1. - .82 * min(wFlash, 1.)) + vec3(.85, 1., 1.45) * wFlash * edge * .95; }` : ''} }` : ''}
       gl_FragColor.rgb = min(max(wAir(max(gl_FragColor.rgb, vec3(0.)), wVP, ${mist.toFixed(2)}), vec3(0.)), vec3(60.));`);
   };
-  m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|air' + lamp + mist; }; m.needsUpdate = true; return true;
+  m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|air' + lamp + mist + (storm ? 's' : ''); }; m.needsUpdate = true; return true;
 }
 
-const MARK = /* glsl */`
+const MARK = kind => /* glsl */`
 uniform sampler2D wFoot; uniform vec4 wDrop, wDropB, wHits[6], wEar;      // wEar: how far it will carry, how far it would carry now, does it reach a bed, a shiver
 // The landing mark: the giant's own moon shadow, edged with light, laid over whatever is below it.
 float wFootD(vec2 l) { l.x *= wDropB.y; return texture2D(wFoot, l / vec2(30., 50.) + .5).r * 16. - 6.; }
@@ -95,14 +100,14 @@ vec3 wMark(vec3 col, vec3 P, vec3 N) {
   // How far the landing will carry: ripples on dark water, running out from the sock to one bright crest. Nobody in reach: a pale breath. Somebody: warm, thick and trembling.
   if (wEar.x > .15) { float c = length(vec2(l.x, l.y - clamp(l.y, -10.5, 10.5))) - 6.5, an = atan(l.x, l.y), R = wEar.x, wk = wEar.z; R += wEar.w * sin(an * 4. + wT * 27.) * .8 + wk * (.20 * sin(an * 9. - wT * 6.) + .12 * sin(an * 14. + wT * 9.)) * smoothstep(1., 4., R);
     if (c < R + 4.) { float e = c - R, w = mix(.26, .44, wk) + aa * .6, crest = exp(-e * e / (w * w)), tail = exp(min(e, 0.) * .55) * step(e, 0.), in_ = smoothstep(-.4, .5, c);
-      float run = pow(.5 + .5 * cos((c - wT * 4.6) * 2.3), 5.) * smoothstep(R + .1, R - 1.4, c) * in_ * (1. - smoothstep(.25, 1.1, aa)), fill = smoothstep(wEar.y + aa, wEar.y - .9 - aa, c) * in_, lip = exp(-pow((c - wEar.y) / (.5 + aa), 2.)) * step(.2, wEar.y);
-      vec3 ec = mix(vec3(.42, .66, .86), warm, wk); float k = on * mix(top, 1., .25) * mix(.45, 1., wk);
-      col *= 1. - on * wk * (.34 * exp(-pow((e - 1.5) / .9, 2.)) + .16 * smoothstep(.4, -.4, e) * in_);
+      float run = pow(.5 + .5 * cos((c - wT * 4.6) * 2.3), 5.) * smoothstep(R + .1, R - 1.4, c) * in_ * (1. - smoothstep(.25, 1.1, aa)), fill = smoothstep(wEar.y + aa, wEar.y - .9 - aa, c) * in_, lip = exp(-wSq((c - wEar.y) / (.5 + aa))) * step(.2, wEar.y);
+      vec3 ec = mix(vec3(.42, .66, .86), warm, wk);${kind === 'snow' ? ` col *= 1. - on * (1. - .45 * wk) * (.52 * exp(-wSq((e + 1.1) / .8)) + .42 * exp(-wSq((e - 1.3) / .8)) + .22 * smoothstep(.4, -.4, e) * in_); col = mix(col, col * vec3(1., .74, .46), on * wk * smoothstep(.4, -.4, e) * in_ * .7);` : ''} float k = on * mix(top, 1., .25) * mix(.45, 1., wk);
+      col *= 1. - on * wk * (.34 * exp(-wSq((e - 1.5) / .9)) + .16 * smoothstep(.4, -.4, e) * in_);
       col += ec * k * (crest * 1.15 + tail * .13 * in_ + run * .20 + fill * .20 + lip * .55); } }
   if (rr > 640.) return col;
   float d = wFootD(l), bad = 0., any = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
   float near_ = wDropB.z, gap = mix(1.7, .25, near_), a = atan(l.y * .5, l.x) * 9., wk = wEar.z, calm = wHush.w;
-  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32 - wk * sin(a * 1.4 + wT * 7.) * .26), w = mix(.34, .46, near_) + bad * .22;
+${kind === 'snow' ? '  col *= 1. - on * .62 * exp(-wSq((d - gap - 1.05) / .95));          // on snow the line needs its own shadow\n' : ''}  float ring = abs(d - gap - bad * sin(wT * 21. + a * 2.) * .32 - wk * sin(a * 1.4 + wT * 7.) * .26), w = mix(.34, .46, near_) + bad * .22;
   float line = 1. - smoothstep(w - aa * .5, w + aa, ring), dash = smoothstep(-.2, .2, sin(a * 2.6 + wT * 5.)); line *= mix(1., dash, smoothstep(.25, .6, bad));
   float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = top * mix(1., .30, smoothstep(1., 2.4, P.y));
   vec3 lc = mix(mix(vec3(.80, .95, 1.06), warm * .92, wk), vec3(1.55, .30, .15), max(any * .62, smoothstep(.15, .5, bad)));
@@ -126,26 +131,30 @@ void RE_W(const in IncidentLight L, const in vec3 gp, const in vec3 n, const in 
 /** A surface of the city. All snippets are GLSL.
  *  vDecl/vMain: vertex extras (edit transformed / objectNormal). fDecl: declarations. color: set `alb`, `gloss`, `spec`. normal: edit world normal `N`. glow: edit `emi`. */
 export function surface(U, { name, vDecl = '', vNormal = '', vMain = '', fDecl = '', color = '', glow = '', mark = true, side = THREE.FrontSide, mist = 1, lamp = 1, uniforms = {}, alphaTest = 0, a2c = false, transparent = false }) {
-  const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side, transparent }); m.name = name; m.fog = false; m.userData.wAir = true; if (alphaTest) m.alphaTest = alphaTest; if (a2c) m.alphaToCoverage = true;
-  m.customProgramCacheKey = () => 'w-' + name;
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side, transparent }); m.name = name; m.fog = false; const S = U.kind === 'snow', W = U.kind === 'storm'; m.userData.wAir = true; if (alphaTest) m.alphaTest = alphaTest; if (a2c) m.alphaToCoverage = true;
+  m.customProgramCacheKey = () => 'w-' + name + (S ? '*' : W ? '~' : '');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 wP; uniform highp float wT; uniform float wBreath;\n${vDecl}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${vNormal}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vMain}`)
       .replace('#include <fog_vertex>', `wP = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP;\n${AIR}\n${mark ? MARK : ''}\n${fDecl}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP;\n${AIR}\n${mark ? MARK(U.kind) : ''}\n${fDecl}`)
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${REFL}`)
       .replace('#include <color_fragment>', '').replace('#include <alphatest_fragment>', '').replace('#include <emissivemap_fragment>', '')
       .replace('#include <normal_fragment_maps>', `
-        vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(cameraPosition - wP), alb = vec3(.3), emi = vec3(0.); float sunK = 1., gloss = 0., spec = 0., ao = 1., alpha = 1., wet = 0.;
+        vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(cameraPosition - wP), alb = vec3(.3), emi = vec3(0.); float sunK = 1., gloss = 0., spec = 0., ao = 1., alpha = 1., wet = 0.;${S ? ' float snowK = 1., snowUp = -2.;' : W ? ' float wetK = 1.;' : ''}
         ${color}
+        ${S ? `if (snowK > 0.) { vec3 N0 = inverseTransformDirection(normal, viewMatrix); float sn = texture2D(wNoise, wP.xz * .17 + wP.y * .11).r, sf = texture2D(wNoise, wP.xz * .83 + wP.y * .7).b, u0 = snowUp > -1.5 ? snowUp : N0.y, sc = smoothstep(.26, .50, u0 + (sn - .5) * .40 + (sf - .5) * .16) * snowK;
+          alb = mix(alb, mix(vec3(.46, .56, .71), vec3(.70, .77, .86), sn * .55 + sf * .55), sc); N = normalize(mix(N, normalize(N0 + vec3(sn - .5, 0., sf - .5) * .5), sc)); gloss = mix(gloss, .3, sc); spec = mix(spec, .10, sc); wet *= 1. - sc; ao = mix(ao, 1., sc * .5); emi *= 1. - .6 * sc; }` : ''}
+        ${W ? `{ float up = saturate(inverseTransformDirection(normal, viewMatrix).y * 1.3) * wetK; alb *= 1. - .34 * wetK; gloss = max(gloss, .30 + .40 * up); spec = max(spec, (.25 + .95 * up) * wetK); }` : ''}
         ${alphaTest ? `if (alpha < ${alphaTest.toFixed(2)}) discard;` : ''}
         N = normalize(N); normal = normalize((viewMatrix * vec4(N, 0.)).xyz); diffuseColor = vec4(alb, alpha); gGloss = gloss; gSpecK = spec * sunK;`)
       .replace('#include <opaque_fragment>', `
         outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * ao + reflectedLight.directSpecular;
         outgoingLight += alb * wLocal(wP, N) * ${lamp.toFixed(2)} * mix(.5, 1., ao);
         { float fr = pow(1. - saturate(dot(N, V)), 4.); outgoingLight += wSky(reflect(-V, N)) * (.05 + .95 * fr) * spec * (.3 + .7 * gloss) * ao; }
-        outgoingLight *= 1. - .56 * wCalm(wP.xz);
+        outgoingLight *= 1. - ${S ? '.40' : '.56'} * wCalm(wP.xz);
+        ${W ? 'outgoingLight += (alb + .02) * vec3(.62, .74, 1.08) * wFlash * (.35 + 1.5 * saturate(N.y) + 1.5 * saturate(dot(N, vec3(-.18, .30, -.94))));' : ''}
         ${glow}
         outgoingLight += emi;
         ${mark ? 'outgoingLight = wMark(outgoingLight, wP, N);' : ''}

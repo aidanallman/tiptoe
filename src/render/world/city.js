@@ -15,11 +15,12 @@ vec3 bend(vec3 p, vec4 A, vec4 B, float t) {
   p.y *= sq * (1. + .026 * br); r *= 1. + flat_ * .30 + .020 * br * k; r += B.z * vec2(sin(t * 34. + B.x), cos(t * 29. + B.y)) * p.y * .035; if (stir > 0.) { float sh = pow(max(sin(t * 6.5 + B.x * 1.7), 0.), 3.) * stir; r += sh * vec2(sin(t * 47. + B.x), cos(t * 41. + B.y)) * p.y * .030; p.y *= 1. + sh * .035; } p.xz = B.xy + r; return p; }`;
 
 export function cityMaterial(U, tex, low) {
+  const S = U.kind === 'snow';
   return surface(U, {
     name: 'city' + (low ? 'L' : ''), uniforms: { tMat: { value: tex.mat }, tPaint: { value: tex.paint }, tGlow: { value: tex.glow } },
-    vDecl: BLD_V + `attribute vec2 aUv; attribute vec4 aCol, aFac, aSty; varying vec2 vU; flat varying vec4 vC, vF, vS, vL; flat varying vec4 vB;`,
-    vMain: `int bi = int(aBid + .5); vec4 bA = bldA(bi), bB = bldB(bi); transformed = bend(transformed, bA, bB, wT); vU = aUv; vC = aCol; vF = aFac; vS = aSty; vL = vec4(bA.xyz, bB.z); vB = vec4(aBid, floor(bB.w / 62.831853), bB.xy);`,
-    fDecl: `precision highp sampler2DArray; uniform sampler2DArray tMat, tPaint, tGlow; varying vec2 vU; flat varying vec4 vC, vF, vS, vL; flat varying vec4 vB; ${HASH}
+    vDecl: BLD_V + `attribute vec2 aUv; attribute vec4 aCol, aFac, aSty; varying vec2 vU; flat varying vec4 vC, vF, vS, vL; flat varying vec4 vB;${S ? ' flat varying float vBare;' : ''}`,
+    vMain: `int bi = int(aBid + .5); vec4 bA = bldA(bi), bB = bldB(bi); transformed = bend(transformed, bA, bB, wT); vU = aUv; vC = aCol; vF = aFac; vS = aSty; vL = vec4(bA.xyz, bB.z); vB = vec4(aBid, ${S ? 'mod(floor(bB.w / 62.831853), 4.), bB.xy); vBare = step(251., bB.w);' : 'floor(bB.w / 62.831853), bB.xy);'}`,
+    fDecl: `precision highp sampler2DArray; uniform sampler2DArray tMat, tPaint, tGlow; varying vec2 vU; flat varying vec4 vC, vF, vS, vL; flat varying vec4 vB; ${S ? 'flat varying float vBare;' : ''} ${HASH}
       vec4 mt(float l, vec2 uv) { return texture(tMat, vec3(uv, l)); }`,
     color: /* glsl */`
       int mat = int(vC.a + .5); vec3 base = vC.rgb / 255.; base *= base; vec3 T = normalize(vec3(N.z, 0., -N.x) + 1e-5), Bt = cross(N, T); vec2 uw = vU, dUx = dFdx(vU), dUy = dFdy(vU); float bh = h11(vB.x + 1.);
@@ -68,6 +69,7 @@ export function cityMaterial(U, tex, low) {
         if (vS.y > 1.5 && vS.y < 2.5 && id.y < .5) { emi *= 1.15; }
       }
       emi += alb * vec3(1.5, .55, .30) * max(vL.w, 0.) * (.8 + .5 * sin(wT * 16.)) + alb * vec3(1., .52, .22) * max(-vL.w, 0.) * (.34 + .22 * sin(wT * 9. + vB.x));
+      ${S ? 'if (roof) snowK = 1. - .97 * vBare; if (mat == ' + X.CLOCK + ') snowK = 0.; if (inWin && !roof) { float sy = (f.y - .5) * cs.y + .5 * ' + PH.toFixed(1) + '; float sill = smoothstep(.20, .12, abs(sy - .02)) * smoothstep(.5, .46, abs(f.x - .5) * cs.x / ' + PW.toFixed(1) + ') * (1. - far); alb = mix(alb, vec3(.56, .65, .77), sill); }' : ''}
       ao = mix(.55, 1., smoothstep(0., 2.4, wP.y)) ; N = normalize(N - (T * sl.x + Bt * sl.y) * (1. - far * .8));`,
   });
 }

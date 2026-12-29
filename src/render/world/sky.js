@@ -11,9 +11,12 @@ const HOURS = [
   [.93,  [.1100, .0700, .0860], [.0170, .0270, .0600], [.95, .68, .60], 1.18, [.80, .62, .70], [.080, .056, .054], .74, -.30, .020, .82, .86],
   [1,    [.1800, .1020, .0950], [.0300, .0440, .0780], [1.0, .68, .52], 1.10, [.92, .70, .68], [.095, .062, .054], .84, -.31, -.010, 1,  .80],
 ];
+const DARK = new THREE.Vector3(.86, .80, .82), BOUNCE = new THREE.Color().setRGB(.17, .22, .30);
 export function nightfall(U, hemi, moon, p) {
   let i = 0; while (i < HOURS.length - 2 && p > HOURS[i + 1][0]) i++; const a = HOURS[i], b = HOURS[i + 1], k0 = Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0]))), k = k0 * k0 * (3 - 2 * k0), n = j => a[j] + (b[j] - a[j]) * k, v = (j, o) => (o.isColor ? o.setRGB : o.set).call(o, ...a[j].map((x, q) => x + (b[j][q] - x) * k));
-  v(1, U.wSkyH.value); v(2, U.wSkyZ.value); v(3, moon.color); moon.intensity = n(4); v(5, hemi.color); v(6, hemi.groundColor); hemi.intensity = n(7); U.wMoonVis.value.set(n(8), n(9), -1).normalize(); U.wDawn.value = n(10); U.wLampAmt.value = n(11);
+  v(1, U.wSkyH.value); v(2, U.wSkyZ.value); const snow = U.kind === 'snow', storm = U.kind === 'storm'; v(3, moon.color); moon.intensity = n(4); v(5, hemi.color); v(6, hemi.groundColor); hemi.intensity = n(7); U.wMoonVis.value.set(n(8), n(9), -1).normalize(); U.wDawn.value = n(10); U.wLampAmt.value = n(11);
+  if (snow) { U.wSkyH.value.multiplyScalar(1.25); U.wSkyZ.value.multiplyScalar(1.5); moon.intensity *= .92; hemi.intensity *= 1.55; hemi.groundColor.lerp(BOUNCE, .75); }          // snow gives the light back
+  if (storm) { U.wSkyH.value.multiply(DARK); U.wSkyZ.value.multiplyScalar(.8); moon.intensity *= .72; hemi.intensity *= .95; U.wLampAmt.value *= 1.12; }
 }
 // Torches and searchlights, for when everybody is up.
 export function createBeams(U, scene) {
@@ -23,10 +26,13 @@ export function createBeams(U, scene) {
     fragmentShader: 'varying vec2 q; varying float k; void main(){ float e = 1. - q.x * q.x; gl_FragColor = vec4(vec3(1., .86, .62) * e * e * pow(1. - q.y, 1.5) * smoothstep(0., .02, q.y) * k * .30, 1.); }' });
   const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 908; me.name = 'beams'; me.visible = false; scene.add(me); return me;
 }
+// one crooked line of light and two side branches, only while the flash is bright
+const BOLT = /* glsl */`if (wFlash > .05) { float ba = atan(rd.x, -rd.z), y = rd.y, k = smoothstep(.18, .55, wFlash); if (y > .0 && y < .62 && abs(ba - wBolt.x) < .5) { float s = wBolt.y, w = 0., q = 1.; for (int i = 0; i < 5; i++) { float f = y * (7. + 11. * q) + s * (3. + q), a = h11(floor(f) + s * 7. + q), b = h11(floor(f) + 1. + s * 7. + q); w += (mix(a, b, fract(f)) - .5) * .085 / q; q += 1.; }
+          float d = abs(ba - wBolt.x - w - (y - .3) * .25), th = .0022 + .0022 * y; float core = smoothstep(th, th * .3, d) + exp(-d * 42.) * .30; float b2 = ba - wBolt.x - w * 1.8 - (y - .3) * -.55, y2 = smoothstep(.36, .30, y) * step(.10, y); core += y2 * (smoothstep(th * .6, 0., abs(b2)) * .7 + exp(-abs(b2) * 70.) * .12); col += vec3(1.5, 1.7, 2.4) * core * k * smoothstep(.62, .5, y); } }`;
 export function createSky(U, scene) {
   const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false,
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; gl_Position.z *= .999999; }',
-    fragmentShader: `varying vec3 vD; ${AIR} ${HASH}
+    fragmentShader: `varying vec3 vD; uniform vec2 wCloud, wBolt; ${AIR} ${HASH}
       float sil(float az, float n, float seed, float lo, float hi, out float c, out float cid) { float x = az * n, i = floor(x), f = fract(x); cid = i; float h = h11(i + seed), w = h11(i * 1.7 + seed + 3.), y = mix(lo, hi, h * h); c = f;
         float roof = abs(f - .5); if (w > .62) y += (hi - lo) * .32 * (1. - roof * 2.); if (w > .94) y += (hi - lo) * 1.35 * pow(1. - roof * 2., 3.); return y; }
       void main(){ vec3 rd = normalize(vD); vec3 col = wSky(rd); float md = dot(rd, wMoonVis), px = fwidth(rd.y) * 1.5 + 1e-5;
@@ -37,7 +43,8 @@ export function createSky(U, scene) {
         if (disc > 0.) { float mz = sqrt(max(0., 1. - r * r)); vec2 su = mp * (1. + .25 * r * r); float ma = texture2D(wNoise, su * .23 + vec2(.17, .62)).r, mb = texture2D(wNoise, su * .62 + .4).r, mg = texture2D(wNoise, su * 1.4 + .1).b; float sea = smoothstep(.40, .62, ma * .66 + mb * .34 + (mg - .5) * .10); vec2 tc = su - vec2(.28, -.62); float ray = smoothstep(.55, .0, length(tc)) * (.5 + .5 * texture2D(wNoise, vec2(atan(tc.y, tc.x) * .32, .5)).r); vec3 mc = mix(vec3(1.36, 1.34, 1.20), vec3(.46, .60, .70), sea * .85) + ray * .28 * vec3(1., 1., .94) + (mg - .5) * .12; mc *= mix(.74, 1.05, pow(mz, .45)); mc *= .92 + .12 * dot(normalize(vec3(mp, mz)), vec3(-.4, .6, .5)); mc *= mix(vec3(1.), vec3(.92, .66, .56), wDawn); col = mix(col, mc * .46, disc * (1. - .35 * wDawn)); }
         float gl = max(r - 1., 0.); if (md > 0.) col += vec3(.50, .64, .70) * (exp(-gl * 2.4) * .15 + exp(-gl * .62) * .050) * (1. - disc) * (1. - .7 * wDawn);
         // thin cloud, silver near the moon
-        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wT * .0035; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50, .80, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85 * (1. - .7 * wDawn)) * mix(1.15, .60, smoothstep(.62, .86, d)); { float low_ = exp(-rd.y * 4.), bk = saturate(-rd.z); cc += (wSkyH * .8 + vec3(.62, .20, .11) * wDawn * low_ * pow(bk, 3.)) * wDawn; } cc = cc * (1. - .4 * wWarm) + vec3(.20, .078, .018) * wWarm * exp(-rd.y * 7.); col = mix(col, cc, cl * mix(.55, .50, disc)); }
+        if (rd.y > .0) { vec2 cu = rd.xz / (rd.y + .14); float t = wCloud.x; float a = texture2D(wNoise, cu * vec2(.045, .115) + vec2(t, .1)).r, b = texture2D(wNoise, cu * vec2(.13, .29) + vec2(t * 2.1, .5)).b, c = texture2D(wNoise, cu * vec2(.34, .62) + vec2(t * 3., .2)).r; float d = a * .62 + b * .26 + c * .16; float cl = smoothstep(.50 - wCloud.y, .80 - wCloud.y * .8, d) * smoothstep(.0, .12, rd.y); float nearM = pow(max(md, 0.), 9.); vec3 cc = mix(vec3(.014, .032, .048), vec3(.30, .39, .44), nearM * .85 * (1. - .7 * wDawn)) * mix(1.15, .60, smoothstep(.62, .86, d)); { float low_ = exp(-rd.y * 4.), bk = saturate(-rd.z); cc += (wSkyH * .8 + vec3(.62, .20, .11) * wDawn * low_ * pow(bk, 3.)) * wDawn; } cc = cc * (1. - .4 * wWarm) + vec3(.20, .078, .018) * wWarm * exp(-rd.y * 7.); cc += vec3(.55, .62, .92) * wFlash * (.35 + .65 * exp(-wSq(length(vec2(atan(rd.x, -rd.z) - wBolt.x, rd.y - .25)) * 2.2))) * (.4 + d * .9); col = mix(col, cc, cl * mix(.55 + wCloud.y * 1.3, .50 + wCloud.y * 1.6, disc)); }
+        ${U.kind === 'storm' ? BOLT : ''}
         // the far city, three sheets of it, and hills behind
         float az = atan(rd.x, -rd.z), e = rd.y + .012; vec3 hz = wSky(normalize(vec3(rd.x, .03, rd.z)));
         float hl = .050 + .034 * texture2D(wNoise, vec2(az * .20, .3)).r + .020 * texture2D(wNoise, vec2(az * .63, .7)).r; col = mix(col, hz * .80 + vec3(.004, .010, .014), smoothstep(px, -px, e - hl));
