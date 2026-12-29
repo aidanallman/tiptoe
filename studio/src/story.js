@@ -15,6 +15,7 @@ export class Story {
 const nice = { 'DESIGN.md': 'the big plan', 'PROGRESS.md': 'the progress notes', 'package.json': 'the recipe', 'MUM.md': 'the note about Mum' }, f = e => nice[e.file] || e.file, cap = s => s[0].toUpperCase() + s.slice(1);
 const rows = { giant: 'rows knitted', sound: 'lines scored', city: 'lines painted', gameplay: 'lines hammered in', studio: 'lines nailed on', director: 'lines penned', cinema: 'lines drawn', interface: 'cogs turned' };
 export function words(e, room) { // what they are doing, in plain words
+  if (room === 'tester') { const w = { run: 'Having a go', test: 'Having a go', look: 'Looking closely', read: 'Reading the rules', write: 'Making notes', edit: 'Making notes', search: 'What does this do?' }[e.kind]; if (w) return [w, '']; }
   switch (e.kind) {
     case 'write': return e.file ? [`Making ${f(e)}`, e.add > 9 ? `${e.add} ${rows[room] || 'new lines'}` : ''] : ['Writing it down', '']; case 'edit': if (room === 'tester') return ['Making notes', '']; return [e.file ? `Fixing ${f(e)}` : 'Fixing a bit', ''];
     case 'read': return [e.file ? `Reading ${f(e)}` : 'Reading up', '']; case 'look': return ['Checking the picture', '']; case 'test': return ['Running the tests', '']; case 'run': return [e.file ? `Trying ${f(e)}` : 'Trying something', ''];
