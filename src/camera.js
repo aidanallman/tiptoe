@@ -8,8 +8,8 @@ import { reachFrom } from './core/foot.js';
 // rest and held keep the whole giant, face included. fall leans in to the sock. react finds the face again for half a second.
 // Three framings were photographed (low hero, over the rooftops, from the air). Rooftops won: eyes, horizon and a readable print.
 export const SHOTS = {
-  wide: { rest: { d: 136, x: 30, y: 74, ly: 50, lz: -18, fov: 55 }, held: { d: 110, x: 28, y: 70, ly: 47, lz: -16, fov: 61 }, fall: { d: 88, x: 23, y: 69, ly: 30, lz: -10, fov: 58 }, react: { d: 103, x: 25, y: 71, ly: 58, lz: -20, fov: 57 } },
-  tall: { rest: { d: 148, x: 16, y: 84, ly: 46, lz: -16, fov: 60 }, held: { d: 131, x: 14, y: 80, ly: 44, lz: -16, fov: 61 }, fall: { d: 102, x: 10, y: 78, ly: 30, lz: -10, fov: 60 }, react: { d: 117, x: 12, y: 80, ly: 52, lz: -20, fov: 58 } },
+  wide: { rest: { d: 136, x: 30, y: 74, ly: 50, lz: -18, fov: 55 }, held: { d: 110, x: 28, y: 70, ly: 47, lz: -16, fov: 61 }, fall: { d: 93, x: 24, y: 69, ly: 38, lz: -12, fov: 59 }, react: { d: 103, x: 25, y: 71, ly: 58, lz: -20, fov: 57 } },
+  tall: { rest: { d: 148, x: 16, y: 84, ly: 46, lz: -16, fov: 60 }, held: { d: 131, x: 14, y: 80, ly: 44, lz: -16, fov: 61 }, fall: { d: 108, x: 11, y: 78, ly: 37, lz: -12, fov: 60 }, react: { d: 117, x: 12, y: 80, ly: 52, lz: -20, fov: 58 } },
 };
 const KEYS = ['d', 'x', 'y', 'ly', 'lz', 'fov'], mix = (a, b, t) => { const o = {}; for (const k of KEYS) o[k] = lerp(a[k], b[k], t); return o; };
 class Spring3 { constructor() { this.v = new THREE.Vector3(); this.p = new THREE.Vector3(); } go(to, w, dt) { const e = Math.exp(-w * dt), d = this.p.clone().sub(to), t = this.v.clone().addScaledVector(d, w).multiplyScalar(dt); this.v.addScaledVector(t, -w).multiplyScalar(e); this.p.copy(to).add(d.add(t).multiplyScalar(e)); return this.p; } set(p) { this.p.copy(p); this.v.set(0, 0, 0); } }
@@ -37,14 +37,15 @@ export function createRig(camera, map) {
       const st = s.feet[1 - s.active], r = reachFrom(st, s.active), near = s.up ? 0.22 + fallK * 0.4 : 0; let fx = lerp(lerp((st.x + r.x) / 2, r.x, h * 0.6), s.drop.x, near), fz = s.phase === 'home' ? st.z + 12 : lerp(r.z, s.drop.z, near);
       if (beat > 0) { fx = beatAt.x; fz = beatAt.z + 4; }
       // On the way home the camera swings round to the side, and the cottage comes into view.
-      const homeward = smooth((st.z - (map.length - 165)) / 110); az = -1.62 * homeward;
-      let d = shot.d + homeward * 26, y = shot.y + homeward * 14, ly = shot.ly, w = 3.6; const side = shot.x * (1 - homeward);
+      // It must be round before the garden wall, or the wall hides the landing.
+      const homeward = smooth((r.z - (map.length - 178)) / 115); az = -1.45 * homeward - 0.2 * smooth((r.z - (map.length - 25)) / 30);
+      let d = shot.d + homeward * lerp(26, 52, tall), y = shot.y + homeward * 14, ly = shot.ly, w = beat > 0 ? 5.6 : 3.6; const side = shot.x * (1 - homeward);
       if (s.phase === 'title') { const u = Math.min(1, s.phaseT / 12); want.set(-15 + u * 3, 5 + u * 1.5, 71 - u * 4); wantL.set(1, 17 + u * 9, 10); w = 1.2; }
       else {
         if (s.phase === 'caught') { d += lerp(62, 40, tall); y += 46; ly = lerp(54, 52, tall); w = 1.9; }
         if (s.phase === 'home') { d += lerp(66, 120, tall); y -= 20; ly = 62; w = 1.1; }
         const lx = Math.cos(az), sx = Math.sin(az);
-        wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(6, 14, tall));
+        wantL.set(fx * 0.82 + sx * -shot.lz * -1, ly, fz + lx * shot.lz - homeward * lerp(10, 20, tall));
         want.set(fx * 0.6 + side + sx * d + Math.sin(t * 0.37) * 0.8, y + Math.sin(t * 0.55) * 0.7, fz + lx * d);
         if (glide > 0) w = lerp(w, 1.5, clamp(glide - 0.9, 0, 1));
       }

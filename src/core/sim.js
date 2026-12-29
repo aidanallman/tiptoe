@@ -82,7 +82,7 @@ export function createSim(map, opts = {}) {
     near(x, z, 34, b => { if (rectsOverlap(x, z, hw, hl, yaw, b.x, b.z, b.w / 2, b.d / 2, b.yaw)) { out.push({ type: 'building', id: b.id }); w += WEIGHT.building; } });
     for (const b of map.bridges) if (Math.abs(b.z - z) < 40 && rectsOverlap(x, z, hw, hl, yaw, b.x, b.z, b.w / 2, b.len / 2, b.yaw)) { out.push({ type: 'bridge', id: b.id }); w += WEIGHT.bridge; }
     for (const b of map.boats) if (Math.abs(b.z - z) < 40 && rectsOverlap(x, z, hw, hl, yaw, b.x, b.z, b.w / 2, b.len / 2, b.yaw)) { out.push({ type: 'boat', id: b.id }); w += WEIGHT.boat; }
-    for (const c of cats) if (c.mode !== 'bolt' && inFoot(x, z, yaw, c.x, c.z, 1.1)) { out.push({ type: 'cat', id: c.id }); w += WEIGHT.cat; }
+    for (const c of cats) if (c.mode !== 'bolt' && inFoot(x, z, yaw, c.x, c.z, 1.5)) { out.push({ type: 'cat', id: c.id }); w += WEIGHT.cat; }
     for (const q of map.wires) if (crossesWire(x, z, yaw, q)) { out.push({ type: 'wire', id: q.id }); w += WEIGHT.wire; }
     if (eta >= 0) for (const t of trams) {
       if (Math.abs(t.z - z) > 30) continue; const p = alongPath(railOf[t.i].path, (t.s + t.v * eta) % railOf[t.i].L);
@@ -242,7 +242,7 @@ export function createSim(map, opts = {}) {
   function moveCats(dt) {
     const f = state.feet[state.active], over = state.up && state.phase === 'play' && f.y > 3, d = state.drop;
     for (const c of cats) {
-      c.t += dt; const under = over && inFoot(d.x, d.z, d.yaw, c.x, c.z, 2.6);
+      c.t += dt; const under = over && inFoot(d.x, d.z, d.yaw, c.x, c.z, 3);
       if (c.mode === 'sit') { c.seen = under ? c.seen + dt : 0; if (c.seen > 0.12) { c.mode = 'look'; c.t = 0; c.dir = c.x >= d.x ? 1 : -1; emit('catLook', { id: c.id, x: c.x, z: c.z }); } }
       else if (c.mode === 'look') { if (c.t > 0.55) { c.mode = 'walk'; c.t = 0; c.yaw = c.dir * Math.PI / 2; } }
       else if (c.mode === 'walk') { c.x += c.dir * 4.6 * dt; if (under) c.t = 0; if (c.t > 0.5) { c.mode = 'sit'; c.seen = 0; c.t = 0; } }
