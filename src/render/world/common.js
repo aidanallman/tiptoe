@@ -90,9 +90,11 @@ export function dressForeign(m, U, { lamp = 0.5, mist = 1 } = {}) {
 }
 
 // The edge of the print. Quiet: one smooth line, breathing slowly. Heard: thick shark teeth that shudder, with short strokes shouting outwards. You can tell them apart without any colour.
-export const EDGE = /* glsl */`float wEdge(float d, vec2 l, float gap, float wk, float bad, float nr, float aa) {
+// wLean: ground seen side on is squashed, so the line gets that much wider wherever it runs across the view, and keeps one thickness on the glass
+export const EDGE = /* glsl */`float wLean(vec2 g, vec3 v) { v = normalize(v); float a = dot(g, normalize(v.xz + vec2(1e-4))) / max(length(g), 1e-3); return mix(1., clamp(.95 / max(v.y, .1), 1., 2.4), a * a); }
+float wEdge(float d, vec2 l, float gap, float wk, float bad, float nr, float aa, float lean) {
   float u = atan(l.y * .5, l.x) / 6.2831853, tooth = abs(fract(u * 20. + wT * .5) - .5) * 2., sv = clamp((wk - .3) / .7, 0., 1.), e = d - gap - sv * 1.5 - wk * ((tooth - .25) * (.35 + 3.6 * sv + bad * .4) + sin(wT * 31.) * (.04 + .24 * sv));
-  float w = mix(mix(.34, .46, nr) * (1. + .14 * sin(wT * 1.7)), .52 + .34 * sv, min(1., wk * 3.)), line = 1. - smoothstep(w - aa * .5, w + aa, abs(e) * mix(1., .66, wk));
+  float w = mix(mix(.34, .46, nr) * (1. + .14 * sin(wT * 1.7)), .52 + .34 * sv, min(1., wk * 3.)) * lean, line = 1. - smoothstep(w - aa * .5, w + aa, abs(e) * mix(1., .66, wk));
   float p = fract(wT * 1.8), v = abs(fract(u * 10. + .25) - .5) * 5.6, o = d - gap - 2.7 - p * 1.3; line = max(line, sv * (1. - p * p) * (1. - smoothstep(.26, .30 + aa, v)) * smoothstep(-aa, .1, o) * (1. - smoothstep(1.7, 1.8 + aa, o)));
   return line; }`;
 const MARK = kind => /* glsl */`
@@ -114,13 +116,15 @@ vec3 wMark(vec3 col, vec3 P, vec3 N) {
   if (rr > 640.) return col;
   float d = wFootD(l), bad = 0., any = 0.; for (int i = 0; i < 6; i++) if (wHits[i].z > 0.) any = 1., bad = max(bad, 1. - smoothstep(wHits[i].z * .7, wHits[i].z + 2., length(l - wHits[i].xy)));
   float near_ = wDropB.z, gap = mix(1.7, .25, near_), wk = wEar.z, wc = min(1., wk * 3.), sv = clamp((wk - .3) / .7, 0., 1.), calm = wHush.w;
-${kind === 'snow' ? '  col *= 1. - on * .62 * exp(-wSq((d - gap - 1.05) / .95));          // on snow the line needs its own shadow\n' : ''}  float ring = abs(d - gap);
-  float line = wEdge(d, l, gap, wk, bad, near_, aa);
+  vec3 V = cameraPosition - P; float lean = wLean(vec2(wFootD(l + vec2(.6, 0.)), wFootD(l + vec2(0., .6))) - d, vec3(V.x * wDrop.z - V.z * wDrop.w, V.y, V.x * wDrop.w + V.z * wDrop.z));
+  // the print's own soft shadow, just outside the line: white stays white on snow and in lamplight, and on dark ground nobody sees it
+  float sh = d - gap - sv * 1.5; sh -= .5 * lean; col *= 1. - on * mix(${kind === 'snow' ? '.95, .80' : '.78, .62'}, wc) * exp(-wSq((sh - .75) / (sh < .75 ? .8 : ${kind === 'snow' ? '2.1' : '1.5'} * mix(1., lean, .5))));
+  float ring = abs(d - gap);
+  float line = wEdge(d, l, gap, wk, bad, near_, aa, lean);
   float fill = 1. - smoothstep(-1.2, .5, d), soft = exp(-max(d, 0.) * .6) * .25, up = top * mix(1., .30, smoothstep(1., 2.4, P.y));
   vec3 lc = mix(mix(vec3(.80, .95, 1.06), warm * .92, wc), vec3(1.60, .27, .13), max(max(any * .45, sv), smoothstep(.15, .5, bad) * .8));
-  col *= 1. - on * wc * .55 * exp(-wSq((d - gap - sv * 1.5 - 1.2) / 1.1));      // a dark edge, so it still reads on a street full of light
-  col = mix(col, col * vec3(.13, .16, .22) + vec3(.002, .006, .012) + vec3(.16, .022, .01) * bad * fill + vec3(.045, .016, .003) * wk * fill + vec3(.05, .085, .10) * calm * fill, max(fill * mix(.62, .86, near_), soft) * on);
-  float halo = exp(-ring * 1.5) * mix(.10, .20, calm) * mix(1., .4, smoothstep(1., 2.4, P.y));
+  col = mix(col, col * vec3(.13, .16, .22) + vec3(.002, .006, .012) + vec3(.16, .022, .01) * bad * fill + vec3(.045, .016, .003) * wk * fill + vec3(.05, .085, .10) * ${kind === 'snow' ? '.35 * ' : ''}calm * fill, max(fill * mix(${kind === 'snow' ? '.84' : '.62'}, .86, near_), soft) * on);
+  float halo = exp(-ring * 1.5) * mix(.10, .20, calm)${kind === 'snow' ? ' * .4' : ''} * mix(1., .4, smoothstep(1., 2.4, P.y));
   // a silent landing coming: small stars gather round the toes
   if (calm > .01 && l.y > 4.) { vec2 sg = l * .62, si = floor(sg), sf = fract(sg) - .5; float h = fract(sin(dot(si, vec2(127.1, 311.7))) * 43758.5), h2 = fract(h * 57.3); sf -= (vec2(h, h2) - .5) * .5; float tw = pow(max(sin(wT * (2.2 + h * 2.) + h2 * 40.), 0.), 4.), q = length(sf), st = smoothstep(.17, .0, q) + .75 * smoothstep(.045, .0, min(abs(sf.x), abs(sf.y))) * smoothstep(.42, .05, q); col += vec3(1.15, 1.25, 1.2) * st * tw * calm * on * step(.35, h2) * smoothstep(-.6, .4, d) * smoothstep(4.6, 2., d) * smoothstep(4., 8., l.y) * 1.3; }
   return col + lc * (line * mix(1.0, 1.35, near_) * up + halo) * on;
